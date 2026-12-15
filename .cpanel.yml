@@ -1,8 +1,7 @@
 ---
 deployment:
   tasks:
-    # Hosting Imagina actual (cuenta 42b/a/a7378e7271) — cuenta dedicada a la agenda
-    # ritualnails.store → public_html (raíz; reemplaza la página "Brand New")
-    - export DEPLOYPATH=/home/sites/42b/a/a7378e7271/public_html
-    - /bin/mkdir -p $DEPLOYPATH
-    - /bin/cp -Rf frontend/dist/. $DEPLOYPATH/
+    # Cada línea es un shell aparte: no uses export entre tareas.
+    # Quitar index.php de "Brand New" (Apache lo prioriza sobre index.html).
+    - /bin/rm -f $HOME/public_html/index.php
+    - /bin/cp -Rf frontend/dist/. $HOME/public_html/

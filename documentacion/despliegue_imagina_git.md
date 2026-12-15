@@ -26,16 +26,18 @@ La URL de la API está en `frontend/.env.production` (`VITE_API_URL`).
 ### 2. En cPanel → Git Version Control → `appAgendamiento`
 
 1. Pestaña **Información básica**: rama de despliegue **`main`**.
-2. Campo **Script de despliegue** (si está vacío):  
-   `scripts/desplegar_frontend_imagina.sh`  
-   (o deja vacío si el panel ejecuta `.cpanel.yml` al hacer Deploy).
-3. Pestaña **Despliegue** → **Pull or Update** / Actualizar desde remoto.
+2. Campo **Script de despliegue** — obligatorio en Imagina (si está vacío, Deploy no publica):
+   ```
+   scripts/desplegar_frontend_imagina.sh
+   ```
+   Guarda / Actualizar.
+3. Pestaña **Despliegue** → **Pull or Update** / Actualizar desde remoto (commit reciente).
 4. **Deploy HEAD Commit** / Desplegar.
 
-Eso ejecuta `.cpanel.yml` (o el script), que copia `frontend/dist/` →  
-`/home/sites/42b/a/a7378e7271/public_html/`.
+Eso borra `public_html/index.php` (página Brand New) y copia `frontend/dist/` → `$HOME/public_html/`.
 
 Sin el paso **Deploy**, el pull solo actualiza el código del repo y el dominio sigue con “This Site is Brand New”.
+Si Deploy deja `index.html` pero sigue Brand New, quedó un `index.php`: el script ya lo elimina.
 
 ### 3. Verificar
 
