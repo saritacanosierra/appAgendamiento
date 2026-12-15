@@ -46,7 +46,14 @@ Sin el paso **Deploy**, el pull solo actualiza el código en `agenda_git` y `rit
 PLATAFORMA_HABILITADA=true
 CORS_ORIGENES=https://ritualnails.store,http://ritualnails.store,https://www.ritualnails.store,http://www.ritualnails.store,https://agenda.nuncajamasropa.com,http://agenda.nuncajamasropa.com
 FRONTEND_URL=https://ritualnails.store
+# Recuperar contraseña (obligatorio en Render: Gmail SMTP no sale)
+RESEND_API_KEY=re_xxxxxxxx
+EMAIL_REMITENTE=Agenda <onboarding@resend.dev>
 ```
+
+Sin `RESEND_API_KEY`, la recuperación responde que falta el buzón. En modo prueba Resend
+solo entrega al correo de la cuenta Resend; para cualquier Gmail verifica un dominio en
+https://resend.com/domains.
 
 El backend incluye esos orígenes por defecto. Preferible HTTPS (AutoSSL + redirección en `.htaccess` del dist).
 
