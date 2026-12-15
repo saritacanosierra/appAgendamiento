@@ -90,8 +90,8 @@ export default function BienvenidaMarca({ marca, onVerPanel }) {
       {paso === 2 && (
         <form className="bienvenida-marca__paso" onSubmit={guardarOficio}>
           <h1>Tu enlace</h1>
-          <p>Sale del nombre del negocio que escribiste al registrarte. Cámbialo si quieres otra dirección.</p>
-          <CampoFormulario etiqueta="Tu enlace" id="bienvenida-slug">
+          <p>Así te encuentran tus clientas.</p>
+          <CampoFormulario etiqueta="Dirección corta" id="bienvenida-slug">
             <InputTexto
               id="bienvenida-slug"
               capitalizar={false}
@@ -102,15 +102,15 @@ export default function BienvenidaMarca({ marca, onVerPanel }) {
           <p className="bienvenida-marca__enlace">{enlacePublico(slug)}</p>
           {error && <p className="bienvenida-marca__error" role="alert">{error}</p>}
           <BotonPrincipal tipo="submit" anchoCompleto deshabilitado={guardando}>
-            {guardando ? 'Guardando...' : 'Seguir con el primer servicio'}
+            {guardando ? 'Guardando…' : 'Siguiente'}
           </BotonPrincipal>
         </form>
       )}
 
       {paso === 3 && (
         <form className="bienvenida-marca__paso" onSubmit={guardarServicio}>
-          <h1>Crea tu primer servicio</h1>
-          <p>El horario base queda de lunes a sábado, de 9:00 a 19:00. El domingo no abre.</p>
+          <h1>Primer servicio</h1>
+          <p>Horario base: lun–sáb 9:00–19:00</p>
           <CampoFormulario etiqueta="Nombre" id="bienvenida-servicio" requerido>
             <InputTexto
               id="bienvenida-servicio"
@@ -120,7 +120,7 @@ export default function BienvenidaMarca({ marca, onVerPanel }) {
               required
             />
           </CampoFormulario>
-          <CampoFormulario etiqueta="Duración en minutos" id="bienvenida-duracion" requerido>
+          <CampoFormulario etiqueta="Minutos" id="bienvenida-duracion" requerido>
             <input
               id="bienvenida-duracion"
               type="number"
@@ -144,25 +144,25 @@ export default function BienvenidaMarca({ marca, onVerPanel }) {
           </CampoFormulario>
           {error && <p className="bienvenida-marca__error" role="alert">{error}</p>}
           <BotonPrincipal tipo="submit" anchoCompleto deshabilitado={guardando}>
-            {guardando ? 'Guardando...' : 'Dejar lista la primera cita'}
+            {guardando ? 'Guardando…' : 'Listo'}
           </BotonPrincipal>
         </form>
       )}
 
       {paso === 4 && (
         <section className="bienvenida-marca__paso">
-          <h1>Tu enlace ya recibe citas.</h1>
-          <p>Cópialo y pruébalo como cliente, o pégalo en la bio y en WhatsApp.</p>
+          <h1>¡Ya puedes recibir citas!</h1>
+          <p>Copia el enlace y compártelo.</p>
           <p className="bienvenida-marca__enlace">{enlace}</p>
           {aviso && <p className="bienvenida-marca__aviso">{aviso}</p>}
           <BotonPrincipal anchoCompleto onClick={copiarEnlace}>
-            Copiar mi enlace y probar como cliente
+            Copiar enlace
           </BotonPrincipal>
           <button type="button" className="bienvenida-marca__secundario" onClick={abrirWhatsapp}>
-            Enviar el enlace por WhatsApp
+            Enviar por WhatsApp
           </button>
           <button type="button" className="bienvenida-marca__secundario" onClick={onVerPanel}>
-            Ver el panel del día
+            Ir al panel
           </button>
         </section>
       )}

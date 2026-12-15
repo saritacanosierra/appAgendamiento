@@ -18,67 +18,81 @@ const VACIO = {
 };
 
 const PASOS = [
-  { titulo: 'Tu cuenta', texto: 'Negocio, correo, WhatsApp y contraseña. Sin tarjeta.' },
-  { titulo: 'Tu marca', texto: 'Logo, colores y los días que atiendes.' },
-  { titulo: 'Tus servicios', texto: 'Nombre, duración y precio.' },
-  { titulo: 'Quién atiende', texto: 'Tu nombre, o el de cada profesional.' },
-  { titulo: 'Tus fotos', texto: 'Ella elige el diseño desde el celular.' },
-  { titulo: 'Tu enlace', texto: 'Lo copias a WhatsApp. Ella reserva. No crea cuenta.' },
+  {
+    numero: '1',
+    titulo: 'Armas tu agenda hoy',
+    texto: 'Tu marca, horarios y precios. Sin tarjeta.',
+    imagen: 'Foto: panel de tu marca',
+    ayuda: '1080×1080',
+  },
+  {
+    numero: '2',
+    titulo: 'Compartes un solo enlace',
+    texto: 'WhatsApp, Instagram o tu bio. Ellas ya saben qué hacer.',
+    imagen: 'Foto: enlace en el chat',
+    ayuda: 'Story o captura',
+  },
+  {
+    numero: '3',
+    titulo: 'La cita te llega sola',
+    texto: 'Nombre, servicio y hora. Tú solo atiendes.',
+    imagen: 'Foto: WhatsApp con la cita',
+    ayuda: 'Notificación real',
+  },
 ];
 
-const VENTAJAS = [
-  { titulo: 'Tu marca', texto: 'Logo, colores y tu enlace.' },
-  { titulo: 'Galería', texto: 'Ella elige el diseño de la cita.' },
-  { titulo: 'WhatsApp', texto: 'Te llega el nombre, el servicio y la hora.' },
-  { titulo: 'Precio fijo', texto: '$25.000 al mes. Lo que cobras es tuyo.' },
+const PROMESAS = [
+  { cifra: '$0', detalle: 'de comisión por cita' },
+  { cifra: '8 días', detalle: 'gratis, sin tarjeta' },
+  { cifra: '$25.000', detalle: 'al mes, precio fijo' },
+];
+
+const GANANCIAS = [
+  {
+    titulo: 'Dejas de perder horas en chat',
+    texto: 'Nadie más pregunta “¿qué horas tienes?” a las 11 de la noche.',
+    imagen: 'Foto: noche libre',
+    ayuda: 'Estudio cerrado / descanso',
+  },
+  {
+    titulo: 'Tu marca, tu enlace',
+    texto: 'Logo, colores y galería. Ella elige el diseño desde el celular.',
+    imagen: 'Foto: tu marca en el celular',
+    ayuda: 'Pantalla con tu logo',
+  },
+  {
+    titulo: 'Lo que cobras es tuyo',
+    texto: 'Sin comisión por cita. Un solo precio al mes.',
+    imagen: 'Foto: caja / pagos del día',
+    ayuda: 'Detalle de ingresos',
+  },
 ];
 
 const VOCES = [
   {
-    inicial: 'AR',
     cita: 'Recuperé las horas que perdía contestando chats.',
-    quien: 'Andrea R., uñas',
+    quien: 'Andrea R. · uñas',
+    imagen: 'Foto Andrea',
   },
   {
-    inicial: 'MG',
-    cita: 'Por $25.000 al mes dejé de pagar comisión por cada cita.',
-    quien: 'Mariana G., semipermanente',
+    cita: 'Por $25.000 dejé de pagar comisión por cada cita.',
+    quien: 'Mariana G. · semipermanente',
+    imagen: 'Foto Mariana',
   },
 ];
 
 const PREGUNTAS = [
   {
     pregunta: '¿Para quién es?',
-    respuesta: 'Para quien hoy agenda uñas o estética por WhatsApp.',
+    respuesta: 'Para quien hoy agenda uñas o estética por WhatsApp y se le va el día en mensajes.',
   },
   {
-    pregunta: '¿Cuánto cuesta?',
-    respuesta: '8 días gratis y luego desde $25.000 al mes, sin comisión. Si se acaba el tiempo, ellas pausan. Tus citas siguen guardadas.',
+    pregunta: '¿Cuánto cuesta de verdad?',
+    respuesta: '8 días gratis. Luego $25.000 al mes. Sin comisión por cita. Si se acaba el tiempo, ellas pausan; tus citas siguen guardadas.',
   },
   {
-    pregunta: '¿Ellas se registran?',
-    respuesta: 'No. Abren tu enlace y reservan.',
-  },
-];
-
-const OFICIOS = [
-  {
-    titulo: 'Tradicionales',
-    hora: '15:00',
-    servicios: [
-      { nombre: 'Manicure tradicional', detalle: '40 min · $28.000' },
-      { nombre: 'Pedicure tradicional', detalle: '50 min · $32.000' },
-      { nombre: 'Esmaltado', detalle: '25 min · $18.000' },
-    ],
-  },
-  {
-    titulo: 'Semipermanentes',
-    hora: '11:00',
-    servicios: [
-      { nombre: 'Semipermanente manos', detalle: '60 min · $45.000' },
-      { nombre: 'Semipermanente pies', detalle: '70 min · $50.000' },
-      { nombre: 'Retoque', detalle: '40 min · $35.000' },
-    ],
+    pregunta: '¿Ellas tienen que registrarse?',
+    respuesta: 'No. Abren tu enlace, eligen y listo. Tú recibes la cita.',
   },
 ];
 
@@ -118,7 +132,7 @@ function useSeoLanding() {
       canonico.setAttribute('rel', 'canonical');
       document.head.appendChild(canonico);
     }
-    canonico.setAttribute('href', window.location.origin + '/');
+    canonico.setAttribute('href', `${window.location.origin}/`);
 
     const script = document.createElement('script');
     script.id = 'seo-landing-jsonld';
@@ -151,7 +165,6 @@ function useSeoLanding() {
     }).replace(/</g, '\\u003c');
     document.getElementById('seo-landing-jsonld')?.remove();
     document.head.appendChild(script);
-
     document.title = TITULO_SEO;
 
     return () => {
@@ -164,27 +177,25 @@ function useSeoLanding() {
   }, []);
 }
 
-function PantallaReserva({ servicios, hora }) {
+function HuecoImagen({
+  etiqueta,
+  ayuda,
+  variante = 'ancha',
+  src = '',
+  alt = '',
+}) {
   return (
-    <div className="landing__telefono landing__telefono--reserva landing__telefono--compacta" aria-hidden="true">
-      <p className="landing__telefono-paso">Elige el servicio</p>
-      {servicios.map((item, indice) => (
-        <div
-          key={item.nombre}
-          className={indice === 0 ? 'landing__telefono-opcion landing__telefono-opcion--activa' : 'landing__telefono-opcion'}
-        >
-          <strong>{item.nombre}</strong>
-          <span>{item.detalle}</span>
+    <figure className={`landing__imagen landing__imagen--${variante}`}>
+      {src ? (
+        <img src={src} alt={alt || etiqueta} loading="lazy" decoding="async" />
+      ) : (
+        <div className="landing__imagen-vacio" role="img" aria-label={etiqueta}>
+          <span className="landing__imagen-marca" aria-hidden="true">◇</span>
+          <span className="landing__imagen-titulo">{etiqueta}</span>
+          {ayuda ? <span className="landing__imagen-ayuda">{ayuda}</span> : null}
         </div>
-      ))}
-      <p className="landing__telefono-paso">Hoy</p>
-      <div className="landing__telefono-horas">
-        <span className="landing__telefono-hora--activa">{hora}</span>
-        <span>11:20</span>
-        <span>12:00</span>
-      </div>
-      <p className="landing__telefono-confirmar">Confirmar cita</p>
-    </div>
+      )}
+    </figure>
   );
 }
 
@@ -236,176 +247,135 @@ export default function LandingVista() {
             <span className="landing__logo" aria-hidden="true">A</span>
             Agenda
           </a>
-          <nav className="landing__nav" aria-label="Secciones">
-            <a href="#inicio">Inicio</a>
-            <a href="#como">Cómo funciona</a>
-            <a href="#ventajas">Beneficios</a>
-            <a href="#precio">Precio</a>
-            <a href="#preguntas">Preguntas</a>
-          </nav>
-          <a className="landing__cta" href="#registro">Empezar gratis</a>
+          <a className="landing__cta" href="#registro">Probar 8 días gratis</a>
         </div>
       </header>
 
       <main>
         <section className="landing__hero" id="inicio">
-          <div className="landing__ancho landing__hero-grid">
-            <div className="landing__hero-copia">
-              <p className="landing__etiqueta">Para estudios de uñas y estética</p>
-              <h1>Llena tus días de citas, no de mensajes.</h1>
-              <p className="landing__bajada">
-                Pegas tu enlace. Ellas eligen la hora. Tú recibes la cita en WhatsApp.
-              </p>
-              <div className="landing__hero-acciones">
-                <a className="landing__cta" href="#registro">Crear mi agenda gratis ahora</a>
-                <a className="landing__cta landing__cta--ghost" href="#precio">Ver el precio</a>
-              </div>
-              <p className="landing__nota">8 días sin tarjeta. La configuras el mismo día.</p>
+          <div className="landing__ancho landing__hero-stack">
+            <p className="landing__marca-hero">Agenda</p>
+            <p className="landing__gancho">Para estudios de uñas y estética</p>
+            <h1>Llena tus días de citas, no de mensajes.</h1>
+            <p className="landing__bajada">
+              Pegas tu enlace. Ellas eligen la hora. Tú recibes la cita en WhatsApp
+              — sin perseguir chats a medianoche.
+            </p>
+            <div className="landing__hero-acciones">
+              <a className="landing__cta" href="#registro">Crear mi agenda gratis</a>
+              <a className="landing__cta landing__cta--ghost" href="#precio">Ver el precio</a>
             </div>
-            <div className="landing__hero-escena">
-              <div className="landing__telefono landing__telefono--hero landing__telefono--reserva" aria-hidden="true">
-                <p className="landing__telefono-app">Luna Uñas</p>
-                <p className="landing__telefono-dia">Lo que abre tu clienta</p>
-                <p className="landing__telefono-paso">1 · Elige el servicio</p>
-                <div className="landing__telefono-opcion landing__telefono-opcion--activa">
-                  <strong>Semipermanente</strong>
-                  <span>60 min · Hoy</span>
-                </div>
-                <div className="landing__telefono-opcion">
-                  <strong>Limpieza facial</strong>
-                  <span>50 min</span>
-                </div>
-                <p className="landing__telefono-paso">2 · Elige la hora</p>
-                <div className="landing__telefono-horas">
-                  <span>3:30 PM</span>
-                  <span className="landing__telefono-hora--activa">4:00 PM</span>
-                  <span>4:30 PM</span>
-                </div>
-                <p className="landing__telefono-confirmar">Confirmar cita</p>
-              </div>
-              <article className="landing__burbuja">
-                <p className="landing__burbuja-canal">WhatsApp</p>
-                <strong>Nueva cita confirmada</strong>
-                <p>Valentina – Semipermanente – Hoy 4:00 PM</p>
-              </article>
-            </div>
-          </div>
-          <div className="landing__ola" aria-hidden="true">
-            <svg viewBox="0 0 1440 420" preserveAspectRatio="none" focusable="false">
-              <path
-                fill="#cfc4ff"
-                d="M0,390 A2000,1200 0 0 1 1440,86 L1440,420 L0,420 Z"
-              />
-            </svg>
+            <p className="landing__nota landing__nota--hero">
+              8 días sin tarjeta. La configuras el mismo día.
+            </p>
+            <HuecoImagen
+              variante="hero"
+              etiqueta="Imagen hero: clienta reservando"
+              ayuda="Celular + estudio · 1600×900"
+            />
           </div>
         </section>
 
-        <section className="landing__cifras landing__entra" aria-label="La oferta">
-          <ul className="landing__ancho landing__cifras-lista">
-            <li className="landing__cifra--fuerte"><strong>$0</strong><span>de comisión por cita</span></li>
-            <li><strong>8 días</strong><span>para probarlo</span></li>
-            <li><strong>$25.000</strong><span>al mes, precio fijo</span></li>
-            <li><strong>1 enlace</strong><span>para tus clientas</span></li>
+        <section className="landing__promesas" aria-label="La oferta">
+          <ul className="landing__ancho landing__promesas-lista">
+            {PROMESAS.map((item) => (
+              <li key={item.cifra}>
+                <strong>{item.cifra}</strong>
+                <span>{item.detalle}</span>
+              </li>
+            ))}
           </ul>
         </section>
 
-        <section className="landing__bloque landing__entra" id="problema">
+        <section className="landing__bloque" id="cambio">
           <div className="landing__ancho">
-            <p className="landing__etiqueta">Antes y después</p>
-            <h2>Menos chat. Más citas.</h2>
-            <div className="landing__antes">
-              <article>
-                <p>Antes</p>
+            <p className="landing__etiqueta">El cambio</p>
+            <h2>Menos chat. Más citas cobradas.</h2>
+            <div className="landing__cambio">
+              <article className="landing__cambio-lado">
+                <HuecoImagen
+                  variante="paso"
+                  etiqueta="Antes: WhatsApp sin fin"
+                  ayuda="Chat lleno de “¿hay cupo?”"
+                />
+                <p className="landing__cambio-etiqueta">Antes</p>
                 <h3>«¿Qué horas tienes?»</h3>
-                <p>A las 11 de la noche, con la libreta abierta.</p>
+                <p>Libreta abierta a las 11 pm. Citas que se escapan.</p>
               </article>
-              <article>
-                <p>Después</p>
-                <h3>Un enlace</h3>
-                <p>Ellas reservan. Tú atiendes.</p>
+              <article className="landing__cambio-lado landing__cambio-lado--despues">
+                <HuecoImagen
+                  variante="paso"
+                  etiqueta="Después: cita confirmada"
+                  ayuda="Notificación clara"
+                />
+                <p className="landing__cambio-etiqueta">Después</p>
+                <h3>Un enlace. Ellas reservan.</h3>
+                <p>Tú atiendes. El día se llena solo.</p>
               </article>
             </div>
           </div>
         </section>
 
-        <section className="landing__bloque landing__bloque--violeta landing__entra" id="como">
+        <section className="landing__bloque landing__bloque--suave" id="como">
           <div className="landing__ancho">
             <p className="landing__etiqueta">Cómo funciona</p>
-            <h2>Seis pasos, en este orden.</h2>
-            <ol className="landing__pasos">
-              {PASOS.map((paso, indice) => (
-                <li key={paso.titulo}>
-                  <span>{indice + 1}</span>
-                  <div>
+            <h2>Tres pasos. Hoy mismo.</h2>
+            <ol className="landing__historia">
+              {PASOS.map((paso) => (
+                <li key={paso.numero} className="landing__historia-paso">
+                  <HuecoImagen
+                    variante="paso"
+                    etiqueta={paso.imagen}
+                    ayuda={paso.ayuda}
+                  />
+                  <div className="landing__historia-copia">
+                    <span className="landing__historia-numero" aria-hidden="true">
+                      {paso.numero}
+                    </span>
                     <h3>{paso.titulo}</h3>
                     <p>{paso.texto}</p>
                   </div>
                 </li>
               ))}
             </ol>
+            <a className="landing__cta landing__cta--bloque" href="#registro">
+              Quiero empezar ahora
+            </a>
           </div>
         </section>
 
-        <section className="landing__bloque landing__entra" id="ventajas">
+        <section className="landing__bloque" id="ventajas">
           <div className="landing__ancho">
-            <p className="landing__etiqueta">Beneficios</p>
-            <h2>Lo que te queda a la mano.</h2>
-            <ul className="landing__tarjetas">
-              {VENTAJAS.map((ventaja) => (
-                <li key={ventaja.titulo}>
-                  <h3>{ventaja.titulo}</h3>
-                  <p>{ventaja.texto}</p>
+            <p className="landing__etiqueta">Por qué conviene</p>
+            <h2>Lo que recuperas al usarla.</h2>
+            <ul className="landing__ganancias">
+              {GANANCIAS.map((item) => (
+                <li key={item.titulo} className="landing__ganancia">
+                  <HuecoImagen
+                    variante="paso"
+                    etiqueta={item.imagen}
+                    ayuda={item.ayuda}
+                  />
+                  <h3>{item.titulo}</h3>
+                  <p>{item.texto}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="landing__bloque landing__bloque--rosa landing__entra" id="oficios">
-          <div className="landing__ancho">
-            <p className="landing__etiqueta">Tu oficio</p>
-            <h2>Así elige tu clienta.</h2>
-            <div className="landing__oficios">
-              {OFICIOS.map((oficio) => (
-                <article className="landing__oficio" key={oficio.titulo}>
-                  <h3>{oficio.titulo}</h3>
-                  <PantallaReserva servicios={oficio.servicios} hora={oficio.hora} />
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="landing__bloque landing__entra" id="precio">
-          <div className="landing__ancho">
-            <div className="landing__banda">
-              <div className="landing__telefono" aria-hidden="true">
-                <p className="landing__telefono-dia">Hoy</p>
-                <div className="landing__telefono-cita"><span>10:00</span><strong>Semipermanente</strong></div>
-                <div className="landing__telefono-cita"><span>11:30</span><strong>Limpieza facial</strong></div>
-                <div className="landing__telefono-cita"><span>14:00</span><strong>Cejas</strong></div>
-              </div>
-              <div>
-                <p className="landing__etiqueta">Precio</p>
-                <h2>Un solo precio.</h2>
-                <p className="landing__precio-grande">$25.000 al mes</p>
-                <p className="landing__bajada">
-                  Sin comisión. Trimestre $90.000, semestre $180.000, año $360.000.
-                </p>
-                <a className="landing__cta" href="#registro">Probar 8 días gratis</a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="landing__bloque landing__bloque--violeta landing__entra" id="comparacion">
+        <section className="landing__bloque landing__bloque--suave" id="voces">
           <div className="landing__ancho">
             <p className="landing__etiqueta">Quienes ya agendan así</p>
-            <h2>Quienes ya lo usan.</h2>
-            <ul className="landing__voces">
+            <h2>No es teoría. Es el día a día.</h2>
+            <ul className="landing__voces-visual">
               {VOCES.map((voz) => (
-                <li key={voz.inicial}>
-                  <span className="landing__voz-avatar" aria-hidden="true">{voz.inicial}</span>
+                <li key={voz.quien}>
+                  <HuecoImagen
+                    variante="avatar"
+                    etiqueta={voz.imagen}
+                    ayuda="Retrato cuadrado"
+                  />
                   <blockquote>
                     <p>«{voz.cita}»</p>
                     <footer>{voz.quien}</footer>
@@ -416,29 +386,50 @@ export default function LandingVista() {
           </div>
         </section>
 
-        <section className="landing__bloque landing__entra" id="preguntas">
-          <div className="landing__ancho landing__faq">
-            <div>
-              <p className="landing__etiqueta">Preguntas</p>
-              <h2>Antes de crear tu agenda</h2>
-            </div>
-            <div>
-              {PREGUNTAS.map((item) => (
-                <details key={item.pregunta}>
-                  <summary>{item.pregunta}</summary>
-                  <p>{item.respuesta}</p>
-                </details>
-              ))}
-            </div>
+        <section className="landing__bloque" id="precio">
+          <div className="landing__ancho landing__precio-caja">
+            <p className="landing__etiqueta">Precio claro</p>
+            <h2>Un solo precio. Sin sorpresas.</h2>
+            <HuecoImagen
+              variante="precio"
+              etiqueta="Foto: día lleno de citas"
+              ayuda="Agenda del día · horizontal"
+            />
+            <p className="landing__precio-grande">
+              $25.000
+              <span>/mes</span>
+            </p>
+            <p className="landing__bajada">
+              Sin comisión. Trimestre $90.000 · semestre $180.000 · año $360.000.
+            </p>
+            <p className="landing__nota">
+              Prueba 8 días gratis. Si no te convence, no pagas nada.
+            </p>
+            <a className="landing__cta" href="#registro">Probar 8 días gratis</a>
           </div>
         </section>
 
-        <section className="landing__registro landing__entra" id="registro">
-          <div className="landing__ancho landing__registro-grid">
+        <section className="landing__bloque landing__bloque--suave" id="preguntas">
+          <div className="landing__ancho landing__faq landing__faq--simple">
+            <p className="landing__etiqueta">Antes de decidir</p>
+            <h2>Preguntas que todos hacen</h2>
+            {PREGUNTAS.map((item) => (
+              <details key={item.pregunta}>
+                <summary>{item.pregunta}</summary>
+                <p>{item.respuesta}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="landing__registro" id="registro">
+          <div className="landing__ancho landing__registro-stack">
             <div>
               <p className="landing__etiqueta">Empieza hoy</p>
-              <h2>Crea tu cuenta gratis.</h2>
-              <p className="landing__bajada">Negocio, correo, WhatsApp y contraseña.</p>
+              <h2>Activa tus 8 días gratis.</h2>
+              <p className="landing__bajada">
+                Negocio, correo, WhatsApp y contraseña. En minutos tienes tu enlace.
+              </p>
               <p className="landing__entrar">
                 ¿Ya tienes cuenta? <Link to={RUTAS_ADMIN.login}>Entrar al panel</Link>
               </p>
@@ -448,18 +439,16 @@ export default function LandingVista() {
               <div className="landing__listo">
                 <h3>Listo. Sigue con tu marca.</h3>
                 <p>
-                  {creado.marca.nombreComercial} tiene {creado.prueba.dias} días gratis, hasta {creado.prueba.venceEn}.
+                  {creado.marca.nombreComercial} tiene {creado.prueba.dias} días gratis,
+                  hasta {creado.prueba.venceEn}.
                 </p>
                 <Link className="landing__cta landing__cta--ancho" to={RUTAS_ADMIN.configuracionMarca}>
                   Ir al paso 2: tu marca
                 </Link>
-                <p className="landing__entrar">
-                  <Link to={RUTAS_ADMIN.panel}>Ver la lista completa en el panel</Link>
-                </p>
               </div>
             ) : (
               <form className="landing__form" onSubmit={registrar}>
-                <h3 className="landing__form-titulo">Activa tus 8 días</h3>
+                <h3 className="landing__form-titulo">Tu prueba empieza ahora</h3>
                 <CampoFormulario etiqueta="Nombre de tu negocio" id="reg-nombre" requerido>
                   <InputTexto
                     id="reg-nombre"
@@ -470,12 +459,7 @@ export default function LandingVista() {
                     required
                   />
                 </CampoFormulario>
-                <CampoFormulario
-                  etiqueta="Tu correo"
-                  id="reg-correo"
-                  requerido
-                  ayuda="Con este correo entras al panel y recuperas la contraseña."
-                >
+                <CampoFormulario etiqueta="Tu correo" id="reg-correo" requerido>
                   <input
                     id="reg-correo"
                     type="email"
@@ -486,7 +470,7 @@ export default function LandingVista() {
                     required
                   />
                 </CampoFormulario>
-                <CampoFormulario etiqueta="Indicativo" id="reg-indicativo" requerido>
+                <CampoFormulario etiqueta="País" id="reg-indicativo" requerido>
                   <select
                     id="reg-indicativo"
                     value={form.codigo_pais}
@@ -501,12 +485,7 @@ export default function LandingVista() {
                     ))}
                   </select>
                 </CampoFormulario>
-                <CampoFormulario
-                  etiqueta="Tu número de WhatsApp"
-                  id="reg-whatsapp"
-                  requerido
-                  ayuda="Ahí te llegan las citas y también sirve para recuperar la contraseña."
-                >
+                <CampoFormulario etiqueta="WhatsApp (ahí te llegan las citas)" id="reg-whatsapp" requerido>
                   <input
                     id="reg-whatsapp"
                     type="tel"
@@ -518,12 +497,7 @@ export default function LandingVista() {
                     required
                   />
                 </CampoFormulario>
-                <CampoFormulario
-                  etiqueta="Contraseña"
-                  id="reg-pass"
-                  requerido
-                  ayuda="Mínimo 8 caracteres. Con ella entras al panel de tu marca."
-                >
+                <CampoFormulario etiqueta="Contraseña (mín. 8)" id="reg-pass" requerido>
                   <CampoContrasena
                     id="reg-pass"
                     autoComplete="new-password"
@@ -536,12 +510,12 @@ export default function LandingVista() {
                 </CampoFormulario>
                 {error && <p className="landing__error" role="alert">{error}</p>}
                 <button type="submit" className="landing__cta landing__cta--ancho" disabled={enviando}>
-                  {enviando ? 'Creando...' : 'Activar mis 8 días gratis'}
+                  {enviando ? 'Creando…' : 'Activar mis 8 días gratis'}
                 </button>
                 <p className="landing__nota">
-                  Sin tarjeta. Entras con este correo y esta contraseña.
+                  Sin tarjeta.
                   {' '}
-                  <Link to={RUTAS_PUBLICAS.condiciones}>Condiciones y acceso</Link>
+                  <Link to={RUTAS_PUBLICAS.condiciones}>Condiciones</Link>
                 </p>
               </form>
             )}
@@ -552,7 +526,7 @@ export default function LandingVista() {
       <footer className="landing__pie">
         <div className="landing__ancho">
           <strong>Agenda</strong>
-          <p>8 días gratis. Luego $25.000 al mes.</p>
+          <p>8 días gratis. Luego $25.000 al mes · sin comisión.</p>
           <Link to={RUTAS_PUBLICAS.condiciones}>Condiciones y acceso</Link>
         </div>
       </footer>

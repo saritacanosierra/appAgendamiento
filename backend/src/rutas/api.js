@@ -143,6 +143,7 @@ import {
   resetearContrasenaMarcaPlataforma,
   activarSuscripcionMarcaPlataforma,
   renovarSuscripcionMarcaPlataforma,
+  otorgarDiasSuscripcionMarcaPlataforma,
   listarHistorialSuscripcionMarcaPlataforma,
   listarCopiasPlataforma,
   listarCopiasMarcaPlataforma,
@@ -298,6 +299,7 @@ router.post('/plataforma/marcas/:id/impersonar', impersonarMarcaPlataforma);
 router.put('/plataforma/marcas/:id/reset-contrasena', resetearContrasenaMarcaPlataforma);
 router.post('/plataforma/marcas/:id/suscripcion/activar', activarSuscripcionMarcaPlataforma);
 router.post('/plataforma/marcas/:id/suscripcion/renovar', renovarSuscripcionMarcaPlataforma);
+router.post('/plataforma/marcas/:id/suscripcion/otorgar-dias', otorgarDiasSuscripcionMarcaPlataforma);
 router.get('/plataforma/marcas/:id/suscripcion/historial', listarHistorialSuscripcionMarcaPlataforma);
 router.get('/plataforma/marcas/:id/copias', listarCopiasMarcaPlataforma);
 router.post('/plataforma/marcas/:id/copias', guardarCopiaMarcaPlataforma);

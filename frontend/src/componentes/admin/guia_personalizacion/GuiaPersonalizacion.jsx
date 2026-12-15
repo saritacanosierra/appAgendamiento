@@ -22,48 +22,48 @@ const PASOS = [
   {
     id: 'cuenta',
     numero: '1',
-    titulo: 'Tu cuenta',
-    detalle: 'Ya estás dentro del panel. Los siguientes pasos dejan la tienda a tu gusto.',
+    titulo: 'Cuenta',
+    detalle: 'Ya entraste.',
     to: null,
     icono: 'inicio',
   },
   {
     id: 'marca',
     numero: '2',
-    titulo: 'Tu marca',
-    detalle: 'Logo, colores, WhatsApp y los días que atiendes.',
+    titulo: 'Marca',
+    detalle: 'Logo · colores · horario',
     to: RUTAS_ADMIN.configuracionMarca,
     icono: 'config',
   },
   {
     id: 'servicios',
     numero: '3',
-    titulo: 'Tus servicios',
-    detalle: 'Qué ofreces, cuánto dura y el precio.',
+    titulo: 'Servicios',
+    detalle: 'Nombre · duración · precio',
     to: RUTAS_ADMIN.servicios,
     icono: 'servicios',
   },
   {
     id: 'equipo',
     numero: '4',
-    titulo: 'Quién atiende',
-    detalle: 'Agrega a cada profesional. Si trabajas sola, ponte tú.',
+    titulo: 'Equipo',
+    detalle: 'Quién atiende',
     to: RUTAS_ADMIN.equipo,
     icono: 'clientes',
   },
   {
     id: 'galeria',
     numero: '5',
-    titulo: 'Fotos de tus trabajos',
-    detalle: 'Tu clienta las ve y puede elegir el diseño.',
+    titulo: 'Galería',
+    detalle: 'Fotos de trabajos',
     to: RUTAS_ADMIN.galeria,
     icono: 'galeria',
   },
   {
     id: 'enlace',
     numero: '6',
-    titulo: 'El enlace para tu clienta',
-    detalle: 'Pulsa «Copiar enlace» en el recuadro de arriba y pégalo en WhatsApp. Ella no crea cuenta.',
+    titulo: 'Enlace',
+    detalle: 'Copia y pega en WhatsApp',
     to: null,
     icono: 'externo',
   },
@@ -83,13 +83,11 @@ export default function GuiaPersonalizacion({
   return (
     <section className="guia-tienda" aria-labelledby="guia-tienda-titulo">
       <div className="guia-tienda__cabecera">
-        <p className="guia-tienda__etiqueta">Personaliza tu tienda</p>
+        <p className="guia-tienda__etiqueta">Tu tienda</p>
         <h2 id="guia-tienda-titulo">
-          {tiendaLista ? 'Ya puedes enviarle el enlace a tu clienta.' : 'Sigue estos pasos, en orden.'}
+          {tiendaLista ? 'Lista. Comparte el enlace.' : 'Completa estos pasos'}
         </h2>
-        <p>
-          Misma lista que en la página de inicio: del 2 al 6. {listos} de 4 pantallas listas. Tu clienta no entra aquí.
-        </p>
+        <p>{listos}/4 listos</p>
       </div>
 
       <ol className="guia-tienda__pasos">
@@ -109,7 +107,7 @@ export default function GuiaPersonalizacion({
               </span>
               <span className="guia-tienda__texto">
                 <strong>{paso.titulo}</strong>
-                <span>{hecho ? 'Listo. Puedes volver a editarlo.' : paso.detalle}</span>
+                <span>{hecho ? 'Listo' : paso.detalle}</span>
                 {actual && <span className="guia-tienda__ahora">Ahora</span>}
               </span>
               {paso.to && <IconoApp nombre="flecha" className="guia-tienda__flecha" />}
@@ -154,12 +152,12 @@ export function AyudaPasoTienda({ paso }) {
 
   return (
     <aside className="guia-tienda-paso" aria-label={`Paso ${actual.numero} de 6`}>
-      <p className="guia-tienda-paso__indice">Paso {actual.numero} de 6</p>
+      <p className="guia-tienda-paso__indice">{actual.numero}/6</p>
       <strong>{actual.titulo}</strong>
       <p>{actual.detalle}</p>
-      {siguiente && (
-        <Link className="guia-tienda-paso__siguiente" to={siguiente.to ?? RUTAS_ADMIN.panel}>
-          Siguiente: {siguiente.titulo}
+      {siguiente?.to && (
+        <Link className="guia-tienda-paso__siguiente" to={siguiente.to}>
+          Siguiente → {siguiente.titulo}
         </Link>
       )}
     </aside>

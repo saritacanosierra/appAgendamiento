@@ -130,6 +130,23 @@ export async function renovarSuscripcionMarcaPlataforma(req, res) {
   }, resultado.mensaje);
 }
 
+export async function otorgarDiasSuscripcionMarcaPlataforma(req, res) {
+  const marcaId = Number(req.params.id);
+  const resultado = await suscripcionMarcaServicio.otorgarDiasUso(marcaId, req.body);
+
+  if (resultado.error) {
+    return respuestaError(res, resultado.error, resultado.codigoHttp ?? 400, resultado.errores);
+  }
+
+  const detalle = await plataformaServicio.obtenerMarca(marcaId);
+
+  return respuestaExito(res, {
+    mensaje: resultado.mensaje,
+    marca: detalle.marca,
+    suscripcion: resultado.suscripcion,
+  }, resultado.mensaje);
+}
+
 export async function listarHistorialSuscripcionMarcaPlataforma(req, res) {
   const marcaId = Number(req.params.id);
   const historial = await suscripcionMarcaServicio.listarHistorial(marcaId);

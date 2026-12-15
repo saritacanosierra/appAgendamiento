@@ -2,6 +2,11 @@ import { ConfiguracionRepositorio } from '../repositorios/configuracionRepositor
 import { MarcaRepositorio } from '../repositorios/index.js';
 import { texto } from '../utilidades/sanitizador.js';
 import {
+  cifrarSecreto,
+  descifrarSecreto,
+  secretoEstaCifrado,
+} from '../utilidades/cifradoSecretos.js';
+import {
   PLANTILLA_CORREO_ASUNTO,
   PLANTILLA_CORREO_HTML,
   PLANTILLA_CORREO_TEXTO,
@@ -43,19 +48,36 @@ function normalizarSmtp(raw = {}) {
   };
 }
 
-function aJsonSmtp(config) {
+function aJsonSmtp(config, { cifrarContrasena = true } = {}) {
+  let contrasena = config.contrasena || '';
+  if (cifrarContrasena && contrasena && !secretoEstaCifrado(contrasena)) {
+    contrasena = cifrarSecreto(contrasena);
+  }
   return {
     host: config.host || '',
     puerto: config.puerto || 587,
     seguro: Boolean(config.seguro),
     usuario: config.usuario || '',
-    contrasena: config.contrasena || '',
+    contrasena,
     remitente: config.remitente || '',
     modo_plantilla: config.modoPlantilla || 'texto',
     asunto: config.asunto || PLANTILLA_CORREO_ASUNTO,
     cuerpo_texto: config.cuerpoTexto || PLANTILLA_CORREO_TEXTO,
     cuerpo_html: config.cuerpoHtml || PLANTILLA_CORREO_HTML,
   };
+}
+
+/** SMTP listo para nodemailer (contraseña en claro). */
+function smtpParaEnvio(smtp) {
+  if (!smtp) return smtp;
+  try {
+    return {
+      ...smtp,
+      contrasena: smtp.contrasena ? descifrarSecreto(smtp.contrasena) : '',
+    };
+  } catch {
+    return { ...smtp, contrasena: '' };
+  }
 }
 
 function smtpListo(smtp) {
@@ -85,7 +107,13 @@ export class CorreoMarcaServicio {
 
   async leerSmtpInterno(marcaId) {
     const json = await this.leerJson(marcaId);
-    return normalizarSmtp(json[CLAVE_SMTP] ?? {});
+    const smtp = normalizarSmtp(json[CLAVE_SMTP] ?? {});
+    // Migración suave: si quedó en claro, se re-cifra en el próximo guardar.
+    return smtp;
+  }
+
+  async leerSmtpParaEnvio(marcaId) {
+    return smtpParaEnvio(await this.leerSmtpInterno(marcaId));
   }
 
   async obtenerEstadoAdmin(marcaId) {
@@ -171,18 +199,19 @@ export class CorreoMarcaServicio {
 
     await this.configRepo.actualizarConfiguracionJson(marcaId, {
       [CLAVE_CANALES]: canales,
-      [CLAVE_SMTP]: aJsonSmtp(smtp),
+      [CLAVE_SMTP]: aJsonSmtp(smtp, { cifrarContrasena: true }),
     });
 
     return this.obtenerEstadoAdmin(marcaId);
   }
 
   async obtenerCredencialesEnvio(marcaId) {
-    const [canales, smtp, marca] = await Promise.all([
+    const [canales, smtpAlmacenado, marca] = await Promise.all([
       this.leerCanales(marcaId),
       this.leerSmtpInterno(marcaId),
       this.marcaRepo.buscarPorId(marcaId),
     ]);
+    const smtp = smtpParaEnvio(smtpAlmacenado);
 
     return {
       marcaId,

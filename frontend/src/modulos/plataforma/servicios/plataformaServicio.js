@@ -128,6 +128,15 @@ export async function renovarSuscripcionMarcaPlataforma(id, datos) {
   return respuesta.datos;
 }
 
+/** Cortesía: habilita N días sin cobro. Body: { dias, sumar? } */
+export async function otorgarDiasSuscripcionMarcaPlataforma(id, datos) {
+  const respuesta = await peticionPlataforma(`/plataforma/marcas/${id}/suscripcion/otorgar-dias`, {
+    method: 'POST',
+    body: JSON.stringify(datos),
+  });
+  return respuesta.datos;
+}
+
 export async function listarBlogPlataforma() {
   const respuesta = await peticionPlataforma('/plataforma/blog');
   return respuesta.datos;

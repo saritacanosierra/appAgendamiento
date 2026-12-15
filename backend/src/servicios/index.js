@@ -6,7 +6,7 @@ import {
   MarcaRepositorio,
 } from '../repositorios/index.js';
 import { RecuperacionContrasenaRepositorio } from '../repositorios/recuperacionContrasenaRepositorio.js';
-import { emailServicio } from './emailServicio.js';
+import { correoAuthSistemaServicio } from './correoAuthSistemaServicio.js';
 import { entorno } from '../configuracion/entorno.js';
 import { mapearMarcaPublica } from './marcaServicio.js';
 import { planSePuedePagar, verificarMarcaOperativa } from '../utilidades/marcaOperativa.js';
@@ -15,7 +15,7 @@ import { email as validarEmail } from '../utilidades/validador.js';
 
 const HORAS_EXPIRACION = Number(process.env.TOKEN_EXPIRACION_HORAS ?? 168);
 const HORAS_ROTACION = Number(process.env.TOKEN_ROTACION_HORAS ?? 24);
-const MINUTOS_RECUPERACION = 60;
+const MINUTOS_RECUPERACION = 30;
 const MENSAJE_RECUPERACION = 'Si el correo y el celular coinciden, enviamos un enlace a ese correo para cambiar la contrasena.';
 const MENSAJE_NO_COINCIDEN = 'El correo y el celular no coinciden. No enviamos nada y la contrasena no cambio.';
 
@@ -33,13 +33,14 @@ export class AutenticacionServicio {
     marcaRepo = new MarcaRepositorio(),
     seguridad = new SeguridadServicio(),
     recuperacionRepo = new RecuperacionContrasenaRepositorio(),
-    correoServicio = emailServicio
+    correoServicio = correoAuthSistemaServicio
   ) {
     this.usuarioRepo = usuarioRepo;
     this.tokenRepo = tokenRepo;
     this.marcaRepo = marcaRepo;
     this.seguridad = seguridad;
     this.recuperacionRepo = recuperacionRepo;
+    /** Solo CorreoAuthSistemaServicio — nunca SMTP de marca. */
     this.correoServicio = correoServicio;
   }
 
@@ -332,9 +333,11 @@ export class AutenticacionServicio {
   }
 
   async solicitarRecuperacion(correo, celular, contexto) {
-    const smtpListo = typeof this.correoServicio.estaHabilitadoAsync === 'function'
-      ? await this.correoServicio.estaHabilitadoAsync()
-      : this.correoServicio.estaHabilitado();
+    const smtpListo = typeof this.correoServicio.estaListo === 'function'
+      ? await this.correoServicio.estaListo()
+      : (typeof this.correoServicio.estaHabilitadoAsync === 'function'
+        ? await this.correoServicio.estaHabilitadoAsync()
+        : this.correoServicio.estaHabilitado());
     if (!smtpListo) {
       return {
         error:

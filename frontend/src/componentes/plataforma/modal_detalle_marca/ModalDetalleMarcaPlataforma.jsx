@@ -53,6 +53,8 @@ export default function ModalDetalleMarcaPlataforma({
   onEntrarPanel,
   onToggleActiva,
   onTogglePlan,
+  onOtorgarDias,
+  otorgandoDias = false,
   eliminando = false,
   onEliminar,
   copias = [],
@@ -66,10 +68,14 @@ export default function ModalDetalleMarcaPlataforma({
 }) {
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
   const [copiaConfirmada, setCopiaConfirmada] = useState(null);
+  const [diasCortesia, setDiasCortesia] = useState('30');
+  const [sumarDias, setSumarDias] = useState(false);
 
   useEffect(() => {
     setConfirmarBorrado(false);
     setCopiaConfirmada(null);
+    setDiasCortesia('30');
+    setSumarDias(false);
   }, [marca?.id]);
 
   if (!marca) return null;
@@ -140,6 +146,61 @@ export default function ModalDetalleMarcaPlataforma({
                   valor={textoDiasDesdeFacturacion(sus)}
                 />
               </dl>
+
+              {typeof onOtorgarDias === 'function' && (
+                <div className="modal-marca__cortesia">
+                  <p className="modal-marca__cortesia-titulo">Dar días (sin cobro)</p>
+                  <div className="modal-marca__cortesia-presets" role="group" aria-label="Días rápidos">
+                    {[8, 30, 90, 365].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        className={
+                          String(diasCortesia) === String(n)
+                            ? 'modal-marca__preset modal-marca__preset--activo'
+                            : 'modal-marca__preset'
+                        }
+                        onClick={() => setDiasCortesia(String(n))}
+                      >
+                        {n}d
+                      </button>
+                    ))}
+                  </div>
+                  <label className="modal-marca__cortesia-campo" htmlFor={`cortesia-dias-${marca.id}`}>
+                    Días
+                    <input
+                      id={`cortesia-dias-${marca.id}`}
+                      type="number"
+                      min={1}
+                      max={3650}
+                      value={diasCortesia}
+                      onChange={(e) => setDiasCortesia(e.target.value)}
+                    />
+                  </label>
+                  <label className="modal-marca__cortesia-check">
+                    <input
+                      type="checkbox"
+                      checked={sumarDias}
+                      onChange={(e) => setSumarDias(e.target.checked)}
+                    />
+                    Sumar a los días que ya tiene
+                  </label>
+                  <BotonPrincipal
+                    onClick={() => onOtorgarDias(marca, {
+                      dias: Number(diasCortesia),
+                      sumar: sumarDias,
+                    })}
+                    deshabilitado={otorgandoDias || !Number(diasCortesia)}
+                    anchoCompleto
+                  >
+                    {otorgandoDias
+                      ? 'Activando…'
+                      : sumarDias
+                        ? `Sumar ${diasCortesia || '—'} días`
+                        : `Activar ${diasCortesia || '—'} días`}
+                  </BotonPrincipal>
+                </div>
+              )}
             </section>
 
             <section className="modal-marca__seccion">

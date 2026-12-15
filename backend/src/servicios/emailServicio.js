@@ -352,49 +352,22 @@ export class EmailServicio {
     });
   }
 
-  /** @deprecated Preferir SMTP de la marca para confirmaciones de cita. */
-  async enviarConfirmacionReserva({ confirmacion, urlConfirmacion }) {
-    const { cita, mensajeConfirmacion } = confirmacion;
-    if (!cita.cliente.correo) {
-      return { omitido: true, motivo: 'cliente_sin_correo' };
-    }
-
-    const asunto = `Confirmacion de cita — ${cita.marca.nombreComercial}`;
-    const texto = [
-      mensajeConfirmacion,
-      '',
-      urlConfirmacion ? `Ver detalle: ${urlConfirmacion}` : '',
-      '',
-      `Codigo: ${cita.codigo}`,
-    ].filter(Boolean).join('\n');
-
-    const html = `
-      <p>Hola <strong>${escaparHtml(cita.cliente.nombre)}</strong>,</p>
-      <p>${escaparHtml(mensajeConfirmacion)}</p>
-      <ul>
-        <li><strong>Servicio:</strong> ${escaparHtml(cita.servicio.nombre)}</li>
-        <li><strong>Fecha:</strong> ${escaparHtml(cita.fecha)}</li>
-        <li><strong>Hora:</strong> ${escaparHtml(cita.horaInicio)}</li>
-        <li><strong>Codigo:</strong> ${escaparHtml(cita.codigo)}</li>
-      </ul>
-      ${urlConfirmacion ? `<p><a href="${escaparHtml(urlConfirmacion)}">Ver confirmacion en linea</a></p>` : ''}
-    `;
-
-    return this.enviar({
-      para: cita.cliente.correo,
-      asunto,
-      texto,
-      html,
-    });
+  /**
+   * Bloqueado a propósito: las confirmaciones de cita NO usan el correo de plataforma.
+   * Usar enviarConfirmacionReservaMarca con el SMTP de la marca.
+   */
+  async enviarConfirmacionReserva() {
+    return { omitido: true, motivo: 'confirmacion_requiere_smtp_marca' };
   }
 
+  /** Solo auth global — invocado vía CorreoAuthSistemaServicio. */
   async enviarRecuperacionContrasena({ correo, nombre, url }) {
     const asunto = 'Elige una contrasena nueva';
     const texto = [
       `Hola ${nombre},`,
       '',
       'Pediste recuperar la contrasena de tu panel.',
-      'Este enlace sirve una sola vez y vence en 1 hora:',
+      'Este enlace sirve una sola vez y vence en 30 minutos:',
       url,
       '',
       'Si no fuiste tu, ignora este correo.',
@@ -405,10 +378,11 @@ export class EmailServicio {
       <p>Hola <strong>${nombreSeguro}</strong>,</p>
       <p>Pediste recuperar la contrasena de tu panel.</p>
       <p><a href="${urlSegura}">Elegir una contrasena nueva</a></p>
-      <p>Este enlace sirve una sola vez y vence en 1 hora. Si no fuiste tu, ignora este correo.</p>
+      <p>Este enlace sirve una sola vez y vence en 30 minutos. Si no fuiste tu, ignora este correo.</p>
     `;
 
-    return this.enviar({ para: correo, asunto, texto, html });
+    // Siempre buzón maestro (Resend/SMTP plataforma). No acepta SMTP de marca.
+    return this.enviarPlataforma({ para: correo, asunto, texto, html });
   }
 }
 

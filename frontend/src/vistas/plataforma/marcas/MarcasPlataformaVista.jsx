@@ -18,6 +18,7 @@ import {
   impersonarMarcaPlataforma,
   listarMarcasPlataforma,
   obtenerMarcaPlataforma,
+  otorgarDiasSuscripcionMarcaPlataforma,
   listarCopiasMarca,
   listarCopiasPlataforma,
   guardarCopiaMarca,
@@ -79,6 +80,7 @@ export default function MarcasPlataformaVista() {
   const [copiasHuerfanas, setCopiasHuerfanas] = useState([]);
   const [huerfanaPendiente, setHuerfanaPendiente] = useState(null);
   const [eliminandoCopia, setEliminandoCopia] = useState(false);
+  const [otorgandoDias, setOtorgandoDias] = useState(false);
 
   async function abrirDetalleMarca(marca) {
     setMarcaDetalle(marca);
@@ -159,6 +161,25 @@ export default function MarcasPlataformaVista() {
       setError(err.message);
     } finally {
       setEntrandoPanel(null);
+    }
+  }
+
+  async function otorgarDias(marca, { dias, sumar }) {
+    setOtorgandoDias(true);
+    setError(null);
+    setMensaje(null);
+    try {
+      const datos = await otorgarDiasSuscripcionMarcaPlataforma(marca.id, { dias, sumar });
+      setMensaje(datos.mensaje || `Plan actualizado para ${marca.nombreComercial}.`);
+      await cargar();
+      if (marcaDetalle?.id === marca.id) {
+        const fresca = await obtenerMarcaPlataforma(marca.id);
+        setMarcaDetalle(fresca);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setOtorgandoDias(false);
     }
   }
 
@@ -508,6 +529,8 @@ export default function MarcasPlataformaVista() {
         onEntrarPanel={entrarPanelMarca}
         onToggleActiva={(marca) => toggleCampo(marca, 'activa')}
         onTogglePlan={(marca) => toggleCampo(marca, 'plan')}
+        onOtorgarDias={otorgarDias}
+        otorgandoDias={otorgandoDias}
         eliminando={eliminando}
         onEliminar={eliminarMarca}
         copias={copias}

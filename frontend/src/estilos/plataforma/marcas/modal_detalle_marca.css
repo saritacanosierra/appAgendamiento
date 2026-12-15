@@ -96,6 +96,88 @@
   letter-spacing: 0.04em;
 }
 
+.modal-marca__cortesia {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--espacio-md);
+  padding: var(--espacio-md);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-acento) 8%, #fff);
+  border: 1px solid color-mix(in srgb, var(--color-acento) 22%, #eee);
+}
+
+.modal-marca__cortesia-titulo {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-texto-superficie);
+}
+
+.modal-marca__cortesia-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.modal-marca__preset {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--color-acento) 35%, #ddd);
+  background: #fff;
+  color: var(--color-acento);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal-marca__preset--activo {
+  background: var(--color-acento);
+  color: #fff;
+  border-color: var(--color-acento);
+}
+
+.modal-marca__cortesia-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-texto-muted-superficie);
+}
+
+.modal-marca__cortesia-campo input {
+  min-height: 48px;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.modal-marca__cortesia-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 0.92rem;
+  color: var(--color-texto-superficie);
+}
+
+.modal-marca__cortesia-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
 .modal-marca__cuerpo {
   flex: 1;
   overflow-y: auto;

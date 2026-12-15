@@ -152,6 +152,84 @@ export class SuscripcionMarcaServicio {
     };
   }
 
+  /**
+   * Cortesía del superadmin: habilita la marca N días aunque no haya pagado.
+   * Body: { dias: number, sumar?: boolean }
+   * - sumar false (default): desde hoy hasta hoy+N
+   * - sumar true: suma N días a la fecha de vencimiento vigente (o a hoy si ya venció)
+   */
+  async otorgarDiasUso(marcaId, datosEntrada = {}) {
+    const marca = await this.marcaRepo.buscarPorId(marcaId);
+    if (!marca) return { error: 'Marca no encontrada.', codigoHttp: 404 };
+
+    const dias = Number(datosEntrada.dias);
+    if (!Number.isInteger(dias) || dias < 1 || dias > 3650) {
+      return { error: 'Indica entre 1 y 3650 dias de uso.', codigoHttp: 422 };
+    }
+
+    const sumar = Boolean(
+      datosEntrada.sumar
+      ?? datosEntrada.extender
+      ?? datosEntrada.sumar_a_vigente
+    );
+    const hoy = hoyISO();
+    let base = hoy;
+    if (sumar && marca.plan_vence_en && !planEstaVencido(marca)) {
+      base = marca.plan_vence_en > hoy ? marca.plan_vence_en : hoy;
+    }
+
+    const venceEn = sumarDiasISO(base, dias);
+    if (!venceEn) {
+      return { error: 'No se pudo calcular la fecha de vencimiento.', codigoHttp: 422 };
+    }
+
+    const inicioEn = sumar
+      ? (marca.plan_inicio_en || hoy)
+      : hoy;
+
+    await this.suscripcionRepo.actualizarPlan(marcaId, {
+      planTipo: marca.plan_tipo && TIPOS_PLAN_VALIDOS.includes(marca.plan_tipo)
+        ? marca.plan_tipo
+        : 'mensual',
+      inicioEn,
+      venceEn,
+      monto: null,
+      ultimaFacturacionEn: null,
+      planHabilitado: true,
+    });
+
+    await this.marcaRepo.actualizar(marcaId, {
+      nombreComercial: marca.nombre_comercial,
+      slug: marca.slug,
+      telefono: marca.telefono,
+      whatsapp: marca.whatsapp,
+      direccion: marca.direccion,
+      activa: true,
+      planHabilitado: true,
+    });
+
+    await this.suscripcionRepo.registrarHistorial({
+      marcaId,
+      planTipo: marca.plan_tipo && TIPOS_PLAN_VALIDOS.includes(marca.plan_tipo)
+        ? marca.plan_tipo
+        : 'mensual',
+      monto: null,
+      inicioEn: hoy,
+      venceEn,
+      accion: 'activacion',
+    });
+
+    const fila = await this.marcaRepo.buscarPorId(marcaId);
+    const suscripcion = mapearEstadoSuscripcion(fila);
+    return {
+      mensaje: sumar
+        ? `Se sumaron ${dias} dias. Vence el ${venceEn}.`
+        : `Marca habilitada por ${dias} dias (sin cobro). Vence el ${venceEn}.`,
+      marca: fila,
+      suscripcion,
+    };
+  }
+
   async listarHistorial(marcaId) {
     const filas = await this.suscripcionRepo.listarHistorial(marcaId);
     return filas.map(mapearHistorial);

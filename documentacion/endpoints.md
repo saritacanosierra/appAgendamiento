@@ -30,6 +30,7 @@ Autenticacion admin: cabecera `Authorization: Bearer <token>`
 | POST | `/api/webhooks/wompi` | Firma Wompi | Confirma el pago del periodo elegido y abre la agenda. No borra datos |
 | GET | `/api/admin/suscripcion` | Si, marca | Estado del plan, los cuatro periodos y si Wompi esta listo |
 | POST | `/api/admin/suscripcion/wompi` | Si, marca | Prepara el cobro; el panel envia un formulario GET a `https://checkout.wompi.co/p/`. Body `plan_tipo`: mensual (25.000), trimestral (90.000), semestral (180.000) o anual (360.000). Opcional `redirect_url` al panel admin. Tambien si el plan ya vencio |
+| POST | `/api/plataforma/marcas/{id}/suscripcion/otorgar-dias` | Si, superadmin | Cortesía: habilita la marca N días sin cobro. Body `{ dias: 1–3650, sumar?: boolean }`. Con `sumar: true` añade días al vencimiento vigente. Activa la marca y el plan. |
 | GET | `/api/plataforma/wompi` | Si, superadmin | Estado de la cuenta Wompi (listo, llave publica, si hay secretos, URL de eventos). Los secretos no se devuelven |
 | PUT | `/api/plataforma/wompi` | Si, superadmin | Guarda llave publica y secretos en `configuracion_plataforma`. Body: `llave_publica`, `secreto_integridad` (vacio = no cambia), `secreto_eventos` (vacio = no cambia) |
 | GET | `/api/plataforma/perfil` | Si, superadmin | Nombre, correo y rol del administrador de plataforma autenticado |
@@ -38,7 +39,7 @@ Autenticacion admin: cabecera `Authorization: Bearer <token>`
 | PUT | `/api/plataforma/correo` | Si, superadmin | Guarda Resend y/o SMTP. Body: `resend_api_key` (vacío = no cambia), `usuario`, `remitente`, `celular_recuperacion`, y opcionales SMTP `host`/`puerto`/`contrasena` |
 | POST | `/api/plataforma/correo/probar` | Si, superadmin | Envía un correo de prueba (prioriza Resend). Body: `correo` |
 | POST | `/api/auth/login` | No | Iniciar sesion — devuelve token |
-| POST | `/api/auth/recuperar-contrasena` | No | Solo si el `correo` y el `celular` son de la misma cuenta envia a ese correo un enlace de un solo uso (1 hora) para cambiar la contrasena. La respuesta no incluye el enlace ni cambia la contrasena. Si no coinciden, no envia nada. Body: `correo`, `celular`, `contexto` (`marca` o `plataforma`) |
+| POST | `/api/auth/recuperar-contrasena` | No | Solo si el `correo` y el `celular` son de la misma cuenta envia a ese correo un enlace de un solo uso (30 min) con el **correo maestro de plataforma** (nunca SMTP de marca). Si no coinciden, 422 genérico. Body: `correo`, `celular`, `contexto` (`marca` o `plataforma`). Ver `documentacion/correo_modulos.md`. |
 | POST | `/api/auth/restablecer-contrasena` | No | Guarda la contraseña nueva con el `token` del enlace. Minimo 8 caracteres. Cierra las sesiones abiertas de esa cuenta |
 | POST | `/api/auth/logout` | Si | Revocar token actual |
 | POST | `/api/auth/rotar` | Si | Renovar token manualmente |
@@ -197,8 +198,8 @@ La marca elige canales en Admin → Mi marca → Confirmacion de citas (`notific
 
 | Metodo | Ruta | Auth | Descripcion |
 |--------|------|------|-------------|
-| GET | `/api/admin/integraciones/correo` | Si, marca | Estado de canales y SMTP (sin devolver la contraseña) |
-| POST | `/api/admin/integraciones/correo/probar` | Si, marca | Body `{ correo }` — prueba el SMTP del propietario |
+| GET | `/api/admin/integraciones/correo` | Si, marca | Estado de canales y SMTP de **esta** marca (sin devolver la contraseña; se guarda cifrada AES-256-GCM) |
+| POST | `/api/admin/integraciones/correo/probar` | Si, marca | Body `{ correo }` — prueba solo el SMTP de la marca (no usa correo de plataforma) |
 | GET | `/api/admin/integraciones/whatsapp` | Si, marca | Estado WhatsApp de la marca |
 | POST | `/api/admin/integraciones/whatsapp/probar` | Si, marca | Body `{ telefono }` |
 
