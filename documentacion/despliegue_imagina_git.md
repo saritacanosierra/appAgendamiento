@@ -5,9 +5,10 @@
 | Carpeta | Para qué |
 |---------|----------|
 | Repo Git `appAgendamiento` | Copia del código (Git Version Control). Ahí haces pull. Ruta típica bajo `/home/sites/42b/a/a7378e7271/…` |
-| `public_html/agenda` | Sitio que abre `ritualnails.store`. Solo archivos del build. |
+| `public_html` | Sitio que abre `ritualnails.store`. Solo archivos del build. |
 
-El dominio **no** debe apuntar a la carpeta del repositorio Git. Raíz del documento: `public_html/agenda`.
+El dominio **no** debe apuntar a la carpeta del repositorio Git. Raíz del documento: `public_html`.
+Si ves “This Site is Brand New”, la raíz está vacía: falta **Deploy** o el dominio no apunta a `public_html`.
 
 ## Flujo correcto (solo Git)
 
@@ -32,9 +33,9 @@ La URL de la API está en `frontend/.env.production` (`VITE_API_URL`).
 4. **Deploy HEAD Commit** / Desplegar.
 
 Eso ejecuta `.cpanel.yml` (o el script), que copia `frontend/dist/` →  
-`/home/sites/42b/a/a7378e7271/public_html/agenda/`.
+`/home/sites/42b/a/a7378e7271/public_html/`.
 
-Sin el paso **Deploy**, el pull solo actualiza el código del repo y `ritualnails.store` sigue con la web vieja.
+Sin el paso **Deploy**, el pull solo actualiza el código del repo y el dominio sigue con “This Site is Brand New”.
 
 ### 3. Verificar
 
@@ -78,5 +79,6 @@ Tras el redeploy, cada marca conecta su calendario en **Admin → Mi marca → G
 
 - Error `pathspec 'master'`: en cPanel cambia la rama a `main`.
 - El sitio no cambia tras el pull: falta pulsar **Deploy HEAD Commit**.
-- Raíz del dominio mal puesta: Administrar dominios → `ritualnails.store` → `public_html/agenda`.
-- Deploy copia a carpeta vacía o 404: confirma que existe `public_html/agenda` en la cuenta `42b/a/a7378e7271` (hosting actual).
+- Raíz del dominio mal puesta: Administrar dominios → `ritualnails.store` → `public_html`.
+- “This Site is Brand New”: falta Deploy, o el dominio aún no está en esta cuenta / SSL pendiente (AutoSSL).
+- Tras el Deploy, en Administrador de archivos debes ver `public_html/index.html` y `public_html/assets/`.

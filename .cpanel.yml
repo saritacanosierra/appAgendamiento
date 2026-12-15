@@ -1,8 +1,8 @@
 ---
 deployment:
   tasks:
-    # Hosting Imagina actual (cuenta 42b/a/a7378e7271)
-    # ritualnails.store → public_html/agenda (NO la carpeta del repo Git)
-    - export DEPLOYPATH=/home/sites/42b/a/a7378e7271/public_html/agenda
+    # Hosting Imagina actual (cuenta 42b/a/a7378e7271) — cuenta dedicada a la agenda
+    # ritualnails.store → public_html (raíz; reemplaza la página "Brand New")
+    - export DEPLOYPATH=/home/sites/42b/a/a7378e7271/public_html
     - /bin/mkdir -p $DEPLOYPATH
     - /bin/cp -Rf frontend/dist/. $DEPLOYPATH/
