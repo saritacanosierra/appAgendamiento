@@ -432,9 +432,11 @@ export default function ConfiguracionMarcaVista() {
       <GuiasIntegracionModales guiaAbierta={guiaAbierta} onCerrar={() => setGuiaAbierta(null)} />
 
       <AyudaPasoTienda paso="marca" />
-      <h1>Mi marca</h1>
+      <h1>Mi marca — perfil e identidad</h1>
       <p className="configuracion-marca__intro">
-        Abre una sección · guarda · listo
+        Solo se abre una sección a la vez. Pulsa <strong>Abrir</strong> en la que necesites.
+        Empieza por <strong>Mi cuenta</strong> si quieres cambiar tu correo o contraseña.
+        Para las fotos del inicio, usa Carrusel en el menú.
       </p>
 
       {error && <MensajeError mensaje={error} />}

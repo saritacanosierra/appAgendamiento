@@ -67,7 +67,7 @@ export default function SeccionCuentaAdmin({
       formulario.contrasenaNueva.trim() || formulario.contrasenaActual.trim()
     );
     if (cambiaClave && formulario.contrasenaNueva !== formulario.contrasenaNueva2) {
-      setErroresCampo({ contrasena_nueva: 'Las contraseñas no coinciden.' });
+      setErroresCampo({ contrasena_nueva: 'Las contraseñas nuevas no coinciden.' });
       setGuardando(false);
       return;
     }
@@ -91,10 +91,10 @@ export default function SeccionCuentaAdmin({
       if (onGuardado) await onGuardado();
       if (onMensaje) {
         onMensaje({
-          titulo: 'Listo',
+          titulo: 'Cuenta actualizada',
           mensaje: datos.contrasenaActualizada
-            ? 'Cuenta y contraseña guardadas.'
-            : 'Cuenta guardada.',
+            ? 'Nombre, correo y contraseña guardados. Otras sesiones se cerraron.'
+            : 'Tu nombre y correo quedaron actualizados.',
           variante: 'exito',
         });
       }
@@ -109,19 +109,24 @@ export default function SeccionCuentaAdmin({
   return (
     <AcordeonSeccion
       id="cuenta-admin"
-      titulo="Mi cuenta"
-      resumen="Nombre · correo · clave"
+      titulo="0. Mi cuenta (entrar y recuperar clave)"
+      resumen="Tu nombre, correo y contraseña del panel"
       abierta={abierta}
       onAbrir={onAbrir}
     >
       {cargando ? (
-        <p className="configuracion-marca__hint">Cargando…</p>
+        <p className="configuracion-marca__hint">Cargando tu cuenta…</p>
       ) : (
         <form className="configuracion-marca__cuenta" onSubmit={guardar}>
+          <p className="configuracion-marca__hint">
+            Este correo es con el que entras a /admin y recibes el enlace si olvidas la contraseña
+            (junto con el WhatsApp de la marca).
+          </p>
+
           {error && <MensajeError mensaje={error} />}
 
           <CampoFormulario
-            etiqueta="Nombre"
+            etiqueta="Tu nombre"
             id="cuenta-nombre"
             requerido
             error={erroresCampo.nombre}
@@ -136,10 +141,11 @@ export default function SeccionCuentaAdmin({
           </CampoFormulario>
 
           <CampoFormulario
-            etiqueta="Correo (para entrar)"
+            etiqueta="Tu correo"
             id="cuenta-correo"
             requerido
             error={erroresCampo.correo}
+            ayuda="Si te registraste solo con WhatsApp, pon aquí un correo real para poder recuperar la clave."
           >
             <input
               id="cuenta-correo"
@@ -152,55 +158,54 @@ export default function SeccionCuentaAdmin({
             />
           </CampoFormulario>
 
-          <div className="configuracion-marca__bloque-clave">
-            <h3 className="configuracion-marca__subtitulo">Nueva contraseña</h3>
-            <p className="configuracion-marca__hint">Solo si quieres cambiarla.</p>
+          <h3 className="configuracion-marca__subtitulo">Cambiar contraseña</h3>
+          <p className="configuracion-marca__hint">Opcional. Si no quieres cambiarla, déjalos vacíos.</p>
 
-            <CampoFormulario
-              etiqueta="Actual"
+          <CampoFormulario
+            etiqueta="Contraseña actual"
+            id="cuenta-clave-actual"
+            error={erroresCampo.contrasena_actual}
+          >
+            <CampoContrasena
               id="cuenta-clave-actual"
-              error={erroresCampo.contrasena_actual}
-            >
-              <CampoContrasena
-                id="cuenta-clave-actual"
-                value={formulario.contrasenaActual}
-                onChange={(e) => cambiar('contrasenaActual', e.target.value)}
-                autoComplete="current-password"
-                placeholder="••••••••"
-              />
-            </CampoFormulario>
+              value={formulario.contrasenaActual}
+              onChange={(e) => cambiar('contrasenaActual', e.target.value)}
+              autoComplete="current-password"
+              placeholder="Solo si vas a cambiarla"
+            />
+          </CampoFormulario>
 
-            <CampoFormulario
-              etiqueta="Nueva (mín. 8)"
+          <CampoFormulario
+            etiqueta="Contraseña nueva"
+            id="cuenta-clave-nueva"
+            error={erroresCampo.contrasena_nueva}
+            ayuda="Mínimo 8 caracteres."
+          >
+            <CampoContrasena
               id="cuenta-clave-nueva"
-              error={erroresCampo.contrasena_nueva}
-            >
-              <CampoContrasena
-                id="cuenta-clave-nueva"
-                value={formulario.contrasenaNueva}
-                onChange={(e) => cambiar('contrasenaNueva', e.target.value)}
-                autoComplete="new-password"
-                minLength={8}
-                placeholder="••••••••"
-              />
-            </CampoFormulario>
+              value={formulario.contrasenaNueva}
+              onChange={(e) => cambiar('contrasenaNueva', e.target.value)}
+              autoComplete="new-password"
+              minLength={8}
+              placeholder="Nueva contraseña"
+            />
+          </CampoFormulario>
 
-            <CampoFormulario
-              etiqueta="Repetir nueva"
+          <CampoFormulario
+            etiqueta="Repite la contraseña nueva"
+            id="cuenta-clave-nueva-2"
+          >
+            <CampoContrasena
               id="cuenta-clave-nueva-2"
-            >
-              <CampoContrasena
-                id="cuenta-clave-nueva-2"
-                value={formulario.contrasenaNueva2}
-                onChange={(e) => cambiar('contrasenaNueva2', e.target.value)}
-                autoComplete="new-password"
-                placeholder="••••••••"
-              />
-            </CampoFormulario>
-          </div>
+              value={formulario.contrasenaNueva2}
+              onChange={(e) => cambiar('contrasenaNueva2', e.target.value)}
+              autoComplete="new-password"
+              placeholder="Confirmar"
+            />
+          </CampoFormulario>
 
           <BotonPrincipal tipo="submit" anchoCompleto deshabilitado={guardando}>
-            {guardando ? 'Guardando…' : 'Guardar'}
+            {guardando ? 'Guardando cuenta...' : 'Guardar mi cuenta'}
           </BotonPrincipal>
         </form>
       )}

@@ -107,7 +107,7 @@ export default function PanelVista() {
 
   const avisoPolitica = usuario?.rol === 'admin' && !politicaAceptada ? (
     <Link className="panel-admin__politica" to={`${RUTAS_PUBLICAS.usoDatos}?volver=${encodeURIComponent(RUTAS_ADMIN.panel)}`}>
-      Aceptar política de privacidad →
+      Falta marcar de acuerdo la política de privacidad. Ábrela y acepta para dejar constancia.
     </Link>
   ) : null;
 
@@ -132,7 +132,7 @@ export default function PanelVista() {
           <GuiaPersonalizacion hechos={hechos} onOcultar={ocultarGuia} />
         ) : (
           <button type="button" className="panel-admin__ver-guia" onClick={mostrarGuia}>
-            Ver pasos de la tienda
+            Ver los pasos para personalizar tu tienda
           </button>
         )
       )}
@@ -190,9 +190,10 @@ export default function PanelVista() {
               <div className="panel-admin__vacio-icono">
                 <IconoApp nombre="agenda" />
               </div>
-              <h3>Hoy libre</h3>
+              <h3>Sin citas para hoy</h3>
+              <p>No hay citas en el día.</p>
               <BotonPrincipal to={RUTAS_ADMIN.agenda} variante="secundario">
-                Ver agenda
+                Ir a la agenda
               </BotonPrincipal>
             </div>
           )}

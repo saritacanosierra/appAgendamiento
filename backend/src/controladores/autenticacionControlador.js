@@ -7,7 +7,8 @@ import { registrarAuditoria } from '../utilidades/auditoria.js';
 const authServicio = new AutenticacionServicio();
 
 export async function login(req, res) {
-  let correo = texto(req.body?.correo);
+  const identificador = texto(req.body?.correo);
+  let correo = identificador;
   if (correo && !correo.includes('@')) correo = correo.replace(/\D+/g, '');
   const contrasena = req.body?.contrasena ?? '';
 
@@ -15,7 +16,10 @@ export async function login(req, res) {
     { correo, contrasena },
     {
       correo: (v) => {
-        if (!v) return 'El campo correo es obligatorio.';
+        if (!identificador) return 'El campo correo es obligatorio.';
+        if (!v) {
+          return 'Usa tu correo o WhatsApp (10 digitos), no el nombre de la marca.';
+        }
         if (String(v).includes('@')) return email(v);
         return telefono(v);
       },
