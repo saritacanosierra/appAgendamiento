@@ -4,6 +4,7 @@ import { notificacionServicio } from './notificacionServicio.js';
 import {
   TIPOS_PLAN_VALIDOS,
   calcularVencimiento,
+  diasEntre,
   diasRestantesPlan,
   hoyISO,
   sumarDiasISO,
@@ -14,13 +15,33 @@ import {
 import { texto } from '../utilidades/sanitizador.js';
 
 function mapearHistorial(fila) {
+  const monto = fila.monto != null ? Number(fila.monto) : null;
+  const diasOtorgados = fila.dias_otorgados != null
+    ? Number(fila.dias_otorgados)
+    : diasEntre(fila.inicio_en, fila.vence_en);
+  const origen = fila.origen === 'manual' || fila.accion === 'cortesia'
+    ? 'manual'
+    : 'pago';
+  const conCosto = monto != null && monto > 0;
+
   return {
     id: fila.id,
     planTipo: fila.plan_tipo,
-    monto: fila.monto != null ? Number(fila.monto) : null,
+    monto,
     inicioEn: fila.inicio_en,
     venceEn: fila.vence_en,
     accion: fila.accion,
+    origen,
+    diasOtorgados: diasOtorgados != null && diasOtorgados >= 0 ? diasOtorgados : null,
+    conCosto,
+    etiquetaOrigen: origen === 'manual' ? 'Renovacion manual' : 'Pago',
+    etiquetaCosto: origen === 'manual'
+      ? (conCosto
+        ? `Con costo · $${monto.toLocaleString('es-CO')}`
+        : 'Sin costo')
+      : (conCosto
+        ? `$${monto.toLocaleString('es-CO')}`
+        : 'Pago registrado'),
     createdAt: fila.created_at,
   };
 }
@@ -64,6 +85,8 @@ export class SuscripcionMarcaServicio {
       inicioEn,
       venceEn,
       accion: 'activacion',
+      origen: 'manual',
+      diasOtorgados: dias,
     });
 
     const fila = await this.marcaRepo.buscarPorId(marcaId);
@@ -91,6 +114,7 @@ export class SuscripcionMarcaServicio {
       planHabilitado: true,
     });
 
+    const diasPeriodo = diasEntre(inicioEn, venceEn);
     await this.suscripcionRepo.registrarHistorial({
       marcaId,
       planTipo: tipoOk.tipo,
@@ -98,6 +122,8 @@ export class SuscripcionMarcaServicio {
       inicioEn,
       venceEn,
       accion: 'activacion',
+      origen: monto != null && monto > 0 ? 'pago' : 'manual',
+      diasOtorgados: diasPeriodo,
     });
 
     const fila = await this.marcaRepo.buscarPorId(marcaId);
@@ -135,6 +161,7 @@ export class SuscripcionMarcaServicio {
       planHabilitado: true,
     });
 
+    const diasPeriodo = diasEntre(inicioEn, venceEn);
     await this.suscripcionRepo.registrarHistorial({
       marcaId,
       planTipo: tipoOk.tipo,
@@ -142,6 +169,8 @@ export class SuscripcionMarcaServicio {
       inicioEn: hoy,
       venceEn,
       accion: 'renovacion',
+      origen: monto != null && monto > 0 ? 'pago' : 'manual',
+      diasOtorgados: diasPeriodo,
     });
 
     const fila = await this.marcaRepo.buscarPorId(marcaId);
@@ -187,14 +216,22 @@ export class SuscripcionMarcaServicio {
       ? (marca.plan_inicio_en || hoy)
       : hoy;
 
+    const montoRaw = datosEntrada.monto ?? datosEntrada.plan_monto;
+    const monto = montoRaw != null && montoRaw !== '' ? Number(montoRaw) : null;
+    if (monto != null && (Number.isNaN(monto) || monto < 0)) {
+      return { error: 'El monto no es valido.', codigoHttp: 422 };
+    }
+
+    const planTipo = marca.plan_tipo && TIPOS_PLAN_VALIDOS.includes(marca.plan_tipo)
+      ? marca.plan_tipo
+      : 'mensual';
+
     await this.suscripcionRepo.actualizarPlan(marcaId, {
-      planTipo: marca.plan_tipo && TIPOS_PLAN_VALIDOS.includes(marca.plan_tipo)
-        ? marca.plan_tipo
-        : 'mensual',
+      planTipo,
       inicioEn,
       venceEn,
-      monto: null,
-      ultimaFacturacionEn: null,
+      monto: monto != null && monto > 0 ? monto : null,
+      ultimaFacturacionEn: monto != null && monto > 0 ? hoy : null,
       planHabilitado: true,
     });
 
@@ -210,21 +247,24 @@ export class SuscripcionMarcaServicio {
 
     await this.suscripcionRepo.registrarHistorial({
       marcaId,
-      planTipo: marca.plan_tipo && TIPOS_PLAN_VALIDOS.includes(marca.plan_tipo)
-        ? marca.plan_tipo
-        : 'mensual',
-      monto: null,
+      planTipo,
+      monto: monto != null && monto > 0 ? monto : null,
       inicioEn: hoy,
       venceEn,
-      accion: 'activacion',
+      accion: 'cortesia',
+      origen: 'manual',
+      diasOtorgados: dias,
     });
 
     const fila = await this.marcaRepo.buscarPorId(marcaId);
     const suscripcion = mapearEstadoSuscripcion(fila);
+    const costoTxt = monto != null && monto > 0
+      ? `con costo $${monto.toLocaleString('es-CO')}`
+      : 'sin costo';
     return {
       mensaje: sumar
-        ? `Se sumaron ${dias} dias. Vence el ${venceEn}.`
-        : `Marca habilitada por ${dias} dias (sin cobro). Vence el ${venceEn}.`,
+        ? `Renovacion manual: +${dias} dias (${costoTxt}). Vence el ${venceEn}.`
+        : `Renovacion manual: ${dias} dias (${costoTxt}). Vence el ${venceEn}.`,
       marca: fila,
       suscripcion,
     };

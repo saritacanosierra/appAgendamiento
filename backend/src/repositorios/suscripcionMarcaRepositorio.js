@@ -77,26 +77,69 @@ export class SuscripcionMarcaRepositorio {
     );
   }
 
-  async registrarHistorial({ marcaId, planTipo, monto, inicioEn, venceEn, accion }) {
-    const [resultado] = await pool.execute(
-      `INSERT INTO historial_suscripciones_marca
-       (marca_id, plan_tipo, monto, inicio_en, vence_en, accion)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [marcaId, planTipo, monto ?? null, inicioEn, venceEn, accion]
-    );
-    return resultado.insertId;
+  async registrarHistorial({
+    marcaId,
+    planTipo,
+    monto,
+    inicioEn,
+    venceEn,
+    accion,
+    origen = 'pago',
+    diasOtorgados = null,
+  }) {
+    const accionSegura = accion === 'cortesia' ? 'cortesia' : accion;
+    try {
+      const [resultado] = await pool.execute(
+        `INSERT INTO historial_suscripciones_marca
+         (marca_id, plan_tipo, monto, inicio_en, vence_en, accion, origen, dias_otorgados)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          marcaId,
+          planTipo,
+          monto ?? null,
+          inicioEn,
+          venceEn,
+          accionSegura,
+          origen === 'manual' ? 'manual' : 'pago',
+          diasOtorgados != null ? Number(diasOtorgados) : null,
+        ]
+      );
+      return resultado.insertId;
+    } catch {
+      // Compatibilidad si aún no corrió la migración 026.
+      const accionLegacy = accionSegura === 'cortesia' ? 'activacion' : accionSegura;
+      const [resultado] = await pool.execute(
+        `INSERT INTO historial_suscripciones_marca
+         (marca_id, plan_tipo, monto, inicio_en, vence_en, accion)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [marcaId, planTipo, monto ?? null, inicioEn, venceEn, accionLegacy]
+      );
+      return resultado.insertId;
+    }
   }
 
   async listarHistorial(marcaId, limite = 20) {
-    const [filas] = await pool.execute(
-      `SELECT id, plan_tipo, monto, inicio_en, vence_en, accion, created_at
-       FROM historial_suscripciones_marca
-       WHERE marca_id = ?
-       ORDER BY created_at DESC
-       LIMIT ?`,
-      [marcaId, limite]
-    );
-    return filas;
+    try {
+      const [filas] = await pool.execute(
+        `SELECT id, plan_tipo, monto, inicio_en, vence_en, accion, origen, dias_otorgados, created_at
+         FROM historial_suscripciones_marca
+         WHERE marca_id = ?
+         ORDER BY created_at DESC
+         LIMIT ?`,
+        [marcaId, limite]
+      );
+      return filas;
+    } catch {
+      const [filas] = await pool.execute(
+        `SELECT id, plan_tipo, monto, inicio_en, vence_en, accion, created_at
+         FROM historial_suscripciones_marca
+         WHERE marca_id = ?
+         ORDER BY created_at DESC
+         LIMIT ?`,
+        [marcaId, limite]
+      );
+      return filas;
+    }
   }
 
   async contarPorVencer(dias = 7) {

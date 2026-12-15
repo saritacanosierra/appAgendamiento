@@ -149,6 +149,16 @@ const MIGRACIONES = [
     nombre: 'Premio por puntos de la clienta',
     ejecutar: (c) => ejecutarArchivoSql(c, '024_premios_puntos.sql'),
   },
+  {
+    id: '025_agenda_candados',
+    nombre: 'Candados de agenda concurrente',
+    ejecutar: (c) => ejecutarArchivoSql(c, '025_agenda_candados.sql'),
+  },
+  {
+    id: '026_historial_suscripcion_manual',
+    nombre: 'Historial pago vs renovacion manual',
+    ejecutar: (c) => ejecutarArchivoSql(c, '026_historial_suscripcion_manual.sql'),
+  },
 ];
 
 async function main() {

@@ -30,7 +30,9 @@ Autenticacion admin: cabecera `Authorization: Bearer <token>`
 | POST | `/api/webhooks/wompi` | Firma Wompi | Confirma el pago del periodo elegido y abre la agenda. No borra datos |
 | GET | `/api/admin/suscripcion` | Si, marca | Estado del plan, los cuatro periodos y si Wompi esta listo |
 | POST | `/api/admin/suscripcion/wompi` | Si, marca | Prepara el cobro; el panel envia un formulario GET a `https://checkout.wompi.co/p/`. Body `plan_tipo`: mensual (25.000), trimestral (90.000), semestral (180.000) o anual (360.000). Opcional `redirect_url` al panel admin. Tambien si el plan ya vencio |
-| POST | `/api/plataforma/marcas/{id}/suscripcion/otorgar-dias` | Si, superadmin | Cortesía: habilita la marca N días sin cobro. Body `{ dias: 1–3650, sumar?: boolean }`. Con `sumar: true` añade días al vencimiento vigente. Activa la marca y el plan. |
+| POST | `/api/plataforma/marcas/{id}/suscripcion/otorgar-dias` | Si, superadmin | Renovación **manual**: Body `{ dias: 1–3650, sumar?: boolean, monto?: number }`. Queda en historial como Manual, con días y “con costo / sin costo”. Activa marca y plan. |
+| POST | `/api/plataforma/marcas/{id}/suscripcion/activar` | Si, superadmin | Activación por **pago** (tipo de plan + monto). |
+| POST | `/api/plataforma/marcas/{id}/suscripcion/renovar` | Si, superadmin | Renovación por **pago** (tipo de plan + monto). |
 | GET | `/api/plataforma/wompi` | Si, superadmin | Estado de la cuenta Wompi (listo, llave publica, si hay secretos, URL de eventos). Los secretos no se devuelven |
 | PUT | `/api/plataforma/wompi` | Si, superadmin | Guarda llave publica y secretos en `configuracion_plataforma`. Body: `llave_publica`, `secreto_integridad` (vacio = no cambia), `secreto_eventos` (vacio = no cambia) |
 | GET | `/api/plataforma/perfil` | Si, superadmin | Nombre, correo y rol del administrador de plataforma autenticado |
