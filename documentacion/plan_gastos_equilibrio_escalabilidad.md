@@ -212,8 +212,8 @@ Con precio 25.000 y costo variable infra ≈ 500–2.000 COP/marca (holgado):
 
 ## 8. Próximos pasos recomendados
 
-1. Cerrar conexión estable Render ↔ MySQL Imagina (`/api/estado` en verde). ← **en curso (ver §9)**
-2. Activar **Cloudflare R2** y quitar dependencia FTP de nuncajamasropa.
+1. ~~Cerrar conexión estable Render ↔ MySQL Imagina~~ ✅ (`conectada: true`, puerto Acceso remoto `47227`, `DB_SSL=0`, IP `%`).
+2. Activar **Cloudflare R2** y quitar dependencia FTP de nuncajamasropa. → ver `documentacion/almacenamiento_cloudflare_r2.md`
 3. Pasar API a plan que **no duerma** en cuanto haya &gt; 5 marcas de pago.
 4. Automatizar **backup semanal** de MySQL.
 5. Meta comercial: **30 marcas pagando en 6–12 meses**.
