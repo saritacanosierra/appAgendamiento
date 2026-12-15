@@ -21,23 +21,8 @@ export const entorno = {
 };
 
 const dbHost = process.env.DB_HOST ?? '127.0.0.1';
+// Imagina/StackCP (mysql.*.stackcp.com) NO soporta SSL remoto: si se fuerza, cierra con "Connection lost".
 const dbSslPedido = process.env.DB_SSL === '1' || process.env.DB_SSL === 'true';
-const dbSslOff = process.env.DB_SSL === '0' || process.env.DB_SSL === 'false';
-const esStackcp = /\.stackcp\.(com|net)$/i.test(dbHost) || /stackcp/i.test(dbHost);
-// Imagina/StackCP cierra la conexión si se exige certificado estricto.
-const rechazarNoAutorizado = process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true'
-  ? true
-  : process.env.DB_SSL_REJECT_UNAUTHORIZED === 'false'
-    ? false
-    : !esStackcp;
-
-function sslBaseDatos() {
-  if (dbSslOff) return {};
-  if (dbSslPedido || esStackcp) {
-    return { ssl: { rejectUnauthorized: rechazarNoAutorizado } };
-  }
-  return {};
-}
 
 export const baseDatos = {
   host: dbHost,
@@ -52,7 +37,13 @@ export const baseDatos = {
   enableKeepAlive: true,
   keepAliveInitialDelay: 0,
   charset: 'utf8mb4',
-  ...sslBaseDatos(),
+  ...(dbSslPedido
+    ? {
+      ssl: {
+        rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
+      },
+    }
+    : {}),
 };
 
 const origenesAgenda = [
