@@ -137,7 +137,7 @@
 
 .login-vista__formulario input::placeholder,
 .login-vista__formulario .campo-contrasena input::placeholder {
-  color: #9a9aa3;
+  color: var(--color-input-placeholder, #b4b8c0);
   opacity: 1;
   font-weight: 400;
 }

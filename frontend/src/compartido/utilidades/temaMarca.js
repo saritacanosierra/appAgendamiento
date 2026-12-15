@@ -69,6 +69,11 @@ export function aplicarTemaMarca(marca = {}) {
   raiz.style.setProperty('--color-texto-muted-superficie', textoMutedSuperficie);
   raiz.style.setProperty('--color-texto-suave-superficie', textoSuaveSuperficie);
   raiz.style.setProperty('--color-input-texto', textoInput);
+  // Placeholder siempre más claro que el texto real, para no parecer campo lleno.
+  raiz.style.setProperty(
+    '--color-input-placeholder',
+    esFondoClaro(inputFondo) ? '#b4b8c0' : 'color-mix(in srgb, #ffffff 42%, transparent)'
+  );
 
   raiz.style.setProperty('--color-texto-sobre-principal', textoSobrePrincipal);
   raiz.style.setProperty('--color-texto-sobre-secundario', textoSobreSecundario);

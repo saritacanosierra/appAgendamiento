@@ -30,8 +30,9 @@
 
 .campo-formulario input::placeholder,
 .campo-formulario textarea::placeholder {
-  color: var(--color-texto-muted-superficie);
-  opacity: 0.85;
+  color: var(--color-input-placeholder, #b4b8c0);
+  opacity: 1;
+  font-weight: 400;
 }
 
 .campo-formulario input:focus,

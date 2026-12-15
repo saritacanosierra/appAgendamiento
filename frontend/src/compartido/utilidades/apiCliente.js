@@ -50,22 +50,45 @@ function aplicarTokenRotado(respuesta, contexto = 'marca') {
 /**
  * Cliente HTTP base para comunicacion con la API Node.js.
  */
+function errorDeRed(err) {
+  const texto = String(err?.message || err || '');
+  if (
+    err?.name === 'TypeError'
+    || /failed to fetch|networkerror|load failed|network request failed/i.test(texto)
+  ) {
+    const error = new Error(
+      'No hubo conexion con el servidor. Revisa tu internet, espera unos segundos '
+      + '(el API en Render a veces despierta lento) y vuelve a intentar. '
+      + 'Si el sitio muestra aviso de certificado SSL, espera a que Imagina termine el SSL.'
+    );
+    error.causa = err;
+    error.codigoHttp = 0;
+    return error;
+  }
+  return null;
+}
+
 export async function peticionApi(ruta, opciones = {}) {
   const contexto = opciones.contexto ?? 'marca';
   const url = ruta.startsWith('http') ? ruta : `${API_BASE_URL}${ruta}`;
   const requiereAuth = opciones.autenticado !== false;
   const token = contexto === 'plataforma' ? obtenerTokenPlataforma() : obtenerTokenMarca();
 
-  const respuesta = await fetch(url, {
-    credentials: 'include',
-    headers: cabecerasRequestId({
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      ...(requiereAuth && token ? { Authorization: `Bearer ${token}` } : {}),
-      ...opciones.headers,
-    }),
-    ...opciones,
-  });
+  let respuesta;
+  try {
+    respuesta = await fetch(url, {
+      credentials: 'include',
+      headers: cabecerasRequestId({
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        ...(requiereAuth && token ? { Authorization: `Bearer ${token}` } : {}),
+        ...opciones.headers,
+      }),
+      ...opciones,
+    });
+  } catch (err) {
+    throw errorDeRed(err) || err;
+  }
 
   aplicarTokenRotado(respuesta, contexto);
 
