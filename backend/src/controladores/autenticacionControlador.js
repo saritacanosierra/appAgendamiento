@@ -31,7 +31,22 @@ export async function login(req, res) {
     return respuestaError(res, 'Datos invalidos.', 422, errores);
   }
 
-  const resultado = await authServicio.iniciarSesion(correo, contrasena);
+  let resultado;
+  try {
+    resultado = await authServicio.iniciarSesion(correo, contrasena);
+  } catch (err) {
+    const detalle = String(err?.message || '');
+    const esBd = /connection lost|econnrefused|etimedout|protocol_connection|access denied|too many connections/i.test(detalle);
+    registrarAuditoria('login_fallido', { ip: req.ip, correo, errorBd: esBd });
+    if (esBd) {
+      return respuestaError(
+        res,
+        'No hay conexion con la base de datos. Revisa DB_HOST, DB_PUERTO, DB_SSL=0 y Acceso remoto (%) en Imagina.',
+        503
+      );
+    }
+    throw err;
+  }
 
   if (resultado.error) {
     registrarAuditoria('login_fallido', { ip: req.ip, correo });
