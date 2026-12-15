@@ -337,7 +337,10 @@ export class AutenticacionServicio {
       : this.correoServicio.estaHabilitado();
     if (!smtpListo) {
       return {
-        error: 'No enviamos el correo: falta conectar el buzon. La contrasena no cambio.',
+        error:
+          'No enviamos el correo: falta conectar Resend (API key) en Plataforma → Correo '
+          + 'o en RESEND_API_KEY de Render. En Render el SMTP de Gmail no funciona. '
+          + 'La contrasena no cambio.',
         codigoHttp: 503,
       };
     }
@@ -388,15 +391,21 @@ export class AutenticacionServicio {
       });
       if (!envio.enviado) {
         await this.recuperacionRepo.invalidarPendientes(usuario.id);
+        const detalle = String(envio.motivo || '').trim();
         return {
-          error: 'No pudimos enviar el correo. Intenta de nuevo en unos minutos.',
+          error: detalle
+            ? `No pudimos enviar el correo: ${detalle}`
+            : 'No pudimos enviar el correo. Intenta de nuevo en unos minutos.',
           codigoHttp: 503,
         };
       }
-    } catch {
+    } catch (err) {
       await this.recuperacionRepo.invalidarPendientes(usuario.id);
+      const detalle = String(err?.message || '').trim();
       return {
-        error: 'No pudimos enviar el correo. Intenta de nuevo en unos minutos.',
+        error: detalle
+          ? `No pudimos enviar el correo: ${detalle}`
+          : 'No pudimos enviar el correo. Intenta de nuevo en unos minutos.',
         codigoHttp: 503,
       };
     }

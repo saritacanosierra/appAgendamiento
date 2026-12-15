@@ -21,6 +21,15 @@ function resendEnvConfigurado() {
   return Boolean(String(process.env.RESEND_API_KEY || '').trim());
 }
 
+/** Render / hosting serverless suele bloquear SMTP saliente (587/465). */
+function hostingBloqueaSmtp() {
+  return Boolean(
+    process.env.RENDER
+    || process.env.RENDER_EXTERNAL_URL
+    || String(process.env.FORZAR_RESEND || '').trim() === '1'
+  );
+}
+
 async function enviarViaResend({ apiKey, para, asunto, texto, html, remitente }) {
   const clave = String(apiKey || '').trim();
   if (!clave) {
@@ -50,13 +59,23 @@ async function enviarViaResend({ apiKey, para, asunto, texto, html, remitente })
 
     const cuerpo = await respuesta.json().catch(() => ({}));
     if (!respuesta.ok) {
-      const detalle = cuerpo?.message || cuerpo?.error || `HTTP ${respuesta.status}`;
-      return {
-        error: true,
-        motivo: String(detalle).includes('domain')
-          ? `${detalle} — En pruebas usa remitente: Agenda <onboarding@resend.dev>`
-          : String(detalle),
-      };
+      const detalle = String(cuerpo?.message || cuerpo?.error || `HTTP ${respuesta.status}`);
+      const bajo = detalle.toLowerCase();
+      if (bajo.includes('only send testing emails') || bajo.includes('verify a domain')) {
+        return {
+          error: true,
+          motivo:
+            'Resend en modo prueba solo entrega al correo de tu cuenta Resend. '
+            + 'Usa ese mismo correo en la recuperación, o verifica un dominio en resend.com/domains.',
+        };
+      }
+      if (bajo.includes('domain')) {
+        return {
+          error: true,
+          motivo: `${detalle} — En pruebas usa remitente: Agenda <onboarding@resend.dev>`,
+        };
+      }
+      return { error: true, motivo: detalle };
     }
     return { enviado: true, proveedor: 'resend', id: cuerpo?.id };
   } catch (err) {
@@ -153,7 +172,9 @@ function smtpDesdeEntorno() {
 export class EmailServicio {
   /** Sync: solo entorno. Preferir estaHabilitadoAsync en flujos nuevos. */
   estaHabilitado() {
-    return resendEnvConfigurado() || smtpEnvConfigurado();
+    if (resendEnvConfigurado()) return true;
+    if (hostingBloqueaSmtp()) return false;
+    return smtpEnvConfigurado();
   }
 
   async resolverCredencialesPlataforma() {
@@ -179,7 +200,10 @@ export class EmailServicio {
 
   async estaHabilitadoAsync() {
     const cred = await this.resolverCredencialesPlataforma();
-    return Boolean(cred?.resendApiKey) || smtpDesdeObjeto(cred);
+    if (cred?.resendApiKey) return true;
+    // En Render no contamos SMTP: el puerto está cerrado y la recuperación fallaría igual.
+    if (hostingBloqueaSmtp()) return false;
+    return smtpDesdeObjeto(cred);
   }
 
   async enviarPlataforma({ para, asunto, texto, html, credenciales }) {
@@ -190,7 +214,7 @@ export class EmailServicio {
       let de = normalizarRemitente(cred.remitente, cred.usuario)
         || 'Agenda <onboarding@resend.dev>';
       // Sin dominio verificado en Resend, Gmail como "from" falla.
-      if (/@gmail\.com|>\s*$/i.test(de) && /gmail\.com|googlemail\.com/i.test(de)) {
+      if (/gmail\.com|googlemail\.com/i.test(de)) {
         de = 'Agenda <onboarding@resend.dev>';
       }
       if (!de.includes('@')) de = 'Agenda <onboarding@resend.dev>';
@@ -202,6 +226,15 @@ export class EmailServicio {
         html,
         remitente: de,
       });
+    }
+
+    if (hostingBloqueaSmtp()) {
+      return {
+        error: true,
+        motivo:
+          'En Render hace falta Resend (API key). Gmail SMTP no funciona aquí. '
+          + 'Guárdala en Plataforma → Correo o en la variable RESEND_API_KEY de Render.',
+      };
     }
 
     if (!smtpDesdeObjeto(cred)) {
