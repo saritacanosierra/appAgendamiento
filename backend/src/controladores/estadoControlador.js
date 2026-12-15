@@ -1,33 +1,41 @@
-import { entorno } from '../configuracion/entorno.js';
+import { entorno, baseDatos as cfgBd } from '../configuracion/entorno.js';
 import { verificarConexion } from '../configuracion/baseDatos.js';
 import { respuestaExito } from '../utilidades/respuestaJson.js';
 import { formatear, ahora } from '../utilidades/fechaHora.js';
 
+function diagnosticoBd() {
+  return {
+    host: cfgBd.host,
+    puerto: cfgBd.port,
+    nombre: cfgBd.database,
+    usuario: cfgBd.user,
+    ssl: Boolean(cfgBd.ssl),
+  };
+}
+
 export async function estado(req, res) {
   const esProduccion = entorno.nodeEnv === 'produccion';
 
-  if (esProduccion) {
-    let operativa = false;
-    try {
-      const bd = await verificarConexion();
-      operativa = Boolean(bd.conectada);
-    } catch {
-      operativa = false;
-    }
-
-    return respuestaExito(res, {
-      aplicacion: 'Spa Unas API',
-      version: '1.0.0-fase2-node',
-      operativa,
-    }, operativa ? 'API operativa' : 'API con problemas');
-  }
-
   let baseDatos = { conectada: false, mensaje: 'Sin verificar' };
-
   try {
     baseDatos = await verificarConexion();
   } catch (err) {
     baseDatos = { conectada: false, mensaje: `No conectada: ${err.message}` };
+  }
+
+  const operativa = Boolean(baseDatos.conectada);
+
+  if (esProduccion) {
+    return respuestaExito(res, {
+      aplicacion: 'Spa Unas API',
+      version: '1.0.0-fase2-node',
+      operativa,
+      // Sin secretos: ayuda a validar que Render tiene host/puerto/ssl correctos.
+      base_datos: {
+        ...baseDatos,
+        config: diagnosticoBd(),
+      },
+    }, operativa ? 'API operativa' : 'API con problemas');
   }
 
   return respuestaExito(res, {
@@ -36,6 +44,9 @@ export async function estado(req, res) {
     entorno: entorno.nodeEnv,
     runtime: 'Node.js',
     fecha_servidor: formatear(ahora()),
-    base_datos: baseDatos,
+    base_datos: {
+      ...baseDatos,
+      config: diagnosticoBd(),
+    },
   }, 'API operativa');
 }

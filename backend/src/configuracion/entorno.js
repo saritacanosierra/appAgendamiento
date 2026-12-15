@@ -21,8 +21,10 @@ export const entorno = {
 };
 
 const dbHost = process.env.DB_HOST ?? '127.0.0.1';
-// Imagina/StackCP (mysql.*.stackcp.com) NO soporta SSL remoto: si se fuerza, cierra con "Connection lost".
-const dbSslPedido = process.env.DB_SSL === '1' || process.env.DB_SSL === 'true';
+const esMysqlStackcp = /\.stackcp\.(com|net)$/i.test(dbHost) || /stackcp/i.test(dbHost);
+// Imagina/StackCP NO soporta SSL en MySQL remoto: si se activa, responde "Connection lost".
+const dbSslPedido = !esMysqlStackcp
+  && (process.env.DB_SSL === '1' || process.env.DB_SSL === 'true');
 
 export const baseDatos = {
   host: dbHost,
@@ -33,9 +35,9 @@ export const baseDatos = {
   waitForConnections: true,
   connectionLimit: Number(process.env.DB_POOL ?? 20),
   queueLimit: Number(process.env.DB_COLA ?? 50),
-  connectTimeout: Number(process.env.DB_CONNECT_TIMEOUT_MS ?? 15000),
+  connectTimeout: Number(process.env.DB_CONNECT_TIMEOUT_MS ?? 20000),
   enableKeepAlive: true,
-  keepAliveInitialDelay: 0,
+  keepAliveInitialDelay: 10000,
   charset: 'utf8mb4',
   ...(dbSslPedido
     ? {
