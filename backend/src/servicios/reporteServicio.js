@@ -1,6 +1,7 @@
 import { ReporteRepositorio } from '../repositorios/reporteRepositorio.js';
 import { ReservaRepositorio } from '../repositorios/index.js';
 import { esFechaValida } from '../utilidades/fechaHora.js';
+import { corteDeMarcaId } from '../utilidades/relojMarca.js';
 
 const MAX_DIAS_RANGO = 366;
 
@@ -47,7 +48,8 @@ export class ReporteServicio {
       return { error: `El rango maximo es de ${MAX_DIAS_RANGO} dias.`, codigoHttp: 422 };
     }
 
-    await this.citaRepo.marcarPasadasComoCompletadas(marcaId);
+    const corte = await corteDeMarcaId(marcaId);
+    await this.citaRepo.marcarPasadasComoCompletadas(marcaId, corte);
 
     const [porEstado, clientesNuevas, porDia, populares, rendimiento] = await Promise.all([
       this.repo.resumenCitasPorEstado(marcaId, desdeFinal, hastaFinal),

@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import { ConfiguracionRepositorio } from '../repositorios/configuracionRepositorio.js';
+import { relojEnZona } from '../utilidades/horarios.js';
+import { zonaHorariaDeFila } from '../utilidades/zonasPais.js';
 
 const estadosPendientes = new Map();
 const TTL_ESTADO_MS = 10 * 60 * 1000;
@@ -194,9 +196,11 @@ export class GoogleCalendarServicio {
   }
 
   async probarSincronizacion(marcaId) {
-    const manana = new Date();
-    manana.setDate(manana.getDate() + 1);
-    const fecha = manana.toISOString().slice(0, 10);
+    const config = await this.configRepo.obtenerConfiguracionJson(marcaId);
+    const zona = zonaHorariaDeFila({ configuracion_json: config });
+    const hoy = relojEnZona(zona).fecha;
+    const [anio, mes, dia] = hoy.split('-').map(Number);
+    const fecha = new Date(Date.UTC(anio, mes - 1, dia + 1)).toISOString().slice(0, 10);
 
     return this.sincronizarCita(marcaId, {
       fecha,
@@ -212,7 +216,8 @@ export class GoogleCalendarServicio {
     const credenciales = await this.obtenerAccessToken(marcaId);
     if (!credenciales) return { omitido: true, motivo: 'sin_conexion' };
 
-    const zona = process.env.ZONA_HORARIA ?? 'America/Mexico_City';
+    const config = await this.configRepo.obtenerConfiguracionJson(marcaId);
+    const zona = zonaHorariaDeFila({ configuracion_json: config });
     const inicio = `${cita.fecha}T${normalizarHoraGoogle(cita.horaInicio ?? cita.hora_inicio)}`;
     const fin = `${cita.fecha}T${normalizarHoraGoogle(cita.horaFin ?? cita.hora_fin)}`;
 

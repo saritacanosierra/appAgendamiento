@@ -2,6 +2,7 @@ import { whatsappServicio } from './whatsappServicio.js';
 import { whatsappMarcaServicio } from './whatsappMarcaServicio.js';
 import { ReservaRepositorio } from '../repositorios/citasRepositorio.js';
 import { minutosHastaInicioCita, normalizarHora } from '../utilidades/horarios.js';
+import { zonaHorariaDeFila } from '../utilidades/zonasPais.js';
 
 function leerNumeroEnv(nombre, predeterminado) {
   const valor = Number(process.env[nombre]);
@@ -25,7 +26,7 @@ function formatearFechaCita(valor) {
 function debeEnviarRecordatorio(fila, horasAntes, ventanaMinutos) {
   const fecha = formatearFechaCita(fila.fecha);
   const horaInicio = normalizarHora(String(fila.hora_inicio).slice(0, 5));
-  const minutosRestantes = minutosHastaInicioCita(fecha, horaInicio);
+  const minutosRestantes = minutosHastaInicioCita(fecha, horaInicio, zonaHorariaDeFila(fila));
   const objetivo = horasAntes * 60;
   const margen = ventanaMinutos / 2;
 

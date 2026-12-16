@@ -104,7 +104,13 @@ export class ReservaRepositorio {
     return filas[0] ?? null;
   }
 
-  async listarActivasPorTelefono(marcaId, telefono) {
+  async listarActivasPorTelefono(marcaId, telefono, corte = null) {
+    const usaReloj = Boolean(corte?.fecha && corte?.hora);
+    const fechaExpr = usaReloj ? '?' : 'CURDATE()';
+    const horaExpr = usaReloj ? '?' : 'CURTIME()';
+    const params = [marcaId, telefono];
+    if (usaReloj) params.push(corte.fecha, corte.fecha, corte.hora);
+
     const [filas] = await pool.execute(
       `SELECT c.*,
               s.nombre AS servicio_nombre, s.duracion_minutos, s.precio,
@@ -117,11 +123,11 @@ export class ReservaRepositorio {
        WHERE c.marca_id = ? AND cl.telefono = ?
          AND c.estado IN ('pendiente', 'confirmada')
          AND (
-           c.fecha > CURDATE()
-           OR (c.fecha = CURDATE() AND c.hora_inicio > CURTIME())
+           c.fecha > ${fechaExpr}
+           OR (c.fecha = ${fechaExpr} AND c.hora_inicio > ${horaExpr})
          )
        ORDER BY c.fecha ASC, c.hora_inicio ASC`,
-      [marcaId, telefono]
+      params
     );
     return filas;
   }
@@ -170,15 +176,18 @@ export class ReservaRepositorio {
   }
 
   /** Citas no confirmadas cuyo horario ya paso → completada automatica (sin facturacion). */
-  async marcarPasadasComoCompletadas(marcaId = null) {
+  async marcarPasadasComoCompletadas(marcaId = null, corte = null) {
+    const usaReloj = Boolean(corte?.fecha && corte?.hora);
+    const fechaExpr = usaReloj ? '?' : 'CURDATE()';
+    const horaExpr = usaReloj ? '?' : 'CURTIME()';
     let sql = `UPDATE citas SET estado = 'completada'
        WHERE estado IN ('pendiente', 'confirmada')
          AND confirmada_prestacion = 0
          AND (
-           fecha < CURDATE()
-           OR (fecha = CURDATE() AND hora_fin <= CURTIME())
+           fecha < ${fechaExpr}
+           OR (fecha = ${fechaExpr} AND hora_fin <= ${horaExpr})
          )`;
-    const params = [];
+    const params = usaReloj ? [corte.fecha, corte.fecha, corte.hora] : [];
 
     if (marcaId) {
       sql += ' AND marca_id = ?';
@@ -271,17 +280,19 @@ export class ReservaRepositorio {
       `SELECT c.id, c.marca_id, c.codigo_confirmacion, c.fecha, c.hora_inicio, c.hora_fin, c.estado,
               cl.nombre AS cliente_nombre, cl.telefono AS cliente_telefono,
               s.nombre AS servicio_nombre,
-              m.nombre_comercial, m.slug AS marca_slug, m.direccion AS marca_direccion
+              m.nombre_comercial, m.slug AS marca_slug, m.direccion AS marca_direccion,
+              cm.configuracion_json
        FROM citas c
        INNER JOIN clientes cl ON cl.id = c.cliente_id
        INNER JOIN servicios s ON s.id = c.servicio_id
        INNER JOIN marcas m ON m.id = c.marca_id AND m.activa = 1
+       LEFT JOIN configuraciones_marca cm ON cm.marca_id = c.marca_id
        WHERE c.estado IN ('pendiente', 'confirmada')
          AND c.whatsapp_recordatorio_enviado_at IS NULL
          AND cl.telefono IS NOT NULL
          AND TRIM(cl.telefono) != ''
-         AND c.fecha >= CURDATE()
-         AND c.fecha <= DATE_ADD(CURDATE(), INTERVAL 3 DAY)
+         AND c.fecha >= DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+         AND c.fecha <= DATE_ADD(CURDATE(), INTERVAL 4 DAY)
        ORDER BY c.fecha ASC, c.hora_inicio ASC`
     );
     return filas;

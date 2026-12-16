@@ -34,6 +34,8 @@ import {
   ANTELACION_MINIMA_CLIENTE_HORAS,
 } from '../utilidades/horarios.js';
 import { adquirirCandadoAgendaDia } from '../utilidades/candadoAgenda.js';
+import { corteDeFila, corteDeMarcaId } from '../utilidades/relojMarca.js';
+import { zonaHorariaDeFila } from '../utilidades/zonasPais.js';
 
 export class ReservaServicio {
   constructor(deps = {}) {
@@ -79,10 +81,6 @@ export class ReservaServicio {
       return { error: 'Fecha invalida.', codigoHttp: 422 };
     }
 
-    if (fechaEsPasada(fecha)) {
-      return { error: 'No puedes reservar en fechas pasadas.', codigoHttp: 422 };
-    }
-
     const [marca, servicio] = await Promise.all([
       this.marcaRepo.buscarPorIdCompleto(marcaId),
       this.servicioRepo.buscarActivoPorId(marcaId, servicioId),
@@ -92,6 +90,11 @@ export class ReservaServicio {
     const operativa = verificarMarcaOperativa(marca);
     if (!operativa.ok) return { error: operativa.error, codigoHttp: operativa.codigoHttp };
     if (!servicio) return { error: 'Servicio no encontrado.', codigoHttp: 404 };
+
+    const zona = zonaHorariaDeFila(marca);
+    if (fechaEsPasada(fecha, zona)) {
+      return { error: 'No puedes reservar en fechas pasadas.', codigoHttp: 422 };
+    }
 
     const horarios = normalizarHorariosMarca(parsearJsonCampo(marca.horarios_json, {}));
     const dia = nombreDiaDesdeFecha(fecha);
@@ -112,7 +115,7 @@ export class ReservaServicio {
       citasOcupadas,
     });
 
-    horariosDisponibles = filtrarHorasPasadas(fecha, horariosDisponibles);
+    horariosDisponibles = filtrarHorasPasadas(fecha, horariosDisponibles, zona);
 
     return {
       fecha,
@@ -173,7 +176,9 @@ export class ReservaServicio {
       return { error: 'Revisa los campos indicados.', errores, codigoHttp: 422 };
     }
 
-    if (fechaEsPasada(fecha)) {
+    const marcaReloj = await this.marcaRepo.buscarPorIdCompleto(marcaId);
+    if (!marcaReloj) return { error: 'Marca no encontrada.', codigoHttp: 404 };
+    if (fechaEsPasada(fecha, zonaHorariaDeFila(marcaReloj))) {
       return { error: 'No puedes reservar en fechas pasadas.', codigoHttp: 422 };
     }
 
@@ -307,6 +312,7 @@ export class ReservaServicio {
         estado: 'pendiente',
         servicio,
         marca,
+        zonaHoraria: zonaHorariaDeFila(marca),
         cliente: { nombre, telefono: telefonoCliente, correo: correo || null },
         estilistaNombre: estilistaResuelto.estilista?.nombre ?? null,
       });
@@ -357,6 +363,7 @@ export class ReservaServicio {
     const fila = await this.reservaRepo.buscarPorCodigo(codigo);
     if (!fila || !slug || String(fila.marca_slug) !== String(slug)) return null;
 
+    const corte = await corteDeMarcaId(fila.marca_id);
     const confirmacion = this.armarConfirmacion({
       id: fila.id,
       codigoConfirmacion: fila.codigo_confirmacion,
@@ -366,6 +373,7 @@ export class ReservaServicio {
       horaInicio: normalizarHora(String(fila.hora_inicio).slice(0, 5)),
       horaFin: normalizarHora(String(fila.hora_fin).slice(0, 5)),
       estado: fila.estado,
+      zonaHoraria: corte?.zona,
       servicio: {
         id: fila.servicio_id,
         nombre: fila.servicio_nombre,
@@ -392,12 +400,13 @@ export class ReservaServicio {
     return confirmacion;
   }
 
-  armarConfirmacion({ id, codigoConfirmacion, fecha, horaInicio, horaFin, estado, servicio, marca, cliente, estilistaNombre = null }) {
+  armarConfirmacion({ id, codigoConfirmacion, fecha, horaInicio, horaFin, estado, servicio, marca, cliente, estilistaNombre = null, zonaHoraria = null }) {
     const marcaPublica = mapearMarcaPublica(marca) ?? {
       nombreComercial: marca.nombre_comercial,
       slug: marca.slug,
       direccion: marca.direccion,
     };
+    const zona = zonaHoraria || marcaPublica.zonaHoraria || zonaHorariaDeFila(marca);
 
     const titulo = `${servicio.nombre} — ${marcaPublica.nombreComercial}`;
     const fechaInicio = construirFechaHoraLocal(fecha, horaInicio);
@@ -416,6 +425,7 @@ export class ReservaServicio {
       fecha_fin: fechaFin,
       descripcion,
       ubicacion: marcaPublica.direccion ?? '',
+      zona_horaria: zona,
     };
 
     const mensajeConfirmacion =
@@ -462,13 +472,19 @@ export class ReservaServicio {
     return String(valor).slice(0, 10);
   }
 
-  async mapearCitaPublicaGestion(fila) {
+  async mapearCitaPublicaGestion(fila, zona = null) {
     const fecha = this.formatearFechaCita(fila.fecha);
     const horaInicio = normalizarHora(String(fila.hora_inicio).slice(0, 5));
     const horaFin = normalizarHora(String(fila.hora_fin).slice(0, 5));
+    const zonaCita = zona || zonaHorariaDeFila(fila);
     const activa = ['pendiente', 'confirmada'].includes(fila.estado);
-    const cumpleAntelacionReagendar = cumpleAntelacionMinimaCliente(fecha, horaInicio);
-    const puedeCancelar = activa && puedeCancelarCitaPublica(fecha, horaInicio);
+    const cumpleAntelacionReagendar = cumpleAntelacionMinimaCliente(
+      fecha,
+      horaInicio,
+      ANTELACION_MINIMA_CLIENTE_HORAS,
+      zonaCita
+    );
+    const puedeCancelar = activa && puedeCancelarCitaPublica(fecha, horaInicio, zonaCita);
     const solicitudPendiente = activa
       ? await this.solicitudRepo.buscarPendientePorCita(fila.id)
       : null;
@@ -581,19 +597,20 @@ export class ReservaServicio {
     const operativa = verificarMarcaOperativa(marca);
     if (!operativa.ok) return { error: operativa.error, codigoHttp: operativa.codigoHttp };
 
-    await this.reservaRepo.marcarPasadasComoCompletadas(marcaId);
+    const corte = corteDeFila(marca);
+    await this.reservaRepo.marcarPasadasComoCompletadas(marcaId, corte);
 
     const auth = await this.clientePerfil.autenticarCliente(marcaId, tel);
     if (auth.error) return auth;
 
     const { cliente } = auth;
 
-    let filas = await this.reservaRepo.listarActivasPorTelefono(marcaId, tel);
+    let filas = await this.reservaRepo.listarActivasPorTelefono(marcaId, tel, corte);
     filas = filas.filter(
       (fila) => Number(fila.cliente_id) === Number(cliente.id)
     );
 
-    const citas = await Promise.all(filas.map((f) => this.mapearCitaPublicaGestion(f)));
+    const citas = await Promise.all(filas.map((f) => this.mapearCitaPublicaGestion(f, corte.zona)));
     await sincronizarFavoritosDesdeDisenosCita(
       marcaId,
       cliente.id,
@@ -643,7 +660,8 @@ export class ReservaServicio {
   }
 
   async cancelarReservaPublica(marcaId, codigo, telefono) {
-    await this.reservaRepo.marcarPasadasComoCompletadas(marcaId);
+    const corte = await corteDeMarcaId(marcaId);
+    await this.reservaRepo.marcarPasadasComoCompletadas(marcaId, corte);
 
     const acceso = await this.verificarAccesoCita(codigo, telefono, marcaId);
     if (acceso.error) return acceso;
@@ -656,7 +674,7 @@ export class ReservaServicio {
       return { error: 'Esta cita ya no esta activa.', codigoHttp: 409 };
     }
 
-    if (!puedeCancelarCitaPublica(fecha, horaInicio)) {
+    if (!puedeCancelarCitaPublica(fecha, horaInicio, corte?.zona)) {
       return {
         error: 'Ya no puedes cancelar: la hora del servicio ya comenzo o la cita fue atendida.',
         codigoHttp: 422,
@@ -701,10 +719,11 @@ export class ReservaServicio {
     }
 
     const actualizada = await this.reservaRepo.buscarPorCodigo(codigo);
-    return { cita: await this.mapearCitaPublicaGestion(actualizada) };
+    return { cita: await this.mapearCitaPublicaGestion(actualizada, corte?.zona) };
   }
 
   async solicitarReagendamiento(marcaId, codigo, telefono, nuevaFecha, nuevaHora) {
+    const corte = await corteDeMarcaId(marcaId);
     const acceso = await this.verificarAccesoCita(codigo, telefono, marcaId);
     if (acceso.error) return acceso;
 
@@ -730,7 +749,7 @@ export class ReservaServicio {
       return { error: 'Esta cita ya no esta activa.', codigoHttp: 409 };
     }
 
-    if (!cumpleAntelacionMinimaCliente(fechaActual, horaActual)) {
+    if (!cumpleAntelacionMinimaCliente(fechaActual, horaActual, ANTELACION_MINIMA_CLIENTE_HORAS, corte?.zona)) {
       return {
         error: `Solo puedes reagendar con al menos ${ANTELACION_MINIMA_CLIENTE_HORAS} horas de anticipacion.`,
         codigoHttp: 422,
@@ -809,7 +828,8 @@ export class ReservaServicio {
       }
 
       const cita = await this.mapearCitaPublicaGestion(
-        await this.reservaRepo.buscarPorCodigo(codigo)
+        await this.reservaRepo.buscarPorCodigo(codigo),
+        corte?.zona
       );
 
       return {

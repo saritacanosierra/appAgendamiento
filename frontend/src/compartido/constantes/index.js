@@ -78,26 +78,79 @@ export const CANCELADA_POR_ETIQUETAS = {
 };
 
 export const INDICATIVOS_PAIS = [
-  { codigo: '57', nombre: 'Colombia' },
-  { codigo: '52', nombre: 'México' },
-  { codigo: '1', nombre: 'Estados Unidos y Canadá' },
-  { codigo: '54', nombre: 'Argentina' },
-  { codigo: '56', nombre: 'Chile' },
-  { codigo: '51', nombre: 'Perú' },
-  { codigo: '58', nombre: 'Venezuela' },
-  { codigo: '593', nombre: 'Ecuador' },
-  { codigo: '507', nombre: 'Panamá' },
-  { codigo: '506', nombre: 'Costa Rica' },
-  { codigo: '502', nombre: 'Guatemala' },
-  { codigo: '503', nombre: 'El Salvador' },
-  { codigo: '504', nombre: 'Honduras' },
-  { codigo: '505', nombre: 'Nicaragua' },
-  { codigo: '34', nombre: 'España' },
+  { codigo: '57', nombre: 'Colombia', zonas: [{ id: 'America/Bogota', etiqueta: 'Colombia' }] },
+  {
+    codigo: '52',
+    nombre: 'México',
+    zonas: [
+      { id: 'America/Mexico_City', etiqueta: 'Centro' },
+      { id: 'America/Cancun', etiqueta: 'Quintana Roo' },
+      { id: 'America/Mazatlan', etiqueta: 'Pacífico' },
+      { id: 'America/Tijuana', etiqueta: 'Pacífico norte' },
+      { id: 'America/Hermosillo', etiqueta: 'Sonora' },
+      { id: 'America/Chihuahua', etiqueta: 'Chihuahua' },
+    ],
+  },
+  {
+    codigo: '1',
+    nombre: 'Estados Unidos y Canadá',
+    zonas: [
+      { id: 'America/New_York', etiqueta: 'Este' },
+      { id: 'America/Chicago', etiqueta: 'Centro' },
+      { id: 'America/Denver', etiqueta: 'Montaña' },
+      { id: 'America/Los_Angeles', etiqueta: 'Pacífico' },
+      { id: 'America/Toronto', etiqueta: 'Toronto' },
+      { id: 'America/Vancouver', etiqueta: 'Vancouver' },
+    ],
+  },
+  { codigo: '54', nombre: 'Argentina', zonas: [{ id: 'America/Argentina/Buenos_Aires', etiqueta: 'Argentina' }] },
+  {
+    codigo: '56',
+    nombre: 'Chile',
+    zonas: [
+      { id: 'America/Santiago', etiqueta: 'Chile continental' },
+      { id: 'Pacific/Easter', etiqueta: 'Isla de Pascua' },
+    ],
+  },
+  { codigo: '51', nombre: 'Perú', zonas: [{ id: 'America/Lima', etiqueta: 'Perú' }] },
+  { codigo: '58', nombre: 'Venezuela', zonas: [{ id: 'America/Caracas', etiqueta: 'Venezuela' }] },
+  {
+    codigo: '593',
+    nombre: 'Ecuador',
+    zonas: [
+      { id: 'America/Guayaquil', etiqueta: 'Ecuador continental' },
+      { id: 'Pacific/Galapagos', etiqueta: 'Galápagos' },
+    ],
+  },
+  { codigo: '507', nombre: 'Panamá', zonas: [{ id: 'America/Panama', etiqueta: 'Panamá' }] },
+  { codigo: '506', nombre: 'Costa Rica', zonas: [{ id: 'America/Costa_Rica', etiqueta: 'Costa Rica' }] },
+  { codigo: '502', nombre: 'Guatemala', zonas: [{ id: 'America/Guatemala', etiqueta: 'Guatemala' }] },
+  { codigo: '503', nombre: 'El Salvador', zonas: [{ id: 'America/El_Salvador', etiqueta: 'El Salvador' }] },
+  { codigo: '504', nombre: 'Honduras', zonas: [{ id: 'America/Tegucigalpa', etiqueta: 'Honduras' }] },
+  { codigo: '505', nombre: 'Nicaragua', zonas: [{ id: 'America/Managua', etiqueta: 'Nicaragua' }] },
+  {
+    codigo: '34',
+    nombre: 'España',
+    zonas: [
+      { id: 'Europe/Madrid', etiqueta: 'Península' },
+      { id: 'Atlantic/Canary', etiqueta: 'Canarias' },
+    ],
+  },
 ];
 
+export function zonasDePais(codigo) {
+  const pais = INDICATIVOS_PAIS.find((item) => item.codigo === String(codigo ?? ''));
+  return pais?.zonas ?? [];
+}
+
+export function zonaPorDefecto(codigo) {
+  return zonasDePais(codigo)[0]?.id ?? 'America/Bogota';
+}
+
 export const VARIABLES_MARCA_DEFECTO = {
-  colorPrincipal: '#C2185B',
-  colorSecundario: '#F8BBD0',
+  colorPrincipal: '#FF93AD',
+  colorSecundario: '#E8DCC8',
+  colorAcento: '#5E6B4E',
   colorFondo: '#FFFFFF',
   colorTexto: '#1A1A1A',
 };

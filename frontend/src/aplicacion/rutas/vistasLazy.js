@@ -76,6 +76,9 @@ export const CondicionesVista = lazy(
 export const UsoDatosVista = lazy(
   () => import('../../vistas/publico/uso_datos/UsoDatosVista')
 );
+export const NoEncontradaVista = lazy(
+  () => import('../../vistas/publico/no_encontrada/NoEncontradaVista')
+);
 export const MarcasPlataformaVista = lazy(
   () => import('../../vistas/plataforma/marcas/MarcasPlataformaVista')
 );

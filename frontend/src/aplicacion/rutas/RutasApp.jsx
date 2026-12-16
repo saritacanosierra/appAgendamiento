@@ -33,6 +33,7 @@ import {
   LandingVista,
   CondicionesVista,
   UsoDatosVista,
+  NoEncontradaVista,
   MarcasPlataformaVista,
   EditarMarcaPlataformaVista,
   PanelPlataformaVista,
@@ -128,7 +129,7 @@ export default function RutasApp() {
           </>
         )}
 
-        <Route path="*" element={<SuspenseCarga><LandingVista /></SuspenseCarga>} />
+        <Route path="*" element={<SuspenseCarga><NoEncontradaVista /></SuspenseCarga>} />
       </Routes>
     </>
   );

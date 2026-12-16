@@ -11,7 +11,7 @@ import { obtenerServiciosAdmin } from '../../../modulos/reservas/servicios/servi
 import { crearCita } from '../../../modulos/agenda/servicios/agendaServicio';
 import '../../../estilos/componentes/formulario_cita_admin/formulario_cita_admin.css';
 
-export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar }) {
+export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar, zona }) {
   const [servicios, setServicios] = useState([]);
   const [clientes, setClientes] = useState([]);
   const [cargandoDatos, setCargandoDatos] = useState(true);
@@ -170,7 +170,7 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
       </fieldset>
 
       <div className="formulario-cita-admin__fila">
-        <SelectorFecha valor={fecha} onChange={setFecha} etiqueta="Fecha" />
+        <SelectorFecha valor={fecha} onChange={setFecha} etiqueta="Fecha" zona={zona} />
         <CampoFormulario etiqueta="Hora inicio" id="cita-hora" requerido>
           <input
             id="cita-hora"

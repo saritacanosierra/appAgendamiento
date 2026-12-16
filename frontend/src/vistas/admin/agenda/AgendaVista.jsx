@@ -9,9 +9,10 @@ import {
   ModalMensaje,
   SelectorFecha,
 } from '../../../compartido/componentes';
+import { useAuth } from '../../../aplicacion/proveedores/ProveedorAuth';
 import { useAvisos } from '../../../aplicacion/proveedores/ProveedorAvisos';
 import { RUTAS_ADMIN } from '../../../compartido/constantes';
-import { fechaHoyLocal } from '../../../modulos/reservas/utilidades/calendarioCliente';
+import { fechaHoyEnZona } from '../../../modulos/reservas/utilidades/calendarioCliente';
 import FormularioCitaAdmin from '../../../componentes/admin/formulario_cita_admin/FormularioCitaAdmin';
 import TarjetaCitaAdmin from '../../../componentes/admin/tarjeta_cita_admin/TarjetaCitaAdmin';
 import { emitirActualizacionNotificaciones } from '../../../componentes/admin/campana_notificaciones/CampanaNotificacionesAdmin';
@@ -32,8 +33,10 @@ import '../../../estilos/admin/agenda/agenda.css';
 
 export default function AgendaVista() {
   const navigate = useNavigate();
+  const { marca } = useAuth();
+  const zona = marca?.zonaHoraria;
   const avisos = useAvisos();
-  const [fecha, setFecha] = useState(fechaHoyLocal());
+  const [fecha, setFecha] = useState(() => fechaHoyEnZona(zona));
   const [vista, setVista] = useState('dia');
   const [agenda, setAgenda] = useState(null);
   const citaIdEnCurso = useCitaEnCurso(agenda?.citas);
@@ -268,6 +271,7 @@ export default function AgendaVista() {
       {mostrarFormCita && (
         <FormularioCitaAdmin
           fechaInicial={fecha}
+          zona={zona}
           onCreada={() => {
             setMostrarFormCita(false);
             cargar();
@@ -331,7 +335,7 @@ export default function AgendaVista() {
 
       <div className="agenda-vista__navegacion">
         <div className="agenda-vista__calendario">
-          <SelectorFecha valor={fecha} onChange={setFecha} etiqueta="Fecha" />
+          <SelectorFecha valor={fecha} onChange={setFecha} etiqueta="Fecha" zona={zona} />
         </div>
         <div className="agenda-vista__navegacion-botones">
           <BotonPrincipal variante="texto" onClick={() => cambiarDia(vista === 'dia' ? -1 : -7)}>

@@ -4,6 +4,26 @@ export function fechaHoyLocal() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+export function fechaHoyEnZona(zona, ahora = new Date()) {
+  if (!zona) return fechaHoyLocal();
+  try {
+    const fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: zona,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    const partes = Object.fromEntries(
+      fmt.formatToParts(ahora)
+        .filter((parte) => parte.type !== 'literal')
+        .map((parte) => [parte.type, parte.value])
+    );
+    return `${partes.year}-${partes.month}-${partes.day}`;
+  } catch {
+    return fechaHoyLocal();
+  }
+}
+
 export function fechaAString(anio, mesIndex0, dia) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${anio}-${pad(mesIndex0 + 1)}-${pad(dia)}`;
@@ -23,8 +43,8 @@ export const MESES_ANIO = [
 ];
 
 /** Genera celdas para un mes (incluye dias de relleno del mes anterior/siguiente). */
-export function generarCeldasCalendario(anio, mesIndex0) {
-  const hoy = fechaHoyLocal();
+export function generarCeldasCalendario(anio, mesIndex0, zona) {
+  const hoy = fechaHoyEnZona(zona);
   const offsetLunes = (new Date(anio, mesIndex0, 1).getDay() + 6) % 7;
   const diasEnMes = new Date(anio, mesIndex0 + 1, 0).getDate();
   const mesPrev = mesIndex0 === 0 ? 11 : mesIndex0 - 1;
@@ -75,8 +95,8 @@ export function sumarDias(fechaStr, dias) {
 }
 
 /** Lista de dias consecutivos desde una fecha (para franja de seleccion). */
-export function generarRangoDias(inicioStr, cantidad) {
-  const hoy = fechaHoyLocal();
+export function generarRangoDias(inicioStr, cantidad, zona) {
+  const hoy = fechaHoyEnZona(zona);
   const dias = [];
   for (let i = 0; i < cantidad; i += 1) {
     const fecha = sumarDias(inicioStr, i);

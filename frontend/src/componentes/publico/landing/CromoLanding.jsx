@@ -1,0 +1,87 @@
+import { Link } from 'react-router-dom';
+import { RUTAS_ADMIN, RUTAS_PUBLICAS } from '../../../compartido/constantes';
+import { registrarEvento } from '../../../modulos/analitica/analitica';
+import { ALT_COMPARTIR, WHATSAPP_SOPORTE } from '../../../modulos/landing/datos/contenidoLanding';
+
+export function BarraLanding() {
+  return (
+    <header className="landing__barra">
+      <div className="landing__ancho landing__barra-interior">
+        <a className="landing__marca" href="#inicio">Ritual.</a>
+        <nav className="landing__nav" aria-label="Secciones">
+          <a href="#inicio" aria-current="true">Tu agenda</a>
+          <a href="#problema">Beneficios</a>
+          <a href="#solucion">Tu enlace</a>
+          <a href="#metodo">Cómo funciona</a>
+          <a href="#preguntas">Preguntas</a>
+        </nav>
+        <a className="landing__cta" href="#registro" onClick={() => registrarEvento('cta_probar_gratis', { ubicacion: 'barra' })}>Empezar gratis</a>
+      </div>
+    </header>
+  );
+}
+
+export function HeroLanding() {
+  return (
+    <section className="landing__hero" id="inicio">
+      <div className="landing__ancho landing__hero-lienzo">
+        <h1 className="landing__hero-titulo">Menos chats, más citas</h1>
+        <div className="landing__hero-marco">
+          <img
+            className="landing__hero-fondo"
+            src="/imagenes/Menos chats, más citas.png"
+            alt={ALT_COMPARTIR}
+            decoding="async"
+            fetchPriority="high"
+          />
+          <a className="landing__cta landing__hero-cta" href="#registro" onClick={() => registrarEvento('cta_probar_gratis', { ubicacion: 'hero' })}>
+            Probar 8 días gratis
+            <span aria-hidden="true"> →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function PieLanding() {
+  return (
+    <footer className="landing__pie">
+      <div className="landing__ancho landing__pie-grid">
+        <div className="landing__pie-marca">
+          <a className="landing__marca landing__marca--pie" href="#inicio">Ritual.</a>
+          <p>Tus clientas reservan con tu enlace. 8 días gratis. Luego $25.000 al mes.</p>
+        </div>
+        <div>
+          <h2>Menú</h2>
+          <ul>
+            <li><a href="#inicio">Tu agenda</a></li>
+            <li><a href="#problema">Beneficios</a></li>
+            <li><a href="#solucion">Tu enlace</a></li>
+            <li><a href="#metodo">Cómo funciona</a></li>
+            <li><a href="#preguntas">Preguntas</a></li>
+            <li><a href="#registro">Empezar gratis</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Información de contacto</h2>
+          <p className="landing__pie-dato">
+            <span>WhatsApp</span>
+            <a href={WHATSAPP_SOPORTE} target="_blank" rel="noreferrer">Escribir por WhatsApp</a>
+          </p>
+          <p className="landing__pie-dato">
+            <span>Panel</span>
+            <Link to={RUTAS_ADMIN.login}>Entrar al panel</Link>
+          </p>
+        </div>
+        <div>
+          <h2>Legal</h2>
+          <ul>
+            <li><Link to={RUTAS_PUBLICAS.condiciones}>Condiciones y acceso</Link></li>
+            <li><Link to={RUTAS_PUBLICAS.usoDatos}>Política de privacidad</Link></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  );
+}

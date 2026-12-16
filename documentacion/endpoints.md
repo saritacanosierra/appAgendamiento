@@ -26,7 +26,7 @@ Autenticacion admin: cabecera `Authorization: Bearer <token>`
 | GET | `/api/marcas/{marca_id}/portafolio` | No | Profesionales activas con foto, descripcion, habilidades y hasta 6 trabajos. Si solo hay una, el inicio muestra un boton Portafolio |
 | POST | `/api/reservas` | No | Crear reserva publica |
 | GET | `/api/reservas/confirmacion/{codigo}?slug=` | No | Detalle de esa tienda + calendario ICS. Sin slug, o con slug de otra tienda, responde 404 |
-| POST | `/api/registro` | No | Crea un salon con admin de marca y 8 dias gratis. Body: `nombre_comercial`, `admin_correo` (obligatorio, para entrar y recuperar clave), `whatsapp`, `codigo_pais`, `admin_contrasena` (min. 8). Opcional `admin_nombre` |
+| POST | `/api/registro` | No | Crea un salon con admin de marca y 8 dias gratis. Body: `nombre_comercial`, `admin_correo` (obligatorio, para entrar y recuperar clave), `whatsapp`, `codigo_pais`, `admin_contrasena` (min. 8). Opcional `admin_nombre` y `zona_horaria` (IANA del pais; si falta, la zona por defecto de ese pais). `empresa_web` es un campo oculto: si trae texto, responde 422 y no crea la marca. Si `REGISTRO_CAPTCHA_SECRETO` está definido, exige `captcha_token`. La agenda, los horarios pasados y los recordatorios usan esa hora |
 | POST | `/api/webhooks/wompi` | Firma Wompi | Confirma el pago del periodo elegido y abre la agenda. No borra datos |
 | GET | `/api/admin/suscripcion` | Si, marca | Estado del plan, los cuatro periodos y si Wompi esta listo |
 | POST | `/api/admin/suscripcion/wompi` | Si, marca | Prepara el cobro; el panel envia un formulario GET a `https://checkout.wompi.co/p/`. Body `plan_tipo`: mensual (25.000), trimestral (90.000), semestral (180.000) o anual (360.000). Opcional `redirect_url` al panel admin. Tambien si el plan ya vencio |
@@ -160,7 +160,7 @@ Tambien puede enviarse `nombre` + `telefono` en lugar de `cliente_id` para crear
 | PUT | `/api/admin/perfil` | Si, marca | Actualiza nombre y/o correo. Contraseña: `contrasena_actual` + `contrasena_nueva` (min. 8). Cierra otras sesiones |
 | GET | `/api/admin/configuracion-marca` | Si | Configuracion editable |
 | GET | `/api/admin/puesta-en-marcha` | Si | Si la marca ya tiene logo o contacto, servicios, equipo y fotos. No trae las listas |
-| PUT | `/api/admin/configuracion-marca` | Si | Guardar colores, contacto, horarios y el premio por puntos (`premio_puntos_necesarios`, `premio_porcentaje`) |
+| PUT | `/api/admin/configuracion-marca` | Si | Guardar colores, contacto, horarios, `zona_horaria` (debe pertenecer al `whatsapp_codigo_pais`) y el premio por puntos (`premio_puntos_necesarios`, `premio_porcentaje`) |
 | GET | `/api/admin/politica-privacidad` | Si | Si el propietario ya marco de acuerdo la politica vigente |
 | POST | `/api/admin/politica-privacidad` | Si | El propietario de la marca marca de acuerdo. Body: `{ "deAcuerdo": true }`. Staff recibe 403 |
 | POST | `/api/admin/subidas/{galeria\|blog\|logos}` | Si | Subir imagen (multipart, campo `archivo`) |

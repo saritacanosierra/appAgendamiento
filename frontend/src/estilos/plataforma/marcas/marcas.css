@@ -315,7 +315,7 @@
   min-width: 0;
   padding: 12px;
   border-radius: 12px;
-  background: #f7f5ff;
+  background: #f4efe6;
 }
 
 .marcas-plataforma__copias li > div {
@@ -334,7 +334,7 @@
 .marcas-plataforma__copia-confirmar button {
   min-height: 48px;
   margin-top: 8px;
-  border: 1px solid #6e62c6;
+  border: 1px solid #5e6b4e;
   border-radius: 999px;
   background: #fff;
   color: #1f2022;
@@ -374,7 +374,7 @@
 }
 
 .marcas-plataforma__copia-confirmar button:last-child {
-  background: #6e62c6;
+  background: #5e6b4e;
   color: #fff;
 }
 

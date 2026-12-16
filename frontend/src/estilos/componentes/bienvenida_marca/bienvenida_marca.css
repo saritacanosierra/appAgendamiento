@@ -207,8 +207,8 @@
 }
 
 .bienvenida-marca__categoria--activa {
-  background: #6e62c6;
-  border-color: #6e62c6;
+  background: var(--color-principal);
+  border-color: var(--color-principal);
   color: #fff;
 }
 

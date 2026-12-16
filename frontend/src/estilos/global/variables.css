@@ -1,22 +1,22 @@
 :root {
   /* Colores de marca (sobrescritos por temaMarca por marca) */
-  --color-principal: #c2185b;
-  --color-secundario: #f8bbd0;
-  --color-fondo: #ffffff;
-  --color-texto: #1a1a1a;
-  --color-texto-sobre-principal: #ffffff;
+  --color-principal: #ff93ad;
+  --color-secundario: #e8dcc8;
+  --color-fondo: #f7f3ea;
+  --color-texto: #3a4232;
+  --color-texto-sobre-principal: #3a4232;
   --color-texto-sobre-secundario: #1a1a1a;
-  --color-acento: var(--color-principal);
-  --color-acento-superficie: var(--color-principal);
+  --color-acento: #5e6b4e;
+  --color-acento-superficie: #5e6b4e;
   --color-texto-nav: #1a1a1a;
   --color-texto-nav-muted: #4b5563;
-  --color-acento-nav: var(--color-principal);
+  --color-acento-nav: #5e6b4e;
 
   /* Superficies y neutros */
   --color-borde: #ebebeb;
   --color-borde-superficie: #ebebeb;
   --color-superficie: #ffffff;
-  --color-fondo-app: #f7f6f4;
+  --color-fondo-app: #f4efe6;
   --color-input-fondo: #ffffff;
   --color-input-borde: #ebebeb;
   --color-input-texto: #1a1a1a;

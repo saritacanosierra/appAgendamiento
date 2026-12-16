@@ -361,8 +361,8 @@
 .modal-marca__copia-guardar,
 .modal-marca__copia-subir {
   width: 100%;
-  border: 1px solid #6e62c6;
-  background: #f7f5ff;
+  border: 1px solid #5e6b4e;
+  background: #f4efe6;
   color: #1f2022;
 }
 
@@ -395,7 +395,7 @@
   min-width: 0;
   padding: 12px;
   border-radius: 12px;
-  background: #f7f5ff;
+  background: #f4efe6;
 }
 
 .modal-marca__copias p {
@@ -421,7 +421,7 @@
 .modal-marca__copia-acciones button,
 .modal-marca__copia-restaurar {
   flex: 1;
-  border: 1px solid #6e62c6;
+  border: 1px solid #5e6b4e;
   background: #fff;
   color: #1f2022;
 }
@@ -435,7 +435,7 @@
 }
 
 .modal-marca__copia-restaurar {
-  background: #6e62c6;
+  background: #5e6b4e;
   color: #fff;
 }
 
@@ -448,8 +448,8 @@
 }
 
 .modal-marca__borrar-acciones button.modal-marca__copia-restaurar {
-  border-color: #6e62c6;
-  background: #6e62c6;
+  border-color: #5e6b4e;
+  background: #5e6b4e;
   color: #fff;
 }
 

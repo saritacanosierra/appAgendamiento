@@ -4,6 +4,7 @@ import { resolverRutaMedia } from '../utilidades/resolverRutaMedia.js';
 import { requerido, validar } from '../utilidades/validador.js';
 import { texto, entero } from '../utilidades/sanitizador.js';
 import { cacheLecturasPublicas } from '../utilidades/cacheLecturas.js';
+import { zonaHorariaDeFila } from '../utilidades/zonasPais.js';
 
 function codigoPaisWhatsapp(configuracionJson) {
   const config = parsearJsonCampo(configuracionJson, {});
@@ -27,6 +28,7 @@ export function mapearMarcaPublica(fila) {
     telefono: fila.telefono,
     whatsapp: fila.whatsapp,
     codigoPais: codigoPaisWhatsapp(fila.configuracion_json),
+    zonaHoraria: zonaHorariaDeFila(fila),
     direccion: fila.direccion,
     ciudad: fila.ciudad ?? null,
     horarios: parsearJsonCampo(fila.horarios_json, {}),

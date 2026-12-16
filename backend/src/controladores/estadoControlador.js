@@ -1,5 +1,6 @@
-import { entorno, baseDatos as cfgBd } from '../configuracion/entorno.js';
+import { entorno, baseDatos as cfgBd, almacenamientoImagenes } from '../configuracion/entorno.js';
 import { verificarConexion } from '../configuracion/baseDatos.js';
+import { almacenamientoS3Habilitado } from '../servicios/almacenamientoArchivosServicio.js';
 import { respuestaExito } from '../utilidades/respuestaJson.js';
 import { formatear, ahora } from '../utilidades/fechaHora.js';
 
@@ -10,6 +11,20 @@ function diagnosticoBd() {
     nombre: cfgBd.database,
     usuario: cfgBd.user,
     ssl: Boolean(cfgBd.ssl),
+  };
+}
+
+function diagnosticoAlmacenamiento() {
+  const s3 = almacenamientoS3Habilitado();
+  return {
+    modo: s3 ? 's3' : 'local',
+    pedido: almacenamientoImagenes.modo,
+    bucket: almacenamientoImagenes.bucket || null,
+    endpoint: almacenamientoImagenes.endpoint || null,
+    publico: almacenamientoImagenes.publicUrlBase || null,
+    tieneLlaves: Boolean(
+      almacenamientoImagenes.accessKeyId && almacenamientoImagenes.secretAccessKey
+    ),
   };
 }
 
@@ -35,6 +50,7 @@ export async function estado(req, res) {
         ...baseDatos,
         config: diagnosticoBd(),
       },
+      almacenamiento: diagnosticoAlmacenamiento(),
     }, operativa ? 'API operativa' : 'API con problemas');
   }
 
@@ -48,5 +64,6 @@ export async function estado(req, res) {
       ...baseDatos,
       config: diagnosticoBd(),
     },
+    almacenamiento: diagnosticoAlmacenamiento(),
   }, 'API operativa');
 }

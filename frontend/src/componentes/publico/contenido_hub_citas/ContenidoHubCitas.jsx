@@ -88,6 +88,7 @@ export default function ContenidoHubCitas({ marca }) {
             servicios={[servicioElegido]}
             ocultarServicio
             onElegirHorario={reservarHorario}
+            zona={marca.zonaHoraria}
           />
         </section>
       </div>

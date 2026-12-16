@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   BotonPrincipal,
   CampoFormulario,
@@ -7,19 +6,10 @@ import {
   InputTexto,
   MensajeError,
 } from '../../../compartido/componentes';
+import { ItemHistorial, ResumenSuscripcion } from '../../../componentes/plataforma/editar_marca/PiezasSuscripcionMarca';
 import { RUTAS_PLATAFORMA } from '../../../compartido/constantes';
 import { ModalPortal } from '../../../compartido/utilidades/modalPortal';
-import { formatearFecha } from '../../../compartido/utilidades/temaMarca';
-import {
-  activarSuscripcionMarcaPlataforma,
-  actualizarMarcaPlataforma,
-  listarHistorialSuscripcionMarcaPlataforma,
-  obtenerMarcaPlataforma,
-  otorgarDiasSuscripcionMarcaPlataforma,
-  renovarSuscripcionMarcaPlataforma,
-  resetearContrasenaMarcaPlataforma,
-} from '../../../modulos/plataforma/servicios/plataformaServicio';
-import { textoDiasDesdeFacturacion, textoDiasParaVencer } from '../../../modulos/plataforma/utilidades/suscripcionMarca';
+import { useEditarMarcaPlataforma } from '../../../modulos/plataforma/hooks/useEditarMarcaPlataforma';
 import '../../../estilos/plataforma/marcas/editar_marca.css';
 
 const PLANES = [
@@ -29,236 +19,38 @@ const PLANES = [
   { valor: 'anual', etiqueta: 'Anual' },
 ];
 
-function ItemHistorial({ item }) {
-  const esManual = item.origen === 'manual' || item.accion === 'cortesia';
-  const titulo = esManual
-    ? 'Renovación manual'
-    : (item.accion === 'activacion' ? 'Activación por pago' : 'Renovación por pago');
-  const diasTxt = item.diasOtorgados != null
-    ? (item.diasOtorgados === 1 ? '1 día' : `${item.diasOtorgados} días`)
-    : null;
-  const costoTxt = esManual
-    ? (item.conCosto
-      ? `Con costo · $${Number(item.monto).toLocaleString('es-CO')}`
-      : 'Sin costo')
-    : (item.monto != null
-      ? `$${Number(item.monto).toLocaleString('es-CO')}`
-      : null);
-
-  return (
-    <li className={esManual ? 'editar-marca-plataforma__hist-item editar-marca-plataforma__hist-item--manual' : 'editar-marca-plataforma__hist-item editar-marca-plataforma__hist-item--pago'}>
-      <div className="editar-marca-plataforma__hist-cabecera">
-        <strong>{titulo}</strong>
-        <span className={esManual ? 'editar-marca-plataforma__chip editar-marca-plataforma__chip--manual' : 'editar-marca-plataforma__chip editar-marca-plataforma__chip--pago'}>
-          {esManual ? 'Manual' : 'Pago'}
-        </span>
-      </div>
-      <p>
-        {formatearFecha(item.inicioEn)} → {formatearFecha(item.venceEn)}
-        {item.planTipo ? ` · ${item.planTipo}` : ''}
-      </p>
-      <p className="editar-marca-plataforma__hist-meta">
-        {diasTxt && <span>{diasTxt} de uso</span>}
-        {costoTxt && <span>{costoTxt}</span>}
-      </p>
-    </li>
-  );
-}
-
-function ResumenSuscripcion({ suscripcion }) {
-  if (!suscripcion?.configurado) {
-    return <p className="editar-marca-plataforma__hint">Sin plan configurado. Activa uno para contar la vigencia.</p>;
-  }
-
-  return (
-    <dl className="editar-marca-plataforma__suscripcion-resumen">
-      <div>
-        <dt>Plan</dt>
-        <dd>{suscripcion.tipoEtiqueta}</dd>
-      </div>
-      <div>
-        <dt>Activado el</dt>
-        <dd>{suscripcion.inicioEn ? formatearFecha(suscripcion.inicioEn) : '—'}</dd>
-      </div>
-      <div>
-        <dt>Vence</dt>
-        <dd>{formatearFecha(suscripcion.venceEn)}</dd>
-      </div>
-      <div>
-        <dt>Dias desde facturacion</dt>
-        <dd>{textoDiasDesdeFacturacion(suscripcion) ?? '—'}</dd>
-      </div>
-      <div>
-        <dt>Faltan para vencer</dt>
-        <dd className={suscripcion.vencido ? 'editar-marca-plataforma__vencido' : ''}>
-          {textoDiasParaVencer(suscripcion) ?? '—'}
-        </dd>
-      </div>
-      {suscripcion.monto != null && (
-        <div>
-          <dt>Monto</dt>
-          <dd>${Number(suscripcion.monto).toLocaleString('es-CO')}</dd>
-        </div>
-      )}
-    </dl>
-  );
-}
-
 export default function EditarMarcaPlataformaVista() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const [form, setForm] = useState(null);
-  const [suscripcion, setSuscripcion] = useState(null);
-  const [historial, setHistorial] = useState([]);
-  const [planForm, setPlanForm] = useState({ plan_tipo: 'mensual', monto: '' });
-  const [modoPlan, setModoPlan] = useState('pago');
-  const [manualForm, setManualForm] = useState({ dias: '30', sumar: false, monto: '', conCosto: false });
-  const [adminCorreo, setAdminCorreo] = useState('');
-  const [adminNombre, setAdminNombre] = useState('');
-  const [nuevaContrasena, setNuevaContrasena] = useState('');
-  const [cargando, setCargando] = useState(true);
-  const [enviando, setEnviando] = useState(false);
-  const [procesandoPlan, setProcesandoPlan] = useState(false);
-  const [reseteando, setReseteando] = useState(false);
-  const [historialAbierto, setHistorialAbierto] = useState(false);
-  const [error, setError] = useState(null);
-  const [mensaje, setMensaje] = useState(null);
-
-  async function cargar() {
-    setCargando(true);
-    setError(null);
-    try {
-      const [marca, historialItems] = await Promise.all([
-        obtenerMarcaPlataforma(id),
-        listarHistorialSuscripcionMarcaPlataforma(id).catch(() => []),
-      ]);
-      setAdminCorreo(marca.adminCorreo ?? '');
-      setAdminNombre(marca.adminNombre ?? '');
-      setSuscripcion(marca.suscripcion ?? null);
-      setHistorial(historialItems);
-      setPlanForm({
-        plan_tipo: marca.suscripcion?.tipo ?? 'mensual',
-        monto: marca.suscripcion?.monto ?? '',
-      });
-      setForm({
-        nombre_comercial: marca.nombreComercial,
-        slug: marca.slug,
-        telefono: marca.telefono ?? '',
-        whatsapp: marca.whatsapp ?? '',
-        direccion: marca.direccion ?? '',
-        activa: marca.activa,
-        plan_habilitado: marca.planHabilitado,
-        totalCitas: marca.totalCitas,
-        totalUsuarios: marca.totalUsuarios,
-      });
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setCargando(false);
-    }
-  }
-
-  useEffect(() => {
-    cargar();
-  }, [id]);
-
-  async function guardar(e) {
-    e.preventDefault();
-    setEnviando(true);
-    setError(null);
-    setMensaje(null);
-    try {
-      await actualizarMarcaPlataforma(id, form);
-      setMensaje('Empresa actualizada correctamente.');
-      await cargar();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setEnviando(false);
-    }
-  }
-
-  async function activarPlan(e) {
-    e.preventDefault();
-    setProcesandoPlan(true);
-    setError(null);
-    setMensaje(null);
-    try {
-      await activarSuscripcionMarcaPlataforma(id, {
-        plan_tipo: planForm.plan_tipo,
-        monto: planForm.monto || null,
-      });
-      setMensaje('Plan activado. El conteo inicia hoy.');
-      await cargar();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setProcesandoPlan(false);
-    }
-  }
-
-  async function renovarPlan(e) {
-    e.preventDefault();
-    setProcesandoPlan(true);
-    setError(null);
-    setMensaje(null);
-    try {
-      await renovarSuscripcionMarcaPlataforma(id, {
-        plan_tipo: planForm.plan_tipo,
-        monto: planForm.monto || null,
-      });
-      setMensaje('Renovación por pago registrada.');
-      await cargar();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setProcesandoPlan(false);
-    }
-  }
-
-  async function renovarManual(e) {
-    e.preventDefault();
-    setProcesandoPlan(true);
-    setError(null);
-    setMensaje(null);
-    try {
-      const dias = Number(manualForm.dias);
-      const datos = await otorgarDiasSuscripcionMarcaPlataforma(id, {
-        dias,
-        sumar: manualForm.sumar,
-        monto: manualForm.conCosto && manualForm.monto !== ''
-          ? Number(manualForm.monto)
-          : null,
-      });
-      setMensaje(datos.mensaje || 'Renovación manual registrada.');
-      await cargar();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setProcesandoPlan(false);
-    }
-  }
-
-  async function resetearContrasena(e) {
-    e.preventDefault();
-    if (!nuevaContrasena || nuevaContrasena.length < 8) {
-      setError('La contrasena debe tener al menos 8 caracteres.');
-      return;
-    }
-    setReseteando(true);
-    setError(null);
-    setMensaje(null);
-    try {
-      await resetearContrasenaMarcaPlataforma(id, nuevaContrasena);
-      setNuevaContrasena('');
-      setMensaje(`Contrasena actualizada para ${adminCorreo}`);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setReseteando(false);
-    }
-  }
-
+  const {
+    navigate,
+    form,
+    setForm,
+    suscripcion,
+    historial,
+    planForm,
+    setPlanForm,
+    modoPlan,
+    setModoPlan,
+    manualForm,
+    setManualForm,
+    adminCorreo,
+    adminNombre,
+    nuevaContrasena,
+    setNuevaContrasena,
+    cargando,
+    enviando,
+    procesandoPlan,
+    reseteando,
+    historialAbierto,
+    setHistorialAbierto,
+    error,
+    mensaje,
+    cargar,
+    guardar,
+    activarPlan,
+    renovarPlan,
+    renovarManual,
+    resetearContrasena,
+  } = useEditarMarcaPlataforma();
   if (cargando) return <Cargando />;
   if (error && !form) return <MensajeError mensaje={error} onReintentar={cargar} />;
   if (!form) return null;
@@ -553,3 +345,4 @@ export default function EditarMarcaPlataformaVista() {
     </div>
   );
 }
+

@@ -109,8 +109,8 @@ export class MarcaPlataformaRepositorio {
       [
         datos.nombreComercial,
         datos.slug,
-        datos.colorPrincipal ?? '#3C3568',
-        datos.colorSecundario ?? '#E7D4F2',
+        datos.colorPrincipal ?? '#FF93AD',
+        datos.colorSecundario ?? '#E8DCC8',
         datos.descripcion ?? 'Citas, horarios y servicios en un solo lugar.',
         datos.telefono ?? null,
         datos.whatsapp ?? null,
@@ -144,7 +144,7 @@ export class MarcaPlataformaRepositorio {
   async crearConfiguracionVisual(marcaId) {
     await pool.execute(
       `INSERT INTO configuraciones_marca (marca_id, color_fondo, color_texto, tipografia)
-       VALUES (?, '#FFFFFF', '#3C3568', 'system-ui')`,
+       VALUES (?, '#FFFFFF', '#1A1A1A', 'system-ui')`,
       [marcaId]
     );
   }

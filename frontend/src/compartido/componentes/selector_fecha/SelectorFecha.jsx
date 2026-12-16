@@ -3,6 +3,7 @@ import CampoFormulario from '../campo_formulario/CampoFormulario';
 import {
   DIAS_SEMANA_CORTO,
   MESES_ANIO,
+  fechaHoyEnZona,
   fechaHoyLocal,
   formatearFechaLegible,
   generarCeldasCalendario,
@@ -10,8 +11,8 @@ import {
 } from '../../../modulos/reservas/utilidades/calendarioCliente';
 import '../../../estilos/compartido/selector_fecha/selector_fecha.css';
 
-function mesVisibleInicial(valor, min) {
-  const base = parseFechaLocal(valor) ?? parseFechaLocal(min) ?? parseFechaLocal(fechaHoyLocal());
+function mesVisibleInicial(valor, min, zona) {
+  const base = parseFechaLocal(valor) ?? parseFechaLocal(min) ?? parseFechaLocal(fechaHoyEnZona(zona));
   return { anio: base.getFullYear(), mes: base.getMonth() };
 }
 
@@ -22,9 +23,11 @@ export default function SelectorFecha({
   max,
   etiqueta = 'Fecha',
   modo = 'calendario',
+  zona,
 }) {
-  const minimo = min ?? fechaHoyLocal();
-  const [{ anio, mes }, setVistaMes] = useState(() => mesVisibleInicial(valor, minimo));
+  const hoy = fechaHoyEnZona(zona);
+  const minimo = min ?? (zona ? hoy : fechaHoyLocal());
+  const [{ anio, mes }, setVistaMes] = useState(() => mesVisibleInicial(valor, minimo, zona));
 
   useEffect(() => {
     if (!valor) return;
@@ -33,7 +36,7 @@ export default function SelectorFecha({
     setVistaMes({ anio: fecha.getFullYear(), mes: fecha.getMonth() });
   }, [valor]);
 
-  const celdas = useMemo(() => generarCeldasCalendario(anio, mes), [anio, mes]);
+  const celdas = useMemo(() => generarCeldasCalendario(anio, mes, zona), [anio, mes, zona]);
 
   function esDeshabilitada(fecha) {
     if (fecha < minimo) return true;

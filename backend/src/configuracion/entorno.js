@@ -15,7 +15,7 @@ export const entorno = {
   nodeEnv: process.env.NODE_ENV ?? 'desarrollo',
   depuracion: !esProduccion,
   puerto: Number(process.env.PUERTO ?? 3000),
-  zonaHoraria: process.env.ZONA_HORARIA ?? 'America/Mexico_City',
+  zonaHoraria: process.env.ZONA_HORARIA ?? 'America/Bogota',
   claveSecretaSesion: process.env.CLAVE_SECRETA_SESION ?? 'cambiar-clave',
   plataformaHabilitada: resolverPlataformaHabilitada(),
 };

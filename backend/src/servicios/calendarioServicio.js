@@ -6,15 +6,20 @@ export class CalendarioServicio {
     const fin = this.formatearFechaGoogle(cita.fecha_fin ?? '');
     const detalles = encodeURIComponent(cita.descripcion ?? '');
     const ubicacion = encodeURIComponent(cita.ubicacion ?? '');
+    const zona = cita.zona_horaria || cita.zonaHoraria || '';
+    const ctz = zona ? `&ctz=${encodeURIComponent(zona)}` : '';
 
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titulo}&dates=${inicio}/${fin}&details=${detalles}&location=${ubicacion}`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titulo}&dates=${inicio}/${fin}&details=${detalles}&location=${ubicacion}${ctz}`;
   }
 
   generarArchivoIcs(cita) {
     const uid = cita.codigo ?? `cita-${Date.now()}`;
     const titulo = this.escaparIcs(cita.titulo ?? 'Cita spa de unas');
+    const zona = cita.zona_horaria || cita.zonaHoraria || '';
     const inicio = this.formatearFechaIcs(cita.fecha_inicio ?? '');
     const fin = this.formatearFechaIcs(cita.fecha_fin ?? '');
+    const lineaInicio = zona ? `DTSTART;TZID=${zona}:${inicio}` : `DTSTART:${inicio}`;
+    const lineaFin = zona ? `DTEND;TZID=${zona}:${fin}` : `DTEND:${fin}`;
     const descripcion = this.escaparIcs(cita.descripcion ?? '');
     const ubicacion = this.escaparIcs(cita.ubicacion ?? '');
     const dtstamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -28,8 +33,8 @@ export class CalendarioServicio {
       'BEGIN:VEVENT',
       `UID:${uid}@spa-unas`,
       `DTSTAMP:${dtstamp.slice(0, 15)}Z`,
-      `DTSTART:${inicio}`,
-      `DTEND:${fin}`,
+      lineaInicio,
+      lineaFin,
       `SUMMARY:${titulo}`,
       `DESCRIPTION:${descripcion}`,
       `LOCATION:${ubicacion}`,
@@ -39,6 +44,8 @@ export class CalendarioServicio {
   }
 
   formatearFechaGoogle(fechaHora) {
+    const pared = String(fechaHora ?? '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (pared) return `${pared[1]}${pared[2]}${pared[3]}T${pared[4]}${pared[5]}${pared[6] ?? '00'}`;
     const d = fechaHora ? new Date(fechaHora) : new Date();
     const pad = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;

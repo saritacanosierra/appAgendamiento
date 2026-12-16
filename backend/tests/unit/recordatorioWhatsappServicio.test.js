@@ -4,13 +4,25 @@ import { RecordatorioWhatsappServicio } from '../../src/servicios/recordatorioWh
 
 function fechaHoraLocal(msDesdeAhora) {
   const inicio = new Date(Date.now() + msDesdeAhora);
-  const fecha = [
-    inicio.getFullYear(),
-    String(inicio.getMonth() + 1).padStart(2, '0'),
-    String(inicio.getDate()).padStart(2, '0'),
-  ].join('-');
-  const hora = `${String(inicio.getHours()).padStart(2, '0')}:${String(inicio.getMinutes()).padStart(2, '0')}`;
-  return { fecha, hora };
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Bogota',
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const partes = Object.fromEntries(
+    fmt.formatToParts(inicio)
+      .filter((parte) => parte.type !== 'literal')
+      .map((parte) => [parte.type, parte.value])
+  );
+  if (partes.hour === '24') partes.hour = '00';
+  return {
+    fecha: `${partes.year}-${partes.month}-${partes.day}`,
+    hora: `${partes.hour}:${partes.minute}`,
+  };
 }
 
 function filaCandidata(opciones = {}) {
@@ -28,6 +40,10 @@ function filaCandidata(opciones = {}) {
     codigo_confirmacion: 'ABC123',
     fecha,
     hora_inicio: `${hora}:00`,
+    configuracion_json: {
+      whatsapp_api: { codigo_pais: '57' },
+      zona_horaria: 'America/Bogota',
+    },
     ...opciones,
   };
 }
@@ -113,5 +129,71 @@ describe('RecordatorioWhatsappServicio', () => {
     assert.equal(resultado.revisadas, 1);
     assert.equal(resultado.candidatas, 0);
     assert.equal(resultado.enviadas, 0);
+  });
+
+  it('cuenta el error de la API y no marca la cita como enviada', async () => {
+    const fila = filaCandidata();
+    let marcada = false;
+
+    const servicio = new RecordatorioWhatsappServicio({
+      reservaRepo: {
+        listarPendientesRecordatorioWhatsapp: async () => [fila],
+        marcarRecordatorioWhatsappEnviado: async () => {
+          marcada = true;
+        },
+      },
+      whatsappMarca: {
+        obtenerCredenciales: async () => ({ marcaId: 1, configurado: true }),
+      },
+      whatsapp: {
+        enviarRecordatorioCita: async () => {
+          throw new Error('Template not found');
+        },
+      },
+    });
+
+    const resultado = await servicio.procesarPendientes({
+      habilitado: true,
+      horasAntes: 4,
+      ventanaMinutos: 60,
+    });
+
+    assert.equal(resultado.errores, 1);
+    assert.equal(resultado.enviadas, 0);
+    assert.equal(marcada, false);
+  });
+
+  it('sigue con la siguiente cita si una falla', async () => {
+    const falla = filaCandidata({ id: 1, codigo_confirmacion: 'FALLA' });
+    const bien = filaCandidata({ id: 2, codigo_confirmacion: 'BIEN' });
+    const marcadas = [];
+
+    const servicio = new RecordatorioWhatsappServicio({
+      reservaRepo: {
+        listarPendientesRecordatorioWhatsapp: async () => [falla, bien],
+        marcarRecordatorioWhatsappEnviado: async (id) => {
+          marcadas.push(id);
+        },
+      },
+      whatsappMarca: {
+        obtenerCredenciales: async () => ({ marcaId: 1, configurado: true }),
+      },
+      whatsapp: {
+        enviarRecordatorioCita: async ({ codigo }) => {
+          if (codigo === 'FALLA') throw new Error('Rate limit');
+          return { enviado: true };
+        },
+      },
+    });
+
+    const resultado = await servicio.procesarPendientes({
+      habilitado: true,
+      horasAntes: 4,
+      ventanaMinutos: 60,
+    });
+
+    assert.equal(resultado.errores, 1);
+    assert.equal(resultado.enviadas, 1);
+    assert.deepEqual(marcadas, [bien.id]);
   });
 });

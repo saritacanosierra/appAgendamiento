@@ -16,6 +16,13 @@ import {
  * Aplica variables CSS de la marca al documento,
  * ajustando colores de texto para contraste legible sobre cada fondo.
  */
+function esPaletaDefecto(principal, secundario) {
+  return (
+    String(principal).toLowerCase() === VARIABLES_MARCA_DEFECTO.colorPrincipal.toLowerCase()
+    && String(secundario).toLowerCase() === VARIABLES_MARCA_DEFECTO.colorSecundario.toLowerCase()
+  );
+}
+
 export function aplicarTemaMarca(marca = {}) {
   const raiz = document.documentElement;
   const colores = { ...VARIABLES_MARCA_DEFECTO, ...marca };
@@ -42,14 +49,17 @@ export function aplicarTemaMarca(marca = {}) {
 
   const textoSobrePrincipal = textoLegibleSobre(principal);
   const textoSobreSecundario = textoLegibleSobre(secundario);
-  const acento = acentoLegible(principal, fondoApp);
-  const acentoSuperficie = acentoLegible(principal, superficie, 4.5);
+  const acentoBase = esPaletaDefecto(principal, secundario)
+    ? VARIABLES_MARCA_DEFECTO.colorAcento
+    : principal;
+  const acento = acentoLegible(acentoBase, fondoApp);
+  const acentoSuperficie = acentoLegible(acentoBase, superficie, 4.5);
 
   /* Cromo (encabezado + menú): sigue la superficie elevada */
   const fondoCromo = superficie;
   const textoNav = textoLegibleSobre(fondoCromo, colores.colorTexto);
   const textoNavMuted = textoSecundarioVisible(textoNav, fondoCromo);
-  const acentoNav = acentoLegible(principal, fondoCromo, 4.5);
+  const acentoNav = acentoLegible(acentoBase, fondoCromo, 4.5);
 
   raiz.style.setProperty('--color-principal', principal);
   raiz.style.setProperty('--color-secundario', secundario);

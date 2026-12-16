@@ -2,6 +2,84 @@
 
 Plataforma SaaS multi-marca para spas de uñas con reservas, galería, blog y panel administrativo por marca.
 
+## Producción: URLs y servicios a vigilar
+
+Si la app “se cae”, no entra el login, no llegan correos o no cargan las fotos, mira **aquí primero**. No hay que adivinar: cada pieza tiene su panel.
+
+### URLs de la app (lo que usa la gente)
+
+| Qué | URL | Dónde vive |
+|-----|-----|------------|
+| Sitio / landing | https://ritualnails.store/ | Imagina (`public_html`) |
+| Landing marca cliente | https://ritualnails.store/m/{slug}/ | Imagina |
+| Login dueña de marca | https://ritualnails.store/admin/ | Imagina |
+| Plataforma (superadmin) | https://ritualnails.store/plataforma/ | Imagina |
+| API (salud) | https://appagendamiento.onrender.com/api/estado | Render |
+| Fotos nuevas | https://pub-67dbfa4d4fe94e80826fd95b42e59b24.r2.dev/ | Cloudflare R2 |
+
+`GET /api/estado` debe responder `"conectada": true`. Si dice `false`, el problema es la **base de datos**, no el hosting del frontend.
+
+### Paneles (cuentas)
+
+| Servicio | Panel | Para qué está conectado | ¿De pago? |
+|----------|-------|-------------------------|-----------|
+| **Imagina / StackCP** | https://www.imaginacolombia.com/ (cPanel del hosting) | Dominio, SSL, Git Deploy del frontend, MySQL, Acceso remoto | **Sí** (plan de hosting) |
+| **Render** | https://dashboard.render.com → servicio `appAgendamiento` | API Node, variables de entorno, logs | Free (se duerme) o **sí** si hay plan Starter |
+| **Cloudflare R2** | https://dash.cloudflare.com → R2 | Guardar logos, galería, carrusel, blog | Free hasta ~10 GB; luego **sí** (centavos / pocos miles COP) |
+| **Resend** | https://resend.com | Correo de recuperar contraseña | Free al inicio; **sí** si se supera el cupo |
+| **Wompi** | https://comercios.wompi.co | Cobro del plan de cada marca | **Sí** (comisión por transacción) |
+| **Google Cloud** | https://console.cloud.google.com | OAuth de Google Calendar | Gratis (cupo) |
+| **Meta / WhatsApp** | https://developers.facebook.com | Confirmación y recordatorio de cita (lo configura **cada marca**) | **Sí**, lo paga la marca en Meta |
+| **GitHub** | https://github.com/saritacanosierra/appAgendamiento | Código; Render e Imagina hacen pull de `main` | Gratis (plan actual) |
+
+### Qué revisar si hay desconfiguración
+
+| Síntoma | Dónde mirar | Qué debe estar bien |
+|---------|-------------|---------------------|
+| `ritualnails.store` no abre o “Brand New” | Imagina → Git / Deploy + `public_html` | Pull + Deploy; raíz del dominio = `public_html` |
+| Aviso SSL / `*.stackcp.com` | Imagina → Certificados SSL | Certificado de `ritualnails.store` activo |
+| Login 500 / `ECONNREFUSED` / `conectada: false` | Render → Environment + Imagina → Acceso remoto MySQL | `DB_HOST=mysql.us.stackcp.com`, `DB_PUERTO` = el de Acceso remoto (hoy `47227`), `DB_NOMBRE`/`DB_USUARIO`=`agendapp-313930b14d`, `DB_SSL=0`, IP remota `%` |
+| El panel abre lento la primera vez | Render | Plan free duerme; si ya hay marcas de pago, pasar a plan que no duerma |
+| No llega el correo de recuperar clave | Resend → Domains + Render `RESEND_API_KEY` | Dominio `ritualnails.store` **Verified**; remitente `@ritualnails.store` |
+| Fotos rotas / 404 en `/subidas/` | Render logs: `almacenamientoImagenes` | Debe decir `"s3"`. Variables `S3_*` y URL pública R2. Fotos viejas hay que **volver a subirlas** |
+| Subida de imagen falla | Cloudflare R2 → API Tokens + bucket `ritualnails-imagenes` | Token Read & Write; `ALMACENAMIENTO_IMAGENES=s3`; `S3_PUBLIC_URL_BASE` = URL `pub-….r2.dev` |
+| Pago del plan no vuelve a la app | Render `FRONTEND_URL` + Wompi | `FRONTEND_URL=https://ritualnails.store` |
+| Google Calendar no conecta | Google Cloud + Render | `GOOGLE_REDIRECT_URI=https://appagendamiento.onrender.com/api/integraciones/google/callback` |
+| WhatsApp no avisa la cita | Admin de **esa** marca (no Render global) | Token y número de Meta de la marca |
+
+### Valores de producción (sin secretos)
+
+```env
+# Frontend (Imagina, build)
+VITE_API_URL=https://appagendamiento.onrender.com/api
+VITE_PLATAFORMA_HABILITADA=true
+
+# API (Render)
+FRONTEND_URL=https://ritualnails.store
+CORS_ORIGENES=https://ritualnails.store,http://ritualnails.store,https://www.ritualnails.store,http://www.ritualnails.store
+PUBLIC_URL_BASE=https://appagendamiento.onrender.com
+DB_HOST=mysql.us.stackcp.com
+DB_PUERTO=47227
+# Si Imagina regenera Acceso remoto, copia el puerto nuevo de "Nombre de host"
+DB_NOMBRE=agendapp-313930b14d
+DB_USUARIO=agendapp-313930b14d
+DB_SSL=0
+ALMACENAMIENTO_IMAGENES=s3
+S3_BUCKET=ritualnails-imagenes
+S3_REGION=auto
+S3_ENDPOINT=https://57456112fb7a8a5869a66cd661fb1117.r2.cloudflarestorage.com
+S3_PUBLIC_URL_BASE=https://pub-67dbfa4d4fe94e80826fd95b42e59b24.r2.dev
+```
+
+Secretos (`DB_CONTRASENA`, `RESEND_API_KEY`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, llaves Wompi) solo en Render → **Environment**. No van en Git.
+
+Detalle extra:
+
+- Despliegue frontend: [`documentacion/despliegue_imagina_git.md`](documentacion/despliegue_imagina_git.md)
+- R2: [`documentacion/almacenamiento_cloudflare_r2.md`](documentacion/almacenamiento_cloudflare_r2.md)
+- MySQL remoto: [`documentacion/plan_gastos_equilibrio_escalabilidad.md`](documentacion/plan_gastos_equilibrio_escalabilidad.md) §9
+- Correo: [`documentacion/correo_modulos.md`](documentacion/correo_modulos.md)
+
 ## Correr la app (backend + frontend juntos)
 
 Desde la **raíz del proyecto** (`appcitas/`), con MySQL encendido y la base de datos ya importada:
@@ -275,6 +353,10 @@ appAgendamiento/
 
 Guías de produccion:
 
+- Sección **Producción: URLs y servicios a vigilar** (arriba en este README)
+- `documentacion/despliegue_imagina_git.md` — frontend en ritualnails.store
+- `documentacion/almacenamiento_cloudflare_r2.md` — fotos en R2
+- `documentacion/plan_gastos_equilibrio_escalabilidad.md` — gastos, equilibrio y MySQL remoto
 - `documentacion/despliegue_produccion_vps.md` — runbook VPS
 - `documentacion/checklist_secrets_produccion.md` — secrets antes de lanzar
 - `documentacion/evaluacion_calidad_mercado.md` — auditoria de readiness

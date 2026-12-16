@@ -1,48 +1,181 @@
 .condiciones {
+  --condiciones-marca: #5e6b4e;
+  --condiciones-enlace: #ff93ad;
+  --condiciones-suave: #5c6454;
+  --condiciones-linea: #d4c7b2;
   min-height: 100dvh;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding: 16px 16px 48px;
-  background: var(--color-fondo-app);
-  color: var(--color-texto);
+  padding: 24px 16px 56px;
+  background: #e8dcc8;
+  color: #3a4232;
 }
 
 .condiciones__ancho {
-  width: 100%;
+  width: min(640px, 100%);
   max-width: 100%;
   min-width: 0;
+  margin-inline: auto;
 }
 
 .condiciones__volver {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  color: var(--color-principal);
+  color: var(--condiciones-marca);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.condiciones p.condiciones__etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 12px;
+  color: var(--condiciones-marca);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.condiciones__etiqueta::before {
+  content: "";
+  width: 28px;
+  height: 3px;
+  border-radius: var(--radio-pill);
+  background: var(--condiciones-marca);
+  flex: 0 0 auto;
+}
+
+.condiciones__ayuda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  min-width: 48px;
+  max-width: 100%;
+  padding: 0 18px;
+  border-radius: var(--radio-pill);
+  background: var(--condiciones-enlace);
+  color: #3a4232;
+  box-shadow: 0 12px 28px rgba(255, 147, 173, 0.28);
   font-weight: 700;
   text-decoration: none;
 }
 
 .condiciones h1 {
   margin: 0 0 12px;
-  font-size: 1.6rem;
-  line-height: 1.2;
+  color: var(--condiciones-marca);
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
 }
 
 .condiciones h2 {
-  margin: 0 0 8px;
-  font-size: 1.1rem;
+  margin: 0 0 10px;
+  color: #1f2022;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .condiciones section {
-  margin-top: 24px;
+  margin-top: 16px;
   min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--condiciones-linea);
+  border-radius: var(--radio-borde);
+  background: #fff;
+  box-shadow: var(--sombra-suave);
+}
+
+.condiciones p.condiciones__bajada {
+  margin: 0 0 8px;
+  color: var(--condiciones-suave);
+  line-height: 1.5;
 }
 
 .condiciones p,
 .condiciones li {
   margin: 0 0 8px;
+  color: #1f2022;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.condiciones section.condiciones__banda {
+  border: none;
+  border-radius: 36px;
+  background: linear-gradient(120deg, #f7f3ea 0%, #e8dcc8 70%);
+  box-shadow: 0 24px 48px rgba(255, 147, 173, 0.16);
+}
+
+.condiciones__precio {
+  margin: 0 0 12px;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.condiciones .condiciones__planes {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.condiciones .condiciones__planes li,
+.condiciones .condiciones__planes li + li {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 700;
+}
+
+.condiciones section.condiciones__faq {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.condiciones__faq h2 {
+  margin-bottom: 12px;
+}
+
+.condiciones__faq details {
+  border: 1px solid var(--condiciones-linea);
+  border-radius: var(--radio-borde);
+  background: #fff;
+  box-shadow: var(--sombra-suave);
+}
+
+.condiciones__faq details + details {
+  margin-top: 12px;
+}
+
+.condiciones__faq details[open] {
+  border-color: var(--condiciones-marca);
+  box-shadow: 0 12px 28px rgba(255, 147, 173, 0.12);
+}
+
+.condiciones__faq summary {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 12px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.condiciones__faq details p {
+  margin: 0;
+  padding: 0 16px 16px;
+  color: var(--condiciones-suave);
 }
 
 .condiciones ul {
@@ -79,13 +212,14 @@
 }
 
 .condiciones__acuerdo button {
-  min-height: 48px;
+  min-height: 52px;
   border: none;
-  border-radius: 999px;
-  background: var(--color-principal);
-  color: #fff;
+  border-radius: var(--radio-pill);
+  background: var(--condiciones-enlace);
+  color: #3a4232;
+  box-shadow: 0 12px 28px rgba(255, 147, 173, 0.28);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 

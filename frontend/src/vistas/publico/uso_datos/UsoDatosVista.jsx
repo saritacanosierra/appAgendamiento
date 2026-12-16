@@ -23,7 +23,8 @@ function fechaLegible(valor) {
 
 export default function UsoDatosVista() {
   const [params] = useSearchParams();
-  const volver = destinoVolver(params.get('volver'));
+  const volver = destinoVolver(params.get('volver')) || '/';
+  const textoVolver = volver === '/' ? 'Volver al inicio' : 'Volver';
   const { autenticadoMarca, usuarioMarca } = useAuth();
   const esPropietario = autenticadoMarca && usuarioMarca?.rol === 'admin';
   const [deAcuerdo, setDeAcuerdo] = useState(false);
@@ -67,11 +68,10 @@ export default function UsoDatosVista() {
   return (
     <article className="condiciones">
       <div className="condiciones__ancho">
-        {volver && (
-          <Link className="condiciones__volver" to={volver}>Volver</Link>
-        )}
+        <Link className="condiciones__volver" to={volver}>{textoVolver}</Link>
+        <p className="condiciones__etiqueta">Privacidad</p>
         <h1>Política de privacidad</h1>
-        <p>
+        <p className="condiciones__bajada">
           Esta política explica qué datos trata la agenda, quién responde por ellos y el límite de responsabilidad de la aplicación.
         </p>
 
@@ -126,15 +126,18 @@ export default function UsoDatosVista() {
         <section>
           <h2>7. Exención de responsabilidad</h2>
           <p>
-            Al usar la aplicación, el propietario de la marca acepta que la aplicación y quien la administra quedan liberados de toda responsabilidad por la pérdida, alteración, filtración, acceso no autorizado, indisponibilidad o imposibilidad de recuperar información.
+            Al usar la aplicación, crear la cuenta o pagar el plan, el propietario de la marca acepta que la aplicación y quien la administra quedan liberados de toda responsabilidad por cualquier problema del uso, del cobro, de los avisos o de la información, incluida la pérdida, alteración, filtración, acceso no autorizado, indisponibilidad o imposibilidad de recuperarla.
           </p>
           <p>Esa liberación incluye, entre otros casos:</p>
           <ul>
             <li>Que no exista una copia, o que la copia no alcance para reconstruir lo borrado.</li>
             <li>Que el propietario o su equipo borre datos, citas, fotos o la empresa.</li>
-            <li>Fallas del equipo, de la red, del correo o de un proveedor externo.</li>
+            <li>Fallas del equipo, de la red, del correo, de WhatsApp, de Wompi o de otro proveedor.</li>
+            <li>Que un pago no se refleje al momento, se rechace, se demore o no abra la agenda.</li>
             <li>El uso de la contraseña, del WhatsApp o del enlace de la tienda.</li>
-            <li>Citas que no se concreten, clientas que no lleguen y cualquier daño directo o indirecto, incluido el lucro cesante.</li>
+            <li>Que la agenda se pause por falta de pago, que una clienta no reserve, no llegue o no reciba el aviso.</li>
+            <li>El cupo de fotos del plan y cualquier acuerdo de almacenamiento extra.</li>
+            <li>Citas que no se concreten y cualquier daño directo o indirecto, incluido el lucro cesante.</li>
           </ul>
           <p>
             La copia semanal no es una garantía ni un seguro. La aplicación no promete que la información pueda recuperarse. Lo que el propietario no puede perder debe guardarlo también por su cuenta.

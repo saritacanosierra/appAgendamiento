@@ -22,6 +22,7 @@ import { premioPuntosServicio } from './premioPuntosServicio.js';
 import { normalizarHora, sumarMinutosAHora, nombreDiaDesdeFecha, normalizarHorariosMarca, horarioPermitidoParaCita } from '../utilidades/horarios.js';
 import { parsearJsonCampo } from '../utilidades/mapeador.js';
 import { adquirirCandadoAgendaDia } from '../utilidades/candadoAgenda.js';
+import { corteDeMarcaId } from '../utilidades/relojMarca.js';
 
 const ESTADOS_VALIDOS = ['pendiente', 'confirmada', 'cancelada', 'completada'];
 const CANCELADA_POR_VALIDOS = ['admin', 'cliente'];
@@ -38,7 +39,8 @@ export class AdminCitaServicio {
   }
 
   async listarCitas(marcaId, filtros = {}) {
-    await this.citaRepo.marcarPasadasComoCompletadas(marcaId);
+    const corte = await corteDeMarcaId(marcaId);
+    await this.citaRepo.marcarPasadasComoCompletadas(marcaId, corte);
     const filas = await this.citaRepo.listarPorMarca(marcaId, filtros);
     const citas = filas.map(mapearCitaAdmin);
     return adjuntarDisenosGaleriaACitas(citas, marcaId, this.seleccionRepo);
@@ -75,7 +77,8 @@ export class AdminCitaServicio {
     const servicioId = entero(datos.servicio_id ?? datos.servicioId);
     const clienteId = entero(datos.cliente_id ?? datos.clienteId);
     const fecha = texto(datos.fecha);
-    const horaInicio = normalizarHora(texto(datos.hora_inicio ?? datos.horaInicio));
+    const horaCruda = texto(datos.hora_inicio ?? datos.horaInicio);
+    const horaInicio = horaCruda.includes(':') ? normalizarHora(horaCruda) : horaCruda;
     const estado = texto(datos.estado) || 'confirmada';
     const notasInternas = texto(datos.notas_internas ?? datos.notasInternas) || null;
 

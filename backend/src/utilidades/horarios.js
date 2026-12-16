@@ -1,3 +1,5 @@
+import { ZONA_HORARIA_DEFECTO } from './zonasPais.js';
+
 const DIAS_SEMANA = [
   'domingo',
   'lunes',
@@ -153,42 +155,90 @@ export function construirFechaHoraLocal(fecha, hora) {
 
 export const ANTELACION_MINIMA_CLIENTE_HORAS = 2;
 
-/** Minutos restantes hasta el inicio de la cita (negativo si ya paso). */
-export function minutosHastaInicioCita(fecha, horaInicio) {
-  const inicio = new Date(construirFechaHoraLocal(fecha, horaInicio));
-  return (inicio.getTime() - Date.now()) / 60_000;
+function parteReloj(zona, instante) {
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: zona,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const partes = Object.fromEntries(
+    fmt.formatToParts(instante)
+      .filter((parte) => parte.type !== 'literal')
+      .map((parte) => [parte.type, parte.value])
+  );
+  if (partes.hour === '24') partes.hour = '00';
+  return partes;
 }
 
-export function cumpleAntelacionMinimaCliente(fecha, horaInicio, horasMinimas = ANTELACION_MINIMA_CLIENTE_HORAS) {
-  return minutosHastaInicioCita(fecha, horaInicio) >= horasMinimas * 60;
+function desfaseMinutos(zona, instante) {
+  const partes = parteReloj(zona, instante);
+  const pared = Date.UTC(
+    Number(partes.year),
+    Number(partes.month) - 1,
+    Number(partes.day),
+    Number(partes.hour),
+    Number(partes.minute),
+    Number(partes.second)
+  );
+  return Math.round((pared - instante.getTime()) / 60_000);
+}
+
+export function relojEnZona(zona = ZONA_HORARIA_DEFECTO, ahora = new Date()) {
+  const partes = parteReloj(zona, ahora);
+  return {
+    fecha: `${partes.year}-${partes.month}-${partes.day}`,
+    hora: `${partes.hour}:${partes.minute}`,
+  };
+}
+
+export function instanteEnZona(fecha, hora, zona = ZONA_HORARIA_DEFECTO) {
+  const [anio, mes, dia] = String(fecha).split('-').map(Number);
+  const [hh, mm] = normalizarHora(hora).split(':').map(Number);
+  const supuesto = Date.UTC(anio, mes - 1, dia, hh, mm, 0);
+  const desfase1 = desfaseMinutos(zona, new Date(supuesto));
+  let utc = supuesto - desfase1 * 60_000;
+  const desfase2 = desfaseMinutos(zona, new Date(utc));
+  if (desfase2 !== desfase1) utc = supuesto - desfase2 * 60_000;
+  return new Date(utc);
+}
+
+/** Minutos restantes hasta el inicio de la cita (negativo si ya paso). */
+export function minutosHastaInicioCita(fecha, horaInicio, zona = ZONA_HORARIA_DEFECTO, ahora = new Date()) {
+  const inicio = instanteEnZona(fecha, horaInicio, zona);
+  return (inicio.getTime() - ahora.getTime()) / 60_000;
+}
+
+export function cumpleAntelacionMinimaCliente(
+  fecha,
+  horaInicio,
+  horasMinimas = ANTELACION_MINIMA_CLIENTE_HORAS,
+  zona = ZONA_HORARIA_DEFECTO
+) {
+  return minutosHastaInicioCita(fecha, horaInicio, zona) >= horasMinimas * 60;
 }
 
 /** Cancelacion publica permitida hasta el inicio del servicio (no incluye la hora exacta de inicio). */
-export function puedeCancelarCitaPublica(fecha, horaInicio) {
-  return minutosHastaInicioCita(fecha, horaInicio) > 0;
+export function puedeCancelarCitaPublica(fecha, horaInicio, zona = ZONA_HORARIA_DEFECTO) {
+  return minutosHastaInicioCita(fecha, horaInicio, zona) > 0;
 }
 
 /** true si el servicio ya termino (para marcar como completada/atendida). */
-export function citaServicioYaFinalizo(fecha, horaFin) {
-  return minutosHastaInicioCita(fecha, horaFin) <= 0;
+export function citaServicioYaFinalizo(fecha, horaFin, zona = ZONA_HORARIA_DEFECTO) {
+  return minutosHastaInicioCita(fecha, horaFin, zona) <= 0;
 }
 
-export function fechaEsPasada(fecha) {
-  const [anio, mes, dia] = fecha.split('-').map(Number);
-  const objetivo = new Date(anio, mes - 1, dia);
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-  return objetivo < hoy;
+export function fechaEsPasada(fecha, zona = ZONA_HORARIA_DEFECTO, ahora = new Date()) {
+  return String(fecha) < relojEnZona(zona, ahora).fecha;
 }
 
-export function filtrarHorasPasadas(fecha, horarios) {
-  const hoy = new Date();
-  const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-
-  if (fecha !== hoyStr) {
-    return horarios;
-  }
-
-  const ahoraMin = hoy.getHours() * 60 + hoy.getMinutes();
-  return horarios.filter((h) => minutosDesdeMedianoche(h) > ahoraMin);
+export function filtrarHorasPasadas(fecha, horarios, zona = ZONA_HORARIA_DEFECTO, ahora = new Date()) {
+  const reloj = relojEnZona(zona, ahora);
+  if (fecha !== reloj.fecha) return horarios;
+  const ahoraMin = minutosDesdeMedianoche(reloj.hora);
+  return horarios.filter((hora) => minutosDesdeMedianoche(hora) > ahoraMin);
 }

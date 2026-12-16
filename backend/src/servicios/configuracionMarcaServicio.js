@@ -18,6 +18,7 @@ import { generarSlug } from '../utilidades/slug.js';
 import { validarPremioConfig } from '../utilidades/premioPuntos.js';
 import { premioPuntosServicio } from './premioPuntosServicio.js';
 import { PLANTILLA_WHATSAPP_CONFIRMACION } from '../utilidades/plantillaNotificacion.js';
+import { resolverZonaGuardada, zonaHorariaDeFila } from '../utilidades/zonasPais.js';
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 const VERSION_POLITICA_PRIVACIDAD = 1;
@@ -138,6 +139,7 @@ function mapearConfiguracionAdmin(fila) {
     whatsappApi: whatsappApiDesdeFila(fila),
     notificaciones: notificacionesDesdeFila(fila),
     premioPuntos: premioDesdeFila(fila),
+    zonaHoraria: zonaHorariaDeFila(fila),
   };
 }
 
@@ -217,6 +219,25 @@ export class ConfiguracionMarcaServicio {
       if (premio.error) return { error: premio.error, codigoHttp: 422 };
     }
 
+    const jsonActual = parsearJsonCampo(actual.configuracion_json, {});
+    const codigoPais = String(
+      datos.whatsapp_codigo_pais
+      ?? datos.whatsappCodigoPais
+      ?? jsonActual.whatsapp_api?.codigo_pais
+      ?? ''
+    ).replace(/\D+/g, '');
+    const zonaPedida = datos.zona_horaria ?? datos.zonaHoraria;
+    let zonaGuardar = null;
+    if (codigoPais || zonaPedida) {
+      const zona = resolverZonaGuardada(
+        codigoPais,
+        zonaPedida ? String(zonaPedida) : null,
+        jsonActual.zona_horaria ?? null
+      );
+      if (zona.error) return { error: zona.error, codigoHttp: 422 };
+      zonaGuardar = zona.zona;
+    }
+
     if (nombreComercial && nombreComercial !== actual.nombre_comercial) {
       await this.usuarioRepo.actualizarNombreAdmins(marcaId, nombreComercial);
     }
@@ -251,6 +272,10 @@ export class ConfiguracionMarcaServicio {
     if (traePremio) {
       const premioGuardado = await premioPuntosServicio.guardarConfig(marcaId, datos);
       if (premioGuardado.error) return premioGuardado;
+    }
+
+    if (zonaGuardar) {
+      await this.configRepo.actualizarConfiguracionJson(marcaId, { zona_horaria: zonaGuardar });
     }
 
     if (datos.slug) {

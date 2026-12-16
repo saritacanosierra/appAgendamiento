@@ -192,7 +192,7 @@ Con precio 25.000 y costo variable infra ≈ 500–2.000 COP/marca (holgado):
 3. **Soporte** con canal único (WhatsApp tuyo) y FAQ corta.
 4. **Uptime percibido:** API que no duerma cuando ya cobran.
 5. **Datos a salvo:** R2 + backups BD.
-6. **Confianza:** SSL correcto, recuperación de contraseña que sí llega.
+6. **Confianza:** SSL correcto. Recuperación de contraseña: ✅ llega (Resend, `ritualnails.store` verificado, diciembre 2026).
 7. **Límite de fotos** comunicado (ej. 500) y upsell simple si aplica.
 8. **Métricas:** marcas activas, % que renuevan, tickets/semana, tiempo de respuesta API.
 
@@ -213,10 +213,11 @@ Con precio 25.000 y costo variable infra ≈ 500–2.000 COP/marca (holgado):
 ## 8. Próximos pasos recomendados
 
 1. ~~Cerrar conexión estable Render ↔ MySQL Imagina~~ ✅ (`conectada: true`, puerto Acceso remoto `47227`, `DB_SSL=0`, IP `%`).
-2. Activar **Cloudflare R2** y quitar dependencia FTP de nuncajamasropa. → ver `documentacion/almacenamiento_cloudflare_r2.md`
-3. Pasar API a plan que **no duerma** en cuanto haya &gt; 5 marcas de pago.
-4. Automatizar **backup semanal** de MySQL.
-5. Meta comercial: **30 marcas pagando en 6–12 meses**.
+2. ~~Activar **Cloudflare R2**~~ ✅ (log Render: `almacenamientoImagenes: "s3"`). Fotos viejas en `/subidas/` hay que volver a subirlas. → `documentacion/almacenamiento_cloudflare_r2.md`
+3. ~~Verificar dominio en Resend y recuperación de contraseña~~ ✅ (diciembre 2026: el enlace llega desde `@ritualnails.store`).
+4. Backup semanal de MySQL. ← **siguiente operativo (se puede hacer ya)** ver §10
+5. Pasar API a plan que **no duerma** en cuanto haya &gt; 5 marcas de pago. ← **siguiente de pago**
+6. Meta comercial: **30 marcas pagando en 6–12 meses**.
 
 ---
 
@@ -232,7 +233,7 @@ Si `/api/estado` dice `Connection lost` o el login da 500, casi siempre es `DB_S
 | Base / usuario | `agendapp-313930b14d` |
 | Servidor interno (solo phpMyAdmin) | `sdb-j.hosting.stackcp.net` — **no usar en Render** |
 | Acceso remoto — host | `mysql.us.stackcp.com` |
-| Acceso remoto — puerto | el de la columna **Nombre de host** (ej. `41147`; puede cambiar) |
+| Acceso remoto — puerto | el de la columna **Nombre de host** (verificado: `47227`; puede cambiar) |
 | IPs remotas | debe existir **`%`** para ese usuario |
 | SSL remoto StackCP | **No soportado** → en Render `DB_SSL=0` |
 
@@ -241,7 +242,7 @@ Si `/api/estado` dice `Connection lost` o el login da 500, casi siempre es `DB_S
 | Key | Value |
 |-----|--------|
 | `DB_HOST` | `mysql.us.stackcp.com` |
-| `DB_PUERTO` | *(el número tras `:` en Acceso remoto; verificado abierto: `41147`)* |
+| `DB_PUERTO` | *(el número tras `:` en Acceso remoto; verificado abierto: `47227`)* |
 | `DB_NOMBRE` | `agendapp-313930b14d` |
 | `DB_USUARIO` | `agendapp-313930b14d` |
 | `DB_CONTRASENA` | la de Imagina → Bases de datos MySQL (misma fila) |
@@ -257,6 +258,30 @@ Luego **Save, rebuild, and deploy**.
 3. Login marca Beauty Nails: `saritacanosierra15@gmail.com`
 
 Si el puerto de Acceso remoto cambia, actualizar solo `DB_PUERTO` y redeploy.
+
+---
+
+## 10. Backup semanal de MySQL (Imagina)
+
+La API en Render **no** guarda copia de la base. Si se borra MySQL, hay que restaurar desde un archivo `.sql`.
+
+### Cada semana (o antes de un cambio grande)
+
+1. Imagina → **Bases de datos MySQL** → `agendapp-313930b14d` → **Iniciar sesión** (phpMyAdmin).
+2. Clic en la base a la izquierda.
+3. Pestaña **Exportar**.
+4. Método: **Rápido**. Formato: **SQL**.
+5. **Continuar** / Exportar.
+6. Guarda el archivo en el PC y una copia fuera (Drive, disco). Nombre: `agendapp-YYYY-MM-DD.sql`.
+7. Conserva al menos **4 semanas**.
+
+### Copia por empresa (ya está en la app)
+
+En `/plataforma/` → la marca → **Guardar copia de esta empresa**. Sirve si se daña **una** marca. No sustituye el export de toda la base.
+
+### Restaurar toda la base (solo emergencia)
+
+En phpMyAdmin de esa misma base → **Importar** el `.sql`. Reemplaza los datos actuales.
 
 ---
 

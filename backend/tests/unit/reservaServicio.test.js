@@ -46,7 +46,22 @@ describe('ReservaServicio.crearReservaPublica', () => {
   });
 
   it('rechaza fechas pasadas antes de persistir', async () => {
-    const servicio = servicioSoloValidacion();
+    const servicio = new ReservaServicio({
+      marcaRepo: {
+        buscarPorIdCompleto: async () => ({
+          id: 1,
+          configuracion_json: {
+            whatsapp_api: { codigo_pais: '57' },
+            zona_horaria: 'America/Bogota',
+          },
+        }),
+      },
+      estilistaRepo: {
+        listarActivos: async () => {
+          throw new Error('No debe listar estilistas en validacion');
+        },
+      },
+    });
     const resultado = await servicio.crearReservaPublica({
       marca_id: 1,
       servicio_id: 2,

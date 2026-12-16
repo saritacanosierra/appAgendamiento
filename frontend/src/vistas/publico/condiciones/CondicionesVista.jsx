@@ -3,6 +3,8 @@ import { useAuth } from '../../../aplicacion/proveedores/ProveedorAuth';
 import { RUTAS_ADMIN, RUTAS_PLATAFORMA } from '../../../compartido/constantes';
 import '../../../estilos/publico/condiciones/condiciones.css';
 
+const WHATSAPP_SOPORTE = '573025374202';
+
 function destinoVolver(valor) {
   if (!valor || !valor.startsWith('/') || valor.startsWith('//')) return null;
   const ruta = valor.split('?')[0];
@@ -27,8 +29,9 @@ export default function CondicionesVista() {
         {volver && (
           <Link className="condiciones__volver" to={volver}>{textoVolver}</Link>
         )}
+        <p className="condiciones__etiqueta">Condiciones</p>
         <h1>Condiciones y acceso</h1>
-        <p>
+        <p className="condiciones__bajada">
           Aquí está cómo funciona la agenda, qué puede hacer cada persona y cómo se guarda la información de cada empresa.
         </p>
 
@@ -59,7 +62,7 @@ export default function CondicionesVista() {
             <li>No ve las clientas, las citas ni las fotos de otra empresa.</li>
             <li>Entra con el correo y la contraseña del registro. Si la cuenta es anterior y solo tenía WhatsApp, también puede entrar con ese número.</li>
             <li>Para recuperar la contraseña necesita el correo de la cuenta y el WhatsApp de la marca.</li>
-            <li>Los primeros 8 días son gratis, una sola vez por cuenta. Después el periodo se paga con Wompi. Los precios están en la página de inicio.</li>
+            <li>Los primeros 8 días son gratis, una sola vez por cuenta. Después el periodo se paga con Wompi.</li>
           </ul>
         </section>
 
@@ -95,20 +98,101 @@ export default function CondicionesVista() {
         </section>
 
         <section>
-          <h2>Si se pierde información</h2>
+          <h2>Responsabilidad</h2>
           <p>
-            La app no se hace responsable si se pierde información. La copia semanal es una ayuda, no una garantía de que todo se pueda recuperar.
+            Al usar la agenda, crear la cuenta o pagar el plan, el propietario de la marca acepta que la aplicación y quien la administra quedan liberados de toda responsabilidad por cualquier problema del uso, del cobro, de los avisos o de la información.
+          </p>
+          <p>Esa liberación incluye, entre otros casos:</p>
+          <ul>
+            <li>Pérdida, alteración, filtración o imposibilidad de recuperar citas, clientas, fotos o copias.</li>
+            <li>Que no exista una copia, que la copia no alcance, o que el propietario o su equipo borre un dato.</li>
+            <li>Fallas del equipo, de la red, del correo, de WhatsApp, de Wompi o de otro proveedor.</li>
+            <li>Que un pago no se refleje al momento, se rechace, se demore o no abra la agenda.</li>
+            <li>Que la agenda se pause por falta de pago, que una clienta no reserve, no llegue o no reciba el aviso.</li>
+            <li>El cupo de 500 fotos y cualquier acuerdo de almacenamiento extra.</li>
+            <li>Cualquier daño directo o indirecto, incluido el lucro cesante.</li>
+          </ul>
+          <p>
+            La aplicación no es parte del servicio que la marca presta a sus clientas. Lo que se cobra en el salón, las quejas de las clientas y las normas del negocio son de la marca.
           </p>
           <p>
-            Si no había una copia, si el propietario de la marca borró un dato, si una foto no está dentro del archivo de la copia, si falla el equipo o si el servicio se detiene, la app queda liberada de toda responsabilidad por esa pérdida. Lo que el propietario de la marca no puede perder debe guardarlo también por su cuenta.
+            La copia semanal es una ayuda, no una garantía ni un seguro. Lo que el propietario no puede perder debe guardarlo también por su cuenta.
+          </p>
+        </section>
+
+        <section className="condiciones__banda">
+          <h2>Precio y fotos</h2>
+          <p className="condiciones__precio">$25.000 al mes</p>
+          <p>
+            Incluye hasta 500 fotos de esa marca: galería, servicios y lo demás que suba al panel. Ese cupo es el que cubre el precio. No hay comisión por cita.
+          </p>
+          <p>
+            Si la marca necesita más de 500 fotos, el almacenamiento extra se cobra aparte. Se acuerda por el WhatsApp de ayuda. Las fotos que ya están no se borran por llegar al cupo.
           </p>
         </section>
 
         <section>
-          <h2>Si el periodo no está pago</h2>
+          <h2>Cobro con Wompi</h2>
           <p>
-            El propietario de la marca puede entrar para pagar. La agenda pública de esa tienda queda pausada. Los datos no se borran por falta de pago.
+            Wompi es la pasarela con la que la marca paga el plan. El cobro lo abre el propietario desde su panel. Las clientas no pagan la app: ellas solo reservan.
           </p>
+          <ul className="condiciones__planes">
+            <li>Mensual: $25.000</li>
+            <li>Trimestral: $90.000</li>
+            <li>Semestral: $180.000</li>
+            <li>Anual: $360.000</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Si no renueva</h2>
+          <p>
+            Cuando se acaba la prueba o el periodo pago, la agenda pública de esa tienda se pausa. Las clientas no pueden pedir cita hasta que haya un pago nuevo.
+          </p>
+          <ul>
+            <li>El propietario sigue entrando al panel para pagar con Wompi.</li>
+            <li>Las citas, las clientas y las fotos no se borran por falta de pago.</li>
+            <li>Al pagar, la agenda vuelve a recibir reservas.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Ayuda</h2>
+          <p>
+            Hay un solo WhatsApp de ayuda, el de quien administra la plataforma. Sirve para el cobro, el acceso y las fotos. No es el WhatsApp de cada tienda: por ese escriben las clientas de esa marca.
+          </p>
+          <p>
+            <a
+              className="condiciones__ayuda"
+              href={`https://wa.me/${WHATSAPP_SOPORTE}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Escribir por WhatsApp
+            </a>
+          </p>
+        </section>
+
+        <section className="condiciones__faq">
+          <h2>Preguntas frecuentes</h2>
+          <div>
+            <details>
+              <summary>¿Cuánto cuesta?</summary>
+              <p>$25.000 al mes, con hasta 500 fotos y sin comisión por cita. También se puede pagar por trimestre, semestre o año.</p>
+            </details>
+            <details>
+              <summary>¿Qué pasa si no pago?</summary>
+              <p>Se pausan las reservas nuevas. Los datos siguen guardados. El propietario entra al panel y paga con Wompi.</p>
+            </details>
+            <details>
+              <summary>¿Las clientas pagan la app?</summary>
+              <p>No. El plan lo paga la marca.</p>
+            </details>
+            <details>
+              <summary>¿A quién escribo si algo falla?</summary>
+              <p>Por el enlace de WhatsApp de esta página.</p>
+            </details>
+          </div>
         </section>
       </div>
     </article>

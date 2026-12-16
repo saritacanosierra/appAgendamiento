@@ -1,0 +1,64 @@
+.aviso-almacenamiento {
+  position: fixed;
+  z-index: 30;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: auto;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 16px;
+  border: 1px solid #d4c7b2;
+  border-radius: 16px;
+  background: #fbf7f0;
+  color: #3a4232;
+  box-shadow: 0 12px 32px rgba(58, 66, 50, 0.16);
+}
+
+.aviso-almacenamiento p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.aviso-almacenamiento a {
+  color: #5e6b4e;
+  font-weight: 700;
+}
+
+.aviso-almacenamiento__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.aviso-almacenamiento button {
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid #5e6b4e;
+  border-radius: 999px;
+  background: transparent;
+  color: #3a4232;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aviso-almacenamiento__aceptar {
+  border-color: #ff93ad;
+  background: #ff93ad;
+}
+
+@media (min-width: 640px) {
+  .aviso-almacenamiento__acciones {
+    flex-direction: row;
+  }
+
+  .aviso-almacenamiento button {
+    flex: 1;
+  }
+}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../../aplicacion/proveedores/ProveedorAuth';
 import {
   BotonPrincipal,
   Cargando,
@@ -11,7 +12,7 @@ import IconoApp from '../../../compartido/componentes/icono_app/IconoApp';
 import ColaCitasAtencion from '../../../componentes/admin/atencion/ColaCitasAtencion';
 import PanelAtencionCita from '../../../componentes/admin/atencion/PanelAtencionCita';
 import ResumenDiaAtencion from '../../../componentes/admin/atencion/ResumenDiaAtencion';
-import { fechaHoyLocal } from '../../../modulos/reservas/utilidades/calendarioCliente';
+import { fechaHoyEnZona } from '../../../modulos/reservas/utilidades/calendarioCliente';
 import {
   useCronometro,
   formatearCronometro,
@@ -38,6 +39,8 @@ import ModalResumenAtencion from './ModalResumenAtencion';
 import '../../../estilos/admin/atencion/atencion.css';
 
 export default function AtencionVista() {
+  const { marca } = useAuth();
+  const zona = marca?.zonaHoraria;
   const [searchParams, setSearchParams] = useSearchParams();
   const citaParam = searchParams.get('cita');
   const fechaParam = searchParams.get('fecha');
@@ -45,7 +48,7 @@ export default function AtencionVista() {
   const citaPreseleccionadaRef = useRef(null);
   const editandoTiempoRef = useRef(false);
 
-  const [fecha, setFecha] = useState(() => fechaParam || fechaHoyLocal());
+  const [fecha, setFecha] = useState(() => fechaParam || fechaHoyEnZona(zona));
   const [datos, setDatos] = useState(null);
   const [citaSeleccionada, setCitaSeleccionada] = useState(null);
   const [extras, setExtras] = useState([]);
@@ -63,7 +66,7 @@ export default function AtencionVista() {
   const cronometro = useCronometro(citaSeleccionada?.id);
   const { iniciar: iniciarCronometro } = cronometro;
 
-  const hoy = fechaHoyLocal();
+  const hoy = fechaHoyEnZona(zona);
   const progresoAnillo = `${Math.min(100, (cronometro.segundos / 3600) * 100)}%`;
   const cronometroPausado = !cronometro.activo && cronometro.segundos > 0;
   const precioBase = citaSeleccionada?.servicio?.precio ?? 0;
@@ -318,7 +321,7 @@ export default function AtencionVista() {
           </p>
         </div>
         <div className="atencion-vista__toolbar" aria-label="Fecha y actualización">
-          <SelectorFecha valor={fecha} onChange={setFecha} modo="nativo" />
+          <SelectorFecha valor={fecha} onChange={setFecha} modo="nativo" zona={zona} />
           <button
             type="button"
             className={`atencion-vista__chip-hoy ${fecha === hoy ? 'atencion-vista__chip-hoy--activo' : ''}`}

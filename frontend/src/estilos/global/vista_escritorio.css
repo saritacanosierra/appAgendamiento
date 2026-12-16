@@ -29,7 +29,8 @@
   .layout-publico,
   .layout-plataforma,
   .login-vista,
-  .condiciones {
+  .condiciones,
+  .no-encontrada {
     width: 100%;
     max-width: var(--ancho-marco-escritorio);
     box-shadow:

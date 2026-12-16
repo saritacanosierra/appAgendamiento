@@ -67,10 +67,15 @@
 
 | Archivo | Líneas aprox. | Riesgo |
 |---------|---------------|--------|
-| `AtencionVista.jsx` | ~379 (+ componentes) | Refactorizada en jun 2026 |
-| `ConsultarCitaVista.jsx` | ~615 | Similar |
-| `ConfiguracionMarcaVista.jsx` | ~627 | Formulario monolítico |
-| `ReservarVista.jsx` | ~435 | Aceptable; mejorable con hooks |
+| `AtencionVista.jsx` | ~387 (+ componentes) | Refactorizada en jun 2026 |
+| `ConsultarCitaVista.jsx` | ~229 (+ perfil, favoritos y tarjeta) | Partida |
+| `ConfiguracionMarcaVista.jsx` | ~53 (+ hook y secciones) | Partida |
+| `LandingVista.jsx` | ~28 (+ secciones, registro y SEO) | Partida |
+| `ReservarVista.jsx` | ~275 (+ hook) | Partida |
+| `MarcasPlataformaVista.jsx` | ~291 (+ hook) | Partida |
+| `EditarMarcaPlataformaVista.jsx` | ~350 (+ hook y suscripción) | Partida |
+| `GaleriaAdminVista.jsx` | ~317 (+ hook) | Partida |
+| `ServiciosAdminVista.jsx` | ~176 (+ hook y formulario) | Partida |
 
 **Conclusión:** son **“vistas gordas”**, no spaghetti de toda la app. Se corrige extrayendo hooks y subcomponentes, no reescribiendo el proyecto.
 
@@ -259,10 +264,10 @@ El **100 %** no es “cero bugs”; es **producto maduro + operación probada en
 
 | Item | Hoy | Para ~100 % |
 |------|-----|-------------|
-| Cobertura unitaria | ~10 % estimado (34 tests) | 40–60 % en servicios críticos |
+| Cobertura unitaria | 136 tests. WhatsApp, Wompi, citas del panel, correo, Google Calendar, registro de marca y antispam | 40–60 % en servicios críticos (aún no medido) |
 | E2E reserva completa | ✅ [`e2e/reserva-completa.spec.js`](../e2e/reserva-completa.spec.js) | Mantener verde en CI |
 | Tests suscripción / marca operativa | ✅ `suscripcionMarca`, `verificarMarcaOperativa` | — |
-| Tests WhatsApp / recordatorios | ✅ `whatsappServicio`, `recordatorioWhatsappServicio` (mocks) | Más escenarios de error API |
+| Tests WhatsApp / recordatorios | ✅ error de Meta, fallo de red y una cita que no detiene las demás | — |
 | CI estable en GitHub | Configurado | Verificar verde continuo |
 
 ### Bloque C — Seguridad producción (+5 pts)
@@ -289,7 +294,7 @@ El **100 %** no es “cero bugs”; es **producto maduro + operación probada en
 | Item | Estado |
 |------|--------|
 | TypeScript gradual o OpenAPI | No |
-| Partir vistas >400 líneas | ✅ `AtencionVista` (~380 líneas + componentes) | `ConsultarCitaVista`, `ConfiguracionMarcaVista` |
+| Partir vistas >400 líneas | ✅ Landing, reservar, servicios, galería, marcas de plataforma y edición de marca, además de atención, mi cita y configuración |
 | Lint sin warnings en CI | Backend ✅ · Frontend warnings legacy (Fast refresh) |
 | `npm run lint` unificado en raíz | ✅ |
 | Correlación request ID front ↔ logs | ✅ `X-Request-Id` en `apiCliente.js` |
@@ -360,7 +365,9 @@ El **100 %** no es “cero bugs”; es **producto maduro + operación probada en
 - [x] Partir `AtencionVista` en componentes reutilizables
 - [x] Tests WhatsApp + recordatorio con mocks (34 tests backend)
 - [ ] Piloto real + primera marca de pago
-- [ ] Partir `ConsultarCitaVista` y `ConfiguracionMarcaVista`
+- [x] Partir `ConsultarCitaVista` y `ConfiguracionMarcaVista`
+- [x] Tests Google Calendar, registro de marca y antispam (136 tests; sin base de datos)
+- [x] Lanzamiento de la landing: Open Graph, `robots.txt` y sitemap, aviso de almacenamiento, página 404, honeypot del registro
 - [ ] Cobertura tests 40–60 % en servicios críticos
 
 ---

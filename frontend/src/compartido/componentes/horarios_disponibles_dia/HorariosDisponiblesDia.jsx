@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Cargando from '../cargando/Cargando';
 import { obtenerDisponibilidad } from '../../../modulos/reservas/servicios/reservasServicio';
 import {
-  fechaHoyLocal,
+  fechaHoyEnZona,
   formatearFechaLegible,
   formatearHoraLegible,
   generarRangoDias,
@@ -17,15 +17,16 @@ export default function HorariosDisponiblesDia({
   ocultarServicio = false,
   fechaInicial = '',
   estilistaId = null,
+  zona,
 }) {
-  const hoy = fechaHoyLocal();
+  const hoy = fechaHoyEnZona(zona);
   const [fecha, setFecha] = useState(() => (fechaInicial && fechaInicial >= hoy ? fechaInicial : hoy));
   const [servicioId, setServicioId] = useState(null);
   const [horarios, setHorarios] = useState([]);
   const [mensaje, setMensaje] = useState('');
   const [cargando, setCargando] = useState(false);
 
-  const franjaDias = useMemo(() => generarRangoDias(hoy, 14), [hoy]);
+  const franjaDias = useMemo(() => generarRangoDias(hoy, 14, zona), [hoy, zona]);
   const servicioActivo = servicios.find((s) => s.id === servicioId) ?? null;
   const puedeRetroceder = fecha > hoy;
 

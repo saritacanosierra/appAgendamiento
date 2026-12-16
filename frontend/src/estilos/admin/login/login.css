@@ -30,26 +30,26 @@
 
 /* Marca — misma lavanda que la landing */
 .login-vista--marca {
-  --color-principal: #6e62c6;
-  --color-secundario: #f7f5ff;
-  --color-acento: #6e62c6;
-  --color-acento-superficie: #cfc4ff;
-  --color-texto: #1f2022;
-  --color-texto-superficie: #1f2022;
-  --color-texto-muted-superficie: #5c6168;
+  --color-principal: #ff93ad;
+  --color-secundario: #e8dcc8;
+  --color-acento: #5e6b4e;
+  --color-acento-superficie: #e8dcc8;
+  --color-texto: #3a4232;
+  --color-texto-superficie: #3a4232;
+  --color-texto-muted-superficie: #5c6454;
   --color-texto-sobre-principal: #ffffff;
-  --color-input-borde: #e8e8ec;
-  --color-input-texto: #1f2022;
-  background: linear-gradient(165deg, #f7f5ff 0%, #ddd6ff 42%, #f4f1fc 100%);
+  --color-input-borde: #d4c7b2;
+  --color-input-texto: #3a4232;
+  background: linear-gradient(165deg, #f7f3ea 0%, #e8dcc8 55%, #f4efe6 100%);
 }
 
 .login-vista--marca .login-vista__tarjeta {
-  border-top: 5px solid #6e62c6;
+  border-top: 5px solid #5e6b4e;
 }
 
 .login-vista--marca .login-vista__badge--marca {
-  background: #6e62c6;
-  color: #fff;
+  background: #ff93ad;
+  color: #3a4232;
 }
 
 .login-vista--marca h1 {
@@ -58,7 +58,7 @@
 
 .login-vista--marca .login-vista__recuperar,
 .login-vista--marca .login-vista__alterno a {
-  color: #6e62c6;
+  color: #5e6b4e;
 }
 
 .login-vista__tarjeta {
@@ -112,7 +112,7 @@
   padding: 0 14px;
   margin-bottom: 8px;
   border-radius: 12px;
-  background: #f4f1fc;
+  background: #f4efe6;
   color: #1f2022;
   font-size: var(--tamano-texto-sm);
   font-weight: 600;
@@ -168,7 +168,7 @@
   margin: 0 0 var(--espacio-md);
   padding: 12px 14px;
   border-radius: 12px;
-  background: #f4f1fc;
+  background: #f4efe6;
   color: #1f2022;
   font-size: var(--tamano-texto-sm);
   text-align: left;
@@ -216,8 +216,8 @@
 }
 
 .login-recuperar--marca {
-  --color-principal: #6e62c6;
-  --color-acento: #6e62c6;
+  --color-principal: #ff93ad;
+  --color-acento: #5e6b4e;
   --color-texto-sobre-principal: #ffffff;
   --color-texto-superficie: #1f2022;
   --color-input-borde: #e8e8ec;
@@ -265,7 +265,7 @@
   padding: 0 12px;
   border: none;
   border-radius: 12px;
-  background: #f4f1fc;
+  background: #f4efe6;
   color: #1f2022;
   font-weight: 700;
   cursor: pointer;

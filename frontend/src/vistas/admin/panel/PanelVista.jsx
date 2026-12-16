@@ -4,7 +4,7 @@ import { useAuth } from '../../../aplicacion/proveedores/ProveedorAuth';
 import { BotonPrincipal, Cargando, EstadoCita } from '../../../compartido/componentes';
 import IconoApp from '../../../compartido/componentes/icono_app/IconoApp';
 import { RUTAS_ADMIN, RUTAS_PUBLICAS } from '../../../compartido/constantes';
-import { fechaHoyLocal } from '../../../modulos/reservas/utilidades/calendarioCliente';
+import { fechaHoyEnZona } from '../../../modulos/reservas/utilidades/calendarioCliente';
 import { obtenerAgenda } from '../../../modulos/agenda/servicios/agendaServicio';
 import { obtenerPuestaEnMarcha, obtenerPoliticaPrivacidad } from '../../../modulos/configuracion_marca/servicios/configuracionServicio';
 import BienvenidaMarca from '../../../componentes/admin/bienvenida_marca/BienvenidaMarca';
@@ -22,12 +22,14 @@ const METRICAS = [
   { clave: 'confirmadas', etiqueta: 'Confirmadas', icono: 'confirmada', tono: 'confirmada' },
 ];
 
-function formatearFechaHoy() {
-  return new Date().toLocaleDateString('es-MX', {
+function formatearFechaHoy(zona) {
+  const opciones = {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-  });
+  };
+  if (zona) opciones.timeZone = zona;
+  return new Date().toLocaleDateString('es-CO', opciones);
 }
 
 export default function PanelVista() {
@@ -51,7 +53,7 @@ export default function PanelVista() {
     let vigente = true;
     setCargando(true);
     Promise.all([
-      obtenerAgenda(fechaHoyLocal(), 'dia').catch(() => null),
+      obtenerAgenda(fechaHoyEnZona(marca?.zonaHoraria), 'dia').catch(() => null),
       obtenerPuestaEnMarcha().catch(() => null),
       usuario?.rol === 'admin' ? obtenerPoliticaPrivacidad().catch(() => null) : Promise.resolve(null),
     ])
@@ -74,7 +76,7 @@ export default function PanelVista() {
     return () => {
       vigente = false;
     };
-  }, [marcaId, usuario?.rol]);
+  }, [marcaId, marca?.zonaHoraria, usuario?.rol]);
 
   function ocultarGuia() {
     if (marcaId) {
@@ -159,7 +161,7 @@ export default function PanelVista() {
           <div className="panel-admin__seccion-cabecera">
             <div>
               <h2 id="panel-citas-titulo">Hoy</h2>
-              <p>{formatearFechaHoy()}</p>
+              <p>{formatearFechaHoy(marca?.zonaHoraria)}</p>
             </div>
             <Link to={RUTAS_ADMIN.agenda} className="panel-admin__seccion-link">
               Ver agenda

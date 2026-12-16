@@ -7,6 +7,7 @@ import { PRECIO_MES_COP } from '../utilidades/suscripcionMarca.js';
 import { slugUnico } from '../utilidades/slug.js';
 import { email, requerido, telefono, validar } from '../utilidades/validador.js';
 import { texto } from '../utilidades/sanitizador.js';
+import { resolverZonaGuardada } from '../utilidades/zonasPais.js';
 
 export const DIAS_PRUEBA = 8;
 export const PRECIO_MENSUAL_COP = PRECIO_MES_COP;
@@ -54,6 +55,12 @@ export class RegistroMarcaServicio {
       return { error: 'Revisa los datos del registro.', errores, codigoHttp: 422 };
     }
 
+    const zonaPedida = texto(datosEntrada.zona_horaria ?? datosEntrada.zonaHoraria ?? '');
+    const zonaResuelta = resolverZonaGuardada(codigoPais, zonaPedida || null, null);
+    if (zonaResuelta.error) {
+      return { error: zonaResuelta.error, codigoHttp: 422 };
+    }
+
     const correoExistente = await this.usuarioRepo.buscarPorCorreo(adminCorreo);
     if (correoExistente) {
       return { error: 'Ya existe una cuenta con ese correo.', codigoHttp: 409 };
@@ -71,6 +78,7 @@ export class RegistroMarcaServicio {
     await this.marcaRepo.crearConfiguracionVisual(marcaId);
     await this.configRepo.actualizarConfiguracionJson(marcaId, {
       whatsapp_api: { codigo_pais: codigoPais, habilitado: false },
+      zona_horaria: zonaResuelta.zona,
     });
 
     const contrasenaHash = await bcrypt.hash(String(adminContrasena), 10);
