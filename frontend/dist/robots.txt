@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /plataforma
+
+Sitemap: https://ritualnails.store/sitemap.xml
