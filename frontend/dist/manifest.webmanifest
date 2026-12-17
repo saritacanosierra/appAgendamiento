@@ -11,21 +11,21 @@
   "lang": "es",
   "icons": [
     {
-      "src": "/pwa/admin-icon.svg",
+      "src": "/pwa/admin-icon.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/pwa/admin-icon.svg",
+      "src": "/pwa/admin-icon.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/favicon.svg",
+      "src": "/favicon.png",
       "sizes": "48x48",
-      "type": "image/svg+xml"
+      "type": "image/png"
     }
   ]
 }
