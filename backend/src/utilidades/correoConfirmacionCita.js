@@ -34,7 +34,7 @@ export function armarCorreoConfirmacionCita({ confirmacion, urlConfirmar, urlDet
     ? `Confirma tu cita en ${nombreMarca}`
     : `Tu cita en ${nombreMarca} ya esta en la agenda`;
   const intro = pendiente
-    ? `Hola ${cita.cliente?.nombre || ''}, tu cita en ${nombreMarca} quedo reservada. Pulsa el boton para confirmar que si vas a asistir.`
+    ? `Hola ${cita.cliente?.nombre || ''}, tu cita en ${nombreMarca} quedo reservada. Pulsa el boton: se abre tu cita y queda confirmada al instante.`
     : `Hola ${cita.cliente?.nombre || ''}, tu cita en ${nombreMarca} ya quedo confirmada.`;
 
   const asunto = pendiente

@@ -5,64 +5,64 @@
   padding: var(--espacio-md);
 }
 
-/* Plataforma — oliva fuerte de la landing, para el dueño de la app */
+/* Plataforma — misma crema + sage + rosa del sistema */
 body:has(.login-vista--plataforma) {
-  --color-principal: #3d4a34;
-  --color-secundario: #e4d5be;
-  --color-acento: #2f3a28;
-  --color-texto: #24301f;
-  --color-texto-superficie: #24301f;
-  --color-texto-muted-superficie: #4a5540;
+  --color-principal: #5e6b4e;
+  --color-secundario: #e8dcc8;
+  --color-acento: #5e6b4e;
+  --color-texto: #3a4232;
+  --color-texto-superficie: #3a4232;
+  --color-texto-muted-superficie: #6b7280;
   --color-texto-sobre-principal: #fbf7f0;
-  --color-input-borde: #b9a888;
-  --color-input-fondo: #fbf7f0;
-  --color-input-texto: #24301f;
-  --color-superficie: #f7f1e6;
-  --color-borde-superficie: #c4b496;
-  background: #2a3324;
+  --color-input-borde: #ebebeb;
+  --color-input-fondo: #ffffff;
+  --color-input-texto: #3a4232;
+  --color-superficie: #ffffff;
+  --color-borde-superficie: #ebebeb;
+  background: #f4efe6;
 }
 
 .login-vista--plataforma {
-  --color-principal: #3d4a34;
-  --color-secundario: #e4d5be;
-  --color-acento: #2f3a28;
-  --color-texto: #24301f;
-  --color-texto-superficie: #24301f;
-  --color-texto-muted-superficie: #4a5540;
+  --color-principal: #5e6b4e;
+  --color-secundario: #e8dcc8;
+  --color-acento: #5e6b4e;
+  --color-texto: #3a4232;
+  --color-texto-superficie: #3a4232;
+  --color-texto-muted-superficie: #6b7280;
   --color-texto-sobre-principal: #fbf7f0;
-  --color-input-borde: #b9a888;
-  --color-input-fondo: #fbf7f0;
-  --color-input-texto: #24301f;
-  --color-superficie: #f7f1e6;
-  --color-borde-superficie: #c4b496;
-  background: linear-gradient(165deg, #2a3324 0%, #3d4a34 55%, #4a5840 100%);
+  --color-input-borde: #ebebeb;
+  --color-input-fondo: #ffffff;
+  --color-input-texto: #3a4232;
+  --color-superficie: #ffffff;
+  --color-borde-superficie: #ebebeb;
+  background: linear-gradient(165deg, #f7f3ea 0%, #e8dcc8 55%, #f4efe6 100%);
 }
 
 .login-vista--plataforma .login-vista__tarjeta {
-  border-top: 5px solid #e86b8f;
+  border-top: 5px solid #ff93ad;
 }
 
 .login-vista--plataforma .login-vista__badge--plataforma {
-  background: #e86b8f;
-  color: #24301f;
+  background: #ff93ad;
+  color: #3a4232;
 }
 
 .login-vista--plataforma h1 {
-  color: #2a3324;
+  color: #3a4232;
 }
 
 .login-vista--plataforma .login-vista__recuperar,
 .login-vista--plataforma .login-vista__alterno a {
-  color: #3d4a34;
+  color: #5e6b4e;
 }
 
 .login-vista--plataforma .login-vista__url {
-  color: #4a5540 !important;
+  color: #6b7280 !important;
 }
 
 .login-vista--plataforma .login-vista__destino {
-  background: color-mix(in srgb, #3d4a34 14%, #e4d5be);
-  color: #24301f !important;
+  background: color-mix(in srgb, #5e6b4e 12%, #e8dcc8);
+  color: #3a4232 !important;
 }
 
 /* Marca — misma lavanda que la landing */
@@ -262,29 +262,29 @@ body:has(.login-vista--plataforma) {
 }
 
 .login-recuperar--plataforma {
-  --color-principal: #3d4a34;
-  --color-acento: #2f3a28;
+  --color-principal: #5e6b4e;
+  --color-acento: #5e6b4e;
   --color-texto-sobre-principal: #fbf7f0;
-  --color-texto-superficie: #24301f;
-  --color-input-borde: #b9a888;
-  --color-input-fondo: #fbf7f0;
-  --color-input-texto: #24301f;
-  --color-superficie: #f7f1e6;
+  --color-texto-superficie: #3a4232;
+  --color-input-borde: #ebebeb;
+  --color-input-fondo: #ffffff;
+  --color-input-texto: #3a4232;
+  --color-superficie: #ffffff;
 }
 
 .login-recuperar--plataforma .login-recuperar__panel {
-  background: #f7f1e6;
-  color: #24301f;
-  border-top: 5px solid #e86b8f;
+  background: #ffffff;
+  color: #3a4232;
+  border-top: 5px solid #ff93ad;
 }
 
 .login-recuperar--plataforma .login-recuperar__cerrar {
-  background: #e4d5be;
-  color: #24301f;
+  background: #e8dcc8;
+  color: #3a4232;
 }
 
 .login-recuperar--plataforma .login-recuperar__ayuda {
-  color: #4a5540;
+  color: #6b7280;
 }
 
 .login-recuperar__fondo {

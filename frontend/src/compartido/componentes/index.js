@@ -27,3 +27,4 @@ export { default as ContactoWhatsappMarca } from './enlace_whatsapp/ContactoWhat
 export { default as EstadoVacio } from './estado_vacio/EstadoVacio';
 export { default as GaleriaFiltrosAcordeon } from './galeria_filtros_acordeon/GaleriaFiltrosAcordeon';
 export { default as ModalAccesoGaleria } from './modal_acceso_galeria/ModalAccesoGaleria';
+export { default as AjustarImagenModal } from './ajustar_imagen/AjustarImagenModal';

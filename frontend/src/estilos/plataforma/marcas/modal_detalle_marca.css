@@ -96,6 +96,42 @@
   letter-spacing: 0.04em;
 }
 
+.modal-marca__aviso-suspendida {
+  margin: 0 0 var(--espacio-md);
+  padding: var(--espacio-md);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-error) 8%, var(--color-superficie));
+  border: 1px solid color-mix(in srgb, var(--color-error) 22%, var(--color-borde-superficie));
+  color: var(--color-error);
+  font-size: var(--tamano-texto-sm);
+  line-height: 1.45;
+}
+
+.modal-marca__suspension {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--espacio-md);
+  padding: var(--espacio-md);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-secundario) 45%, var(--color-superficie));
+  border: 1px solid var(--color-borde-superficie);
+}
+
+.modal-marca__suspension--activa {
+  background: color-mix(in srgb, var(--color-acento) 8%, var(--color-superficie));
+  border-color: color-mix(in srgb, var(--color-acento) 22%, var(--color-borde-superficie));
+}
+
+.modal-marca__suspension-texto {
+  margin: 0;
+  color: var(--color-texto-muted-superficie);
+  font-size: var(--tamano-texto-sm);
+  line-height: 1.45;
+}
+
 .modal-marca__cortesia {
   display: flex;
   flex-direction: column;

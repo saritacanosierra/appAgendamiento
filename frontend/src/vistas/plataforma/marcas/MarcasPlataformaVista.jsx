@@ -58,6 +58,7 @@ export default function MarcasPlataformaVista() {
     toggleCampo,
     otorgarDias,
     otorgandoDias,
+    suspendiendo,
     eliminando,
     eliminarMarca,
     copias,
@@ -274,6 +275,7 @@ export default function MarcasPlataformaVista() {
         onTogglePlan={(marca) => toggleCampo(marca, 'plan')}
         onOtorgarDias={otorgarDias}
         otorgandoDias={otorgandoDias}
+        suspendiendo={suspendiendo}
         eliminando={eliminando}
         onEliminar={eliminarMarca}
         copias={copias}

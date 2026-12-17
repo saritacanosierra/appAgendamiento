@@ -72,6 +72,11 @@
   color: #d97706;
 }
 
+.servicios-admin__formulario-ancla {
+  scroll-margin-top: 88px;
+  outline: none;
+}
+
 .servicios-admin__formulario {
   padding: var(--espacio-md);
   margin-bottom: var(--espacio-lg);

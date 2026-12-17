@@ -174,8 +174,7 @@ export default function useConfiguracionMarca() {
     }));
   }
 
-  async function manejarLogo(e) {
-    const archivo = e.target.files?.[0];
+  async function subirLogo(archivo) {
     if (!archivo) return;
 
     setSubiendoLogo(true);
@@ -185,9 +184,17 @@ export default function useConfiguracionMarca() {
       actualizarCampo('logo', ruta);
     } catch (err) {
       setError(err.message);
+      throw err;
     } finally {
       setSubiendoLogo(false);
     }
+  }
+
+  async function manejarLogo(e) {
+    const archivo = e.target.files?.[0];
+    if (e?.target) e.target.value = '';
+    if (!archivo) return;
+    await subirLogo(archivo);
   }
 
   async function conectarGoogle() {
@@ -444,6 +451,7 @@ export default function useConfiguracionMarca() {
     quitarBloqueo,
     toggleDia,
     manejarLogo,
+    subirLogo,
     conectarGoogle,
     desconectarGoogle,
     aplicarPais,

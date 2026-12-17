@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   BotonPrincipal,
@@ -18,6 +18,7 @@ import '../../../estilos/publico/confirmar/confirmar.css';
 export default function ConfirmarAsistenciaVista() {
   const { codigoReserva, slug } = useParams();
   const { marca } = useMarca();
+  const intentoRef = useRef(false);
 
   const [confirmacion, setConfirmacion] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -28,22 +29,51 @@ export default function ConfirmarAsistenciaVista() {
   useEffect(() => {
     let vigente = true;
     setCargando(true);
-    obtenerConfirmacion(codigoReserva, slug)
-      .then((datos) => {
-        if (vigente) setConfirmacion(datos);
-      })
-      .catch((err) => {
+    setError(null);
+    setConfirmadaAhora(false);
+    intentoRef.current = false;
+
+    async function cargarYConfirmar() {
+      try {
+        const datos = await obtenerConfirmacion(codigoReserva, slug);
+        if (!vigente) return;
+        setConfirmacion(datos);
+
+        if (datos?.cita?.estado !== 'pendiente' || intentoRef.current) {
+          return;
+        }
+
+        intentoRef.current = true;
+        setEnviando(true);
+        try {
+          const confirmada = await confirmarAsistencia(codigoReserva, slug);
+          if (!vigente) return;
+          setConfirmacion(confirmada);
+          setConfirmadaAhora(true);
+          setError(null);
+        } catch (err) {
+          if (!vigente) return;
+          intentoRef.current = false;
+          setError(err.message ?? 'No se pudo confirmar la asistencia.');
+        } finally {
+          if (vigente) setEnviando(false);
+        }
+      } catch (err) {
         if (vigente) setError(err.message);
-      })
-      .finally(() => {
+      } finally {
         if (vigente) setCargando(false);
-      });
+      }
+    }
+
+    cargarYConfirmar();
     return () => {
       vigente = false;
     };
   }, [codigoReserva, slug]);
 
   async function manejarConfirmar() {
+    if (enviando || intentoRef.current) return;
+    intentoRef.current = true;
     setEnviando(true);
     setError(null);
     try {
@@ -51,13 +81,16 @@ export default function ConfirmarAsistenciaVista() {
       setConfirmacion(datos);
       setConfirmadaAhora(true);
     } catch (err) {
+      intentoRef.current = false;
       setError(err.message ?? 'No se pudo confirmar la asistencia.');
     } finally {
       setEnviando(false);
     }
   }
 
-  if (cargando) return <Cargando mensaje="Cargando tu cita..." />;
+  if (cargando || (enviando && !confirmacion)) {
+    return <Cargando mensaje="Confirmando tu asistencia..." />;
+  }
   if (error && !confirmacion) {
     return <MensajeError titulo="Reserva no encontrada" mensaje={error} />;
   }
@@ -76,18 +109,22 @@ export default function ConfirmarAsistenciaVista() {
       <div className="confirmar-asistencia__tarjeta tarjeta-app">
         <p className="confirmar-asistencia__tienda">{nombreMarca}</p>
         <h1>
-          {yaConfirmada
-            ? (confirmadaAhora ? 'Asistencia confirmada' : 'Tu asistencia ya estaba confirmada')
-            : pendiente
-              ? 'Confirma que si vas'
-              : 'Esta cita ya no se puede confirmar'}
+          {enviando && pendiente
+            ? 'Confirmando tu asistencia...'
+            : yaConfirmada
+              ? (confirmadaAhora ? 'Asistencia confirmada' : 'Tu asistencia ya estaba confirmada')
+              : pendiente
+                ? 'No pudimos confirmar automaticamente'
+                : 'Esta cita ya no se puede confirmar'}
         </h1>
         <p>
-          {yaConfirmada
-            ? `${nombreMarca} ya sabe que vas a ir. El horario queda reservado para ti.`
-            : pendiente
-              ? `Pulsa el boton para avisarle a ${nombreMarca} que si vas a asistir a esta cita.`
-              : 'Si necesitas otro horario, habla con la tienda o consulta tu cita.'}
+          {enviando && pendiente
+            ? `Avisando a ${nombreMarca} que si vas a asistir.`
+            : yaConfirmada
+              ? `${nombreMarca} ya sabe que vas a ir. El horario queda reservado para ti.`
+              : pendiente
+                ? `Pulsa el boton una vez para avisarle a ${nombreMarca} que si vas.`
+                : 'Si necesitas otro horario, habla con la tienda o consulta tu cita.'}
         </p>
       </div>
 
@@ -111,15 +148,15 @@ export default function ConfirmarAsistenciaVista() {
       {error && confirmacion && <MensajeError mensaje={error} />}
 
       <div className="confirmar-asistencia__acciones">
-        {pendiente && (
-          <BotonPrincipal onClick={manejarConfirmar} anchoCompleto deshabilitado={enviando}>
-            {enviando ? 'Confirmando...' : 'Confirmar asistencia'}
+        {pendiente && !enviando && (
+          <BotonPrincipal onClick={manejarConfirmar} anchoCompleto>
+            Confirmar asistencia
           </BotonPrincipal>
         )}
         <BotonPrincipal
           href={RUTAS_PUBLICAS.confirmacion(slugMarca, cita.codigo)}
           anchoCompleto
-          variante="secundario"
+          variante={pendiente ? 'secundario' : 'principal'}
         >
           Ver detalle de la cita
         </BotonPrincipal>

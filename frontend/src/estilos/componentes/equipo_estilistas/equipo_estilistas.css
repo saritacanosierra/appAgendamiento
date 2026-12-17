@@ -8,6 +8,7 @@
 }
 
 .equipo-estilistas__ayuda,
+.equipo-estilistas__hint,
 .equipo-estilistas__vacio {
   margin: 0;
   color: var(--color-texto-muted-superficie, var(--color-texto));

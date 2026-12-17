@@ -55,6 +55,7 @@ export default function ModalDetalleMarcaPlataforma({
   onTogglePlan,
   onOtorgarDias,
   otorgandoDias = false,
+  suspendiendo = false,
   eliminando = false,
   onEliminar,
   copias = [],
@@ -114,11 +115,19 @@ export default function ModalDetalleMarcaPlataforma({
             <section className="modal-marca__seccion">
               <h3>Suscripcion</h3>
 
+              {!marca.activa && (
+                <p className="modal-marca__aviso-suspendida" role="status">
+                  Servicio suspendido: el sitio y el panel de la marca estan bloqueados.
+                  Los dias del plan siguen contando hasta la fecha de vencimiento.
+                </p>
+              )}
+
               {sus?.venceEn && !vencido && diasRestantes != null && (
                 <div className="modal-marca__cuenta-regresiva" aria-live="polite">
                   <strong className="modal-marca__cuenta-numero">{diasRestantes}</strong>
                   <span className="modal-marca__cuenta-etiqueta">
                     {diasRestantes === 1 ? 'dia para vencer' : 'dias para vencer'}
+                    {!marca.activa ? ' (siguen contando)' : ''}
                   </span>
                 </div>
               )}
@@ -146,6 +155,35 @@ export default function ModalDetalleMarcaPlataforma({
                   valor={textoDiasDesdeFacturacion(sus)}
                 />
               </dl>
+
+              {typeof onToggleActiva === 'function' && (
+                <div
+                  className={
+                    marca.activa
+                      ? 'modal-marca__suspension'
+                      : 'modal-marca__suspension modal-marca__suspension--activa'
+                  }
+                >
+                  <p className="modal-marca__cortesia-titulo">
+                    {marca.activa ? 'Suspender servicio' : 'Volver a habilitar'}
+                  </p>
+                  <p className="modal-marca__suspension-texto">
+                    {marca.activa
+                      ? 'Bloquea el sitio publico y el admin de esta marca. La fecha de vencimiento no se pausa: los dias siguen corriendo.'
+                      : 'Reactiva el sitio y el admin. Se respeta el plan actual; no se reinician los dias.'}
+                  </p>
+                  <BotonPrincipal
+                    onClick={() => onToggleActiva(marca)}
+                    deshabilitado={suspendiendo}
+                    anchoCompleto
+                    variante={marca.activa ? 'secundario' : 'principal'}
+                  >
+                    {suspendiendo
+                      ? (marca.activa ? 'Suspendiendo…' : 'Habilitando…')
+                      : (marca.activa ? 'Suspender servicio' : 'Habilitar servicio')}
+                  </BotonPrincipal>
+                </div>
+              )}
 
               {typeof onOtorgarDias === 'function' && (
                 <div className="modal-marca__cortesia">
@@ -322,9 +360,6 @@ export default function ModalDetalleMarcaPlataforma({
               Editar empresa
             </Link>
             <div className="modal-marca__acciones-secundarias">
-              <button type="button" onClick={() => onToggleActiva(marca)}>
-                {marca.activa ? 'Suspender marca' : 'Activar marca'}
-              </button>
               <button type="button" onClick={() => onTogglePlan(marca)}>
                 {marca.planHabilitado ? 'Quitar plan manual' : 'Habilitar plan manual'}
               </button>

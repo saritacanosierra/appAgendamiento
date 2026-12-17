@@ -1,28 +1,29 @@
+/* Misma paleta suave del sistema / landing (crema + sage + rosa) */
 body:has(.layout-plataforma),
 .layout-plataforma {
-  --color-principal: #3d4a34;
-  --color-secundario: #e4d5be;
-  --color-acento: #2f3a28;
-  --color-acento-superficie: #2f3a28;
-  --color-superficie: #f7f1e6;
-  --color-fondo: #efe6d6;
-  --color-fondo-app: #d8ccb6;
-  --color-texto: #24301f;
-  --color-texto-superficie: #24301f;
-  --color-texto-muted: #4a5540;
-  --color-texto-muted-superficie: #4a5540;
-  --color-texto-suave-superficie: #6a735f;
-  --color-borde: #c4b496;
-  --color-borde-superficie: #c4b496;
-  --color-input-borde: #b9a888;
-  --color-input-fondo: #fbf7f0;
-  --color-input-texto: #24301f;
+  --color-principal: #5e6b4e;
+  --color-secundario: #e8dcc8;
+  --color-acento: #5e6b4e;
+  --color-acento-superficie: #5e6b4e;
+  --color-superficie: #ffffff;
+  --color-fondo: #f7f3ea;
+  --color-fondo-app: #f4efe6;
+  --color-texto: #3a4232;
+  --color-texto-superficie: #3a4232;
+  --color-texto-muted: #6b7280;
+  --color-texto-muted-superficie: #6b7280;
+  --color-texto-suave-superficie: #9ca3af;
+  --color-borde: #ebebeb;
+  --color-borde-superficie: #ebebeb;
+  --color-input-borde: #ebebeb;
+  --color-input-fondo: #ffffff;
+  --color-input-texto: #3a4232;
   --color-texto-sobre-principal: #fbf7f0;
-  --plataforma-rosa: #e86b8f;
+  --plataforma-rosa: #ff93ad;
 }
 
 body:has(.layout-plataforma) {
-  background: #cfc3ad;
+  background: #ebe4d6;
 }
 
 .layout-plataforma {
@@ -38,15 +39,15 @@ body:has(.layout-plataforma) {
   align-items: flex-start;
   gap: var(--espacio-md);
   padding: var(--espacio-lg);
-  background: #2a3324;
-  color: #fbf7f0;
+  background: color-mix(in srgb, var(--color-secundario) 55%, var(--color-superficie));
+  color: var(--color-texto);
   border-bottom: 3px solid var(--plataforma-rosa);
 }
 
 .layout-plataforma__etiqueta {
   margin: 0 0 var(--espacio-xs);
   font-size: var(--tamano-texto-sm);
-  color: #e4d5be;
+  color: var(--color-acento);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
@@ -54,19 +55,19 @@ body:has(.layout-plataforma) {
 
 .layout-plataforma__cabecera h1 {
   margin: 0 0 var(--espacio-xs);
-  color: #fbf7f0;
+  color: var(--color-texto);
 }
 
 .layout-plataforma__usuario {
   margin: 0;
-  color: #e8dcc8;
+  color: var(--color-texto-muted);
   font-size: var(--tamano-texto-sm);
 }
 
 .layout-plataforma__cabecera .boton-principal--secundario {
-  background: rgba(251, 247, 240, 0.12);
-  color: #fbf7f0;
-  border: 1px solid rgba(251, 247, 240, 0.42);
+  background: var(--color-superficie);
+  color: var(--color-acento);
+  border: 1px solid color-mix(in srgb, var(--color-acento) 28%, var(--color-borde));
 }
 
 .layout-plataforma__contenido {

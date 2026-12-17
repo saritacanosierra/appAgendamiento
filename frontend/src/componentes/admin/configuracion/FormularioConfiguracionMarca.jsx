@@ -1,17 +1,21 @@
+import { useEffect, useState } from 'react';
 import { RUTAS_ADMIN } from '../../../compartido/constantes';
 import {
+  AjustarImagenModal,
   BotonPrincipal,
   CampoFormulario,
   ImagenAmpliable,
   InputTexto,
   TextareaTexto,
 } from '../../../compartido/componentes';
+import { esImagenAjustable } from '../../../compartido/utilidades/recortarImagen';
 import AcordeonSeccion from './AcordeonSeccion';
 import SeccionAvisosReservar from './SeccionAvisosReservar';
 import SeccionGoogleCalendar from './SeccionGoogleCalendar';
 import SeccionHorariosMarca from './SeccionHorariosMarca';
 
 export default function FormularioConfiguracionMarca({ estado }) {
+  const [ajusteLogo, setAjusteLogo] = useState(null);
   const {
     config,
     setConfig,
@@ -21,7 +25,7 @@ export default function FormularioConfiguracionMarca({ estado }) {
     enviando,
     subiendoLogo,
     actualizarCampo,
-    manejarLogo,
+    subirLogo,
     manejarGuardar,
     aplicarPais,
     toggleDia,
@@ -53,8 +57,49 @@ export default function FormularioConfiguracionMarca({ estado }) {
     setGuiaAbierta,
   } = estado;
 
+  useEffect(() => () => {
+    if (ajusteLogo?.url) URL.revokeObjectURL(ajusteLogo.url);
+  }, [ajusteLogo]);
+
+  function cerrarAjusteLogo() {
+    if (ajusteLogo?.url) URL.revokeObjectURL(ajusteLogo.url);
+    setAjusteLogo(null);
+  }
+
+  function elegirLogo(e) {
+    const archivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!archivo) return;
+
+    if (!esImagenAjustable(archivo)) {
+      subirLogo(archivo).catch(() => {});
+      return;
+    }
+
+    if (ajusteLogo?.url) URL.revokeObjectURL(ajusteLogo.url);
+    setAjusteLogo({
+      archivo,
+      url: URL.createObjectURL(archivo),
+    });
+  }
+
+  async function confirmarLogo(archivoRecortado) {
+    await subirLogo(archivoRecortado);
+    cerrarAjusteLogo();
+  }
+
   return (
     <form className="configuracion-marca__formulario" onSubmit={manejarGuardar}>
+      <AjustarImagenModal
+        abierto={Boolean(ajusteLogo)}
+        fuenteUrl={ajusteLogo?.url}
+        nombreArchivo={ajusteLogo?.archivo?.name || 'logo.jpg'}
+        titulo="Ajustar logo"
+        ayuda="Arrastra para centrar y usa el zoom. El logo se guarda cuadrado."
+        forma="cuadrado"
+        onCancelar={cerrarAjusteLogo}
+        onConfirmar={confirmarLogo}
+      />
       <AcordeonSeccion
         id="identidad"
         titulo="1. Identidad"
@@ -79,8 +124,8 @@ export default function FormularioConfiguracionMarca({ estado }) {
           />
         </CampoFormulario>
         <CampoFormulario etiqueta="Logo" id="cfg-logo">
-          <input id="cfg-logo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.jpg,.jpeg,.png,.webp,.gif,.svg" onChange={manejarLogo} />
-          <p className="configuracion-marca__hint">JPG, PNG, WEBP, GIF o SVG. Maximo 5 MB.</p>
+          <input id="cfg-logo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.jpg,.jpeg,.png,.webp,.gif,.svg" onChange={elegirLogo} />
+          <p className="configuracion-marca__hint">JPG, PNG, WEBP, GIF o SVG. Maximo 5 MB. En fotos puedes ajustar zoom y centro antes de subir.</p>
           {subiendoLogo && <p className="configuracion-marca__hint">Subiendo logo...</p>}
           {config.logo && (
             <ImagenAmpliable src={config.logo} alt="Logo de la marca" className="configuracion-marca__logo" />

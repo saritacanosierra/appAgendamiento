@@ -55,6 +55,7 @@ export function useMarcasPlataforma() {
   const [huerfanaPendiente, setHuerfanaPendiente] = useState(null);
   const [eliminandoCopia, setEliminandoCopia] = useState(false);
   const [otorgandoDias, setOtorgandoDias] = useState(false);
+  const [suspendiendo, setSuspendiendo] = useState(false);
 
   async function abrirDetalleMarca(marca) {
     setMarcaDetalle(marca);
@@ -159,23 +160,34 @@ export function useMarcasPlataforma() {
 
   async function toggleCampo(marca, campo) {
     setError(null);
+    if (campo === 'activa') setSuspendiendo(true);
     try {
+      const quedaActiva = campo === 'activa' ? !marca.activa : marca.activa;
       await actualizarMarcaPlataforma(marca.id, {
         nombre_comercial: marca.nombreComercial,
         slug: marca.slug,
         telefono: marca.telefono,
         whatsapp: marca.whatsapp,
         direccion: marca.direccion,
-        activa: campo === 'activa' ? !marca.activa : marca.activa,
+        activa: quedaActiva,
         plan_habilitado: campo === 'plan' ? !marca.planHabilitado : marca.planHabilitado,
       });
       await cargar();
       if (marcaDetalle?.id === marca.id) {
-        const actualizadas = await listarMarcasPlataforma();
-        setMarcaDetalle(actualizadas.find((m) => m.id === marca.id) ?? null);
+        const fresca = await obtenerMarcaPlataforma(marca.id);
+        setMarcaDetalle(fresca);
+      }
+      if (campo === 'activa') {
+        setMensaje(
+          quedaActiva
+            ? `${marca.nombreComercial} volvió a habilitarse. El plan sigue con la misma fecha de vencimiento.`
+            : `${marca.nombreComercial} quedó suspendida. El sitio y el admin están bloqueados; los días del plan siguen contando.`
+        );
       }
     } catch (err) {
       setError(err.message);
+    } finally {
+      if (campo === 'activa') setSuspendiendo(false);
     }
   }
 
@@ -325,6 +337,7 @@ export function useMarcasPlataforma() {
     setHuerfanaPendiente,
     eliminandoCopia,
     otorgandoDias,
+    suspendiendo,
     marcasFiltradas,
     abrirDetalleMarca,
     cargar,

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   BotonPrincipal,
   Cargando,
@@ -19,6 +20,7 @@ const FILTROS_TIPO = [
 ];
 
 export default function ServiciosAdminVista() {
+  const formularioRef = useRef(null);
   const {
     servicios,
     serviciosFiltrados,
@@ -45,6 +47,15 @@ export default function ServiciosAdminVista() {
     manejarEnviar,
     confirmarEliminar,
   } = useServiciosAdmin();
+
+  useEffect(() => {
+    if (!mostrarForm) return;
+    const nodo = formularioRef.current;
+    if (!nodo) return;
+    nodo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const primerCampo = nodo.querySelector('input, select, textarea');
+    primerCampo?.focus({ preventScroll: true });
+  }, [mostrarForm, editandoId]);
 
   return (
     <div className="servicios-admin">
@@ -94,17 +105,24 @@ export default function ServiciosAdminVista() {
       </div>
 
       {mostrarForm && (
-        <FormularioServicioAdmin
-          editandoId={editandoId}
-          esAdicional={esAdicional}
-          form={form}
-          setForm={setForm}
-          actualizarCampo={actualizarCampo}
-          manejarImagen={manejarImagen}
-          manejarEnviar={manejarEnviar}
-          subiendoImagen={subiendoImagen}
-          enviando={enviando}
-        />
+        <div
+          ref={formularioRef}
+          id="servicios-admin-formulario"
+          className="servicios-admin__formulario-ancla"
+          tabIndex={-1}
+        >
+          <FormularioServicioAdmin
+            editandoId={editandoId}
+            esAdicional={esAdicional}
+            form={form}
+            setForm={setForm}
+            actualizarCampo={actualizarCampo}
+            manejarImagen={manejarImagen}
+            manejarEnviar={manejarEnviar}
+            subiendoImagen={subiendoImagen}
+            enviando={enviando}
+          />
+        </div>
       )}
 
       {error && <MensajeError mensaje={error} onReintentar={cargar} />}

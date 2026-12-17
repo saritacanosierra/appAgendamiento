@@ -28,14 +28,25 @@ export default function ConfirmacionReservaVista() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (confirmacion) return;
-
-    setCargando(true);
+    let vigente = true;
+    setCargando(!previaDeEstaTienda);
     obtenerConfirmacion(codigoReserva, slug)
-      .then(setConfirmacion)
-      .catch((err) => setError(err.message))
-      .finally(() => setCargando(false));
-  }, [codigoReserva, slug, confirmacion]);
+      .then((datos) => {
+        if (!vigente) return;
+        setConfirmacion(datos);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!vigente) return;
+        if (!previaDeEstaTienda) setError(err.message);
+      })
+      .finally(() => {
+        if (vigente) setCargando(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [codigoReserva, slug, previaDeEstaTienda]);
 
   useEffect(() => {
     const telefonoCliente = confirmacion?.cita?.cliente?.telefono;
@@ -77,8 +88,13 @@ export default function ConfirmacionReservaVista() {
         {cita.estado === 'pendiente' && (
           <p className="confirmacion-reserva__correo">
             {correoEnviado
-              ? `Te enviamos un correo${correoCliente ? ` a ${correoCliente}` : ''} de ${nombreMarca}. Abrelo y pulsa Confirmar asistencia para avisarle que si vas.`
-              : `Revisa tu correo${correoCliente ? ` (${correoCliente})` : ''}. Si llega el mensaje de ${nombreMarca}, pulsa Confirmar asistencia.`}
+              ? `Te enviamos un correo${correoCliente ? ` a ${correoCliente}` : ''} de ${nombreMarca}. Abrelo y pulsa Confirmar asistencia: al abrir el enlace tu cita queda confirmada.`
+              : `Revisa tu correo${correoCliente ? ` (${correoCliente})` : ''}. Si llega el mensaje de ${nombreMarca}, pulsa Confirmar asistencia para dejar la cita confirmada.`}
+          </p>
+        )}
+        {cita.estado === 'confirmada' && (
+          <p className="confirmacion-reserva__correo">
+            Asistencia confirmada. {nombreMarca} ya sabe que vas a ir.
           </p>
         )}
       </div>
@@ -164,7 +180,7 @@ export default function ConfirmacionReservaVista() {
               codigo: cita.codigo,
             })}
           >
-            Confirmar por WhatsApp
+            {cita.estado === 'pendiente' ? 'Confirmar por WhatsApp' : 'Escribir por WhatsApp'}
           </BotonWhatsapp>
         )}
         <BotonPrincipal

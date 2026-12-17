@@ -43,7 +43,7 @@ No usamos nombres anglosajones (`users`, `password_resets`, `brand_email_configs
 
 La reserva pública y la cita manual piden el correo de la clienta.
 
-El mensaje nombra la tienda, el servicio, la fecha, la hora y el código. Si la cita está `pendiente`, el botón **Confirmar asistencia** abre `/m/{slug}/confirmar/{codigo}`. Esa página no confirma sola: la clienta pulsa el botón y el front hace `POST /api/reservas/{codigo}/confirmar`. Un lector de correo que sigue el enlace no cambia el estado.
+El mensaje nombra la tienda, el servicio, la fecha, la hora y el código. Si la cita está `pendiente`, el botón **Confirmar asistencia** abre `/m/{slug}/confirmar/{codigo}`. Al cargar esa página el front confirma sola con `POST /api/reservas/{codigo}/confirmar` (el GET del enlace no cambia el estado: un lector de correo que solo abre la URL no confirma). Si ya estaba `confirmada`, no se muestra el botón de confirmar otra vez.
 
 Si la cita ya está `confirmada` (alta manual o confirmación del salón), el botón es **Ver mi cita**.
 

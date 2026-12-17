@@ -29,8 +29,8 @@
 }
 
 .menu-plataforma a.menu-plataforma__item:not(.menu-plataforma__item--activo):hover {
-  background: color-mix(in srgb, var(--color-secundario) 72%, #c4b496);
-  color: #24301f;
+  background: color-mix(in srgb, var(--color-secundario) 70%, var(--color-acento));
+  color: var(--color-texto);
 }
 
 .menu-plataforma a.menu-plataforma__item:not(.menu-plataforma__item--activo) .menu-plataforma__icono,
@@ -41,12 +41,12 @@
 .menu-plataforma a.menu-plataforma__item--activo,
 .menu-plataforma a.menu-plataforma__item--activo:visited {
   background: var(--color-acento);
-  color: #fbf7f0;
+  color: var(--color-texto-sobre-principal);
 }
 
 .menu-plataforma a.menu-plataforma__item--activo .menu-plataforma__icono,
 .menu-plataforma a.menu-plataforma__item--activo .icono-app {
-  color: #fbf7f0;
+  color: var(--color-texto-sobre-principal);
 }
 
 .menu-plataforma a.menu-plataforma__item:focus-visible {
@@ -55,5 +55,5 @@
 }
 
 .menu-plataforma a.menu-plataforma__item--activo:focus-visible {
-  outline-color: #fbf7f0;
+  outline-color: var(--color-texto-sobre-principal);
 }

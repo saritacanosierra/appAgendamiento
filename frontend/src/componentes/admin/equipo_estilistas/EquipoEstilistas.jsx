@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvisos } from '../../../aplicacion/proveedores/ProveedorAvisos';
+import AjustarImagenModal from '../../../compartido/componentes/ajustar_imagen/AjustarImagenModal';
 import IconoApp from '../../../compartido/componentes/icono_app/IconoApp';
 import { RUTAS_ADMIN } from '../../../compartido/constantes';
 import { subirImagenAdmin } from '../../../compartido/utilidades/apiCliente';
+import { esImagenAjustable } from '../../../compartido/utilidades/recortarImagen';
 import {
   actualizarEstilista,
   crearEstilista,
@@ -54,6 +56,41 @@ export default function EquipoEstilistas() {
   const [enviando, setEnviando] = useState(false);
   const [guardandoId, setGuardandoId] = useState(null);
   const [error, setError] = useState(null);
+  const [ajusteFoto, setAjusteFoto] = useState(null);
+
+  useEffect(() => () => {
+    if (ajusteFoto?.url) URL.revokeObjectURL(ajusteFoto.url);
+  }, [ajusteFoto]);
+
+  function cerrarAjusteFoto() {
+    if (ajusteFoto?.url) URL.revokeObjectURL(ajusteFoto.url);
+    setAjusteFoto(null);
+  }
+
+  function elegirFoto(estilistaId, e) {
+    const archivo = e.target.files?.[0] ?? null;
+    e.target.value = '';
+    if (!archivo) {
+      cambiarBorrador(estilistaId, 'archivo', null);
+      return;
+    }
+    if (!esImagenAjustable(archivo)) {
+      cambiarBorrador(estilistaId, 'archivo', archivo);
+      return;
+    }
+    if (ajusteFoto?.url) URL.revokeObjectURL(ajusteFoto.url);
+    setAjusteFoto({
+      estilistaId,
+      archivo,
+      url: URL.createObjectURL(archivo),
+    });
+  }
+
+  function confirmarFoto(archivoRecortado) {
+    if (!ajusteFoto?.estilistaId) return;
+    cambiarBorrador(ajusteFoto.estilistaId, 'archivo', archivoRecortado);
+    cerrarAjusteFoto();
+  }
 
   const cargar = useCallback(async () => {
     const lista = await listarEstilistasAdmin();
@@ -139,6 +176,16 @@ export default function EquipoEstilistas() {
 
   return (
     <section className="equipo-estilistas" id="equipo">
+      <AjustarImagenModal
+        abierto={Boolean(ajusteFoto)}
+        fuenteUrl={ajusteFoto?.url}
+        nombreArchivo={ajusteFoto?.archivo?.name || 'foto-portafolio.jpg'}
+        titulo="Ajustar foto del portafolio"
+        ayuda="Arrastra para centrar el rostro y usa el zoom. La foto se muestra redonda."
+        forma="circulo"
+        onCancelar={cerrarAjusteFoto}
+        onConfirmar={confirmarFoto}
+      />
       <p className="equipo-estilistas__ayuda">
         Si solo hay una profesional visible, el inicio no muestra el equipo: muestra un botón Portafolio con su foto, esta descripción y sus habilidades. Con varias, se ve el equipo. Los mejores trabajos salen de la Galería.
       </p>
@@ -166,8 +213,9 @@ export default function EquipoEstilistas() {
                   id={`foto-${estilista.id}`}
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/gif"
-                  onChange={(e) => cambiarBorrador(estilista.id, 'archivo', e.target.files?.[0] ?? null)}
+                  onChange={(e) => elegirFoto(estilista.id, e)}
                 />
+                <p className="equipo-estilistas__hint">Puedes ajustar zoom y centro antes de guardar.</p>
                 <label htmlFor={`desc-${estilista.id}`}>Descripción</label>
                 <textarea
                   id={`desc-${estilista.id}`}
