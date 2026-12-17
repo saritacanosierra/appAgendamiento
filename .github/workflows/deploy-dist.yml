@@ -1,0 +1,63 @@
+name: Deploy dist Imagina
+
+# Construye frontend/dist con env de produccion y lo publica en main
+# para que Imagina solo haga Pull + Deploy HEAD.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'frontend/dist/**'
+      - '**.md'
+      - 'documentacion/**'
+
+concurrency:
+  group: deploy-dist-main
+  cancel-in-progress: false
+
+jobs:
+  build-and-commit-dist:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar frontend
+        run: npm ci
+        working-directory: frontend
+
+      - name: Build Imagina
+        run: npm run build:imagina
+        working-directory: frontend
+        env:
+          VITE_API_URL: https://appagendamiento.onrender.com/api
+          VITE_MEDIA_ORIGIN: https://appagendamiento.onrender.com
+          VITE_PLATAFORMA_HABILITADA: 'true'
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+
+      - name: Detectar cambios en dist
+        id: dist
+        run: |
+          if git diff --quiet -- frontend/dist; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit y push dist
+        if: steps.dist.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/dist
+          git commit -m "Publicar build de Imagina (CI). [skip ci]"
+          git push origin HEAD:main

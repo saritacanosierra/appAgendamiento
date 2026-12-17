@@ -1,14 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent, type ComponentType, type ReactNode } from 'react';
 import {
-  BotonPrincipal,
-  CampoFormulario,
-  InputTexto,
-  MensajeError,
+  BotonPrincipal as BotonPrincipalJs,
+  CampoFormulario as CampoFormularioJs,
+  InputTexto as InputTextoJs,
+  MensajeError as MensajeErrorJs,
 } from '../../../compartido/componentes';
-import { ModalPortal } from '../../../compartido/utilidades/modalPortal';
-import { formatearPrecio } from '../../../compartido/utilidades/temaMarca';
-import { formatearHoraLegible } from '../../../modulos/reservas/utilidades/calendarioCliente';
+import { ModalPortal as ModalPortalJs } from '../../../compartido/utilidades/modalPortal';
+import { formatearPrecio as formatearPrecioJs } from '../../../compartido/utilidades/temaMarca';
+import { formatearHoraLegible as formatearHoraLegibleJs } from '../../../modulos/reservas/utilidades/calendarioCliente';
 import '../../../estilos/publico/modal_abono_reserva/modal_abono_reserva.css';
+
+type PropsSueltos = Record<string, unknown> & { children?: ReactNode };
+const BotonPrincipal = BotonPrincipalJs as unknown as ComponentType<PropsSueltos>;
+const CampoFormulario = CampoFormularioJs as unknown as ComponentType<PropsSueltos>;
+const InputTexto = InputTextoJs as unknown as ComponentType<PropsSueltos>;
+const MensajeError = MensajeErrorJs as unknown as ComponentType<PropsSueltos>;
+const ModalPortal = ModalPortalJs as unknown as ComponentType<PropsSueltos>;
+const formatearPrecio = formatearPrecioJs as (valor?: number | null) => string;
+const formatearHoraLegible = formatearHoraLegibleJs as (hora?: string | null) => string;
 
 const TIPOS_PERMITIDOS = new Set([
   'image/jpeg',
@@ -19,7 +28,33 @@ const TIPOS_PERMITIDOS = new Set([
 const EXTENSIONES = /\.(jpe?g|png|webp|pdf)$/i;
 const TAMANO_MAX = 5 * 1024 * 1024;
 
-function archivoEsValido(archivo) {
+interface AbonoMarca {
+  monto?: number;
+  entidad?: string;
+  numeroCuenta?: string;
+  titular?: string;
+}
+
+interface ModalAbonoReservaProps {
+  abierto: boolean;
+  marca?: { abono?: AbonoMarca } | null;
+  servicio?: { nombre?: string } | null;
+  fecha?: string | null;
+  hora?: string | null;
+  estilista?: { nombre?: string } | null;
+  nombre: string;
+  telefono: string;
+  correo: string;
+  enviando?: boolean;
+  error?: string | null;
+  onCambiarNombre: (valor: string) => void;
+  onCambiarTelefono: (valor: string) => void;
+  onCambiarCorreo: (valor: string) => void;
+  onCancelar: () => void;
+  onConfirmar: (archivo: File) => void;
+}
+
+function archivoEsValido(archivo: File | null): string | null {
   if (!archivo) return 'Adjunta el comprobante de transferencia.';
   const tipoOk = TIPOS_PERMITIDOS.has(archivo.type) || EXTENSIONES.test(archivo.name || '');
   if (!tipoOk) return 'Formato no valido. Usa JPG, PNG, WEBP o PDF.';
@@ -44,11 +79,11 @@ export default function ModalAbonoReserva({
   onCambiarCorreo,
   onCancelar,
   onConfirmar,
-}) {
+}: ModalAbonoReservaProps) {
   const abono = marca?.abono ?? {};
-  const [archivo, setArchivo] = useState(null);
-  const [vistaPrevia, setVistaPrevia] = useState(null);
-  const [errorArchivo, setErrorArchivo] = useState(null);
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [vistaPrevia, setVistaPrevia] = useState<string | null>(null);
+  const [errorArchivo, setErrorArchivo] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
   const [editandoDatos, setEditandoDatos] = useState(false);
 
@@ -93,7 +128,7 @@ export default function ModalAbonoReserva({
     return datosOk && !enviando;
   }, [nombre, telefono, correo, archivo, errorArchivo, enviando]);
 
-  function elegirArchivo(e) {
+  function elegirArchivo(e: ChangeEvent<HTMLInputElement>) {
     const elegido = e.target.files?.[0] ?? null;
     e.target.value = '';
     if (vistaPrevia) URL.revokeObjectURL(vistaPrevia);
@@ -135,7 +170,7 @@ export default function ModalAbonoReserva({
   }
 
   function enviar() {
-    if (!listo) return;
+    if (!listo || !archivo) return;
     onConfirmar(archivo);
   }
 
@@ -231,7 +266,7 @@ export default function ModalAbonoReserva({
                       id="abono-nombre"
                       capitalizar="palabras"
                       value={nombre}
-                      onChange={(e) => onCambiarNombre(e.target.value)}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) => onCambiarNombre(e.target.value)}
                       autoComplete="name"
                       required
                       maxLength={120}
@@ -253,7 +288,7 @@ export default function ModalAbonoReserva({
                       id="abono-correo"
                       type="email"
                       value={correo}
-                      onChange={(e) => onCambiarCorreo(e.target.value)}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) => onCambiarCorreo(e.target.value)}
                       autoComplete="email"
                       required
                       maxLength={180}

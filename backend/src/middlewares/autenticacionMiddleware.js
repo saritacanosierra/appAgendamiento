@@ -1,3 +1,4 @@
+// @ts-check
 import { authServicio, extraerToken } from '../controladores/autenticacionControlador.js';
 import { MarcaRepositorio, UsuarioRepositorio } from '../repositorios/index.js';
 import { mapearMarcaPublica } from '../servicios/marcaServicio.js';
@@ -6,11 +7,20 @@ import { mapearEstadoSuscripcion } from '../utilidades/suscripcionMarca.js';
 import { respuestaError } from '../utilidades/respuestaJson.js';
 import { entorno } from '../configuracion/entorno.js';
 
+/** @typedef {import('../tipos/dominio.js').UsuarioSesion} UsuarioSesion */
+/** @typedef {import('../tipos/dominio.js').RolUsuario} RolUsuario */
+
 const marcaRepo = new MarcaRepositorio();
 const usuarioRepo = new UsuarioRepositorio();
 
-const ROLES_MARCA = new Set(['admin', 'staff']);
+/** @type {ReadonlySet<RolUsuario>} */
+const ROLES_MARCA = new Set(/** @type {RolUsuario[]} */ (['admin', 'staff']));
 
+/**
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ */
 export async function autenticacionMiddleware(req, res, next) {
   try {
     const token = extraerToken(req);
@@ -47,9 +57,11 @@ export async function autenticacionMiddleware(req, res, next) {
       const esRotacionExplicita = req.originalUrl?.includes('/auth/rotar');
       if (!esRotacionExplicita) {
         const rotacion = await authServicio.rotarTokenSiNecesario(token);
-        if (rotacion) {
-          res.setHeader('X-Nuevo-Token', rotacion.token);
-          res.setHeader('X-Token-Expira', rotacion.expiraEn);
+        if (rotacion?.token) {
+          res.setHeader('X-Nuevo-Token', String(rotacion.token));
+          if (rotacion.expiraEn != null) {
+            res.setHeader('X-Token-Expira', String(rotacion.expiraEn));
+          }
           req.token = rotacion.token;
         }
       }
@@ -57,7 +69,8 @@ export async function autenticacionMiddleware(req, res, next) {
       return next();
     }
 
-    if (!ROLES_MARCA.has(usuarioDb.rol)) {
+    const rolMarca = /** @type {RolUsuario} */ (usuarioDb.rol);
+    if (!ROLES_MARCA.has(rolMarca)) {
       return respuestaError(res, 'Acceso denegado.', 403);
     }
 
@@ -70,7 +83,7 @@ export async function autenticacionMiddleware(req, res, next) {
       marcaId: usuarioDb.marca_id,
       nombre: usuarioDb.nombre,
       correo: usuarioDb.correo,
-      rol: usuarioDb.rol,
+      rol: rolMarca,
     };
     req.marcaId = usuarioDb.marca_id;
 
@@ -81,7 +94,11 @@ export async function autenticacionMiddleware(req, res, next) {
       || url.includes('/auth/logout')
       || url.includes('/auth/me');
     if (!operativa.ok && !(planSePuedePagar(marcaFila, operativa) && rutaDePago) && !url.includes('/auth/logout')) {
-      return respuestaError(res, operativa.error, operativa.codigoHttp);
+      return respuestaError(
+        res,
+        String(operativa.error || 'Marca no operativa.'),
+        Number(operativa.codigoHttp) || 403
+      );
     }
 
     req.marca = {
@@ -93,9 +110,11 @@ export async function autenticacionMiddleware(req, res, next) {
     const esRotacionExplicita = req.originalUrl?.includes('/auth/rotar');
     if (!esRotacionExplicita) {
       const rotacion = await authServicio.rotarTokenSiNecesario(token);
-      if (rotacion) {
-        res.setHeader('X-Nuevo-Token', rotacion.token);
-        res.setHeader('X-Token-Expira', rotacion.expiraEn);
+      if (rotacion?.token) {
+        res.setHeader('X-Nuevo-Token', String(rotacion.token));
+        if (rotacion.expiraEn != null) {
+          res.setHeader('X-Token-Expira', String(rotacion.expiraEn));
+        }
         req.token = rotacion.token;
       }
     }
@@ -106,10 +125,20 @@ export async function autenticacionMiddleware(req, res, next) {
   }
 }
 
+/**
+ * @param {import('express').Request} req
+ * @returns {number}
+ */
 export function obtenerMarcaIdAutenticada(req) {
   return req.marcaId ?? 0;
 }
 
+/**
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {number} marcaId
+ * @returns {boolean}
+ */
 export function verificarAccesoMarca(req, res, marcaId) {
   const marcaAutenticada = obtenerMarcaIdAutenticada(req);
   if (marcaAutenticada === 0 || marcaAutenticada !== marcaId) {

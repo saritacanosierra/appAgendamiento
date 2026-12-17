@@ -1,14 +1,42 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BotonPrincipal } from '../../../compartido/componentes';
-import { ModalPortal } from '../../../compartido/utilidades/modalPortal';
-import { resolverUrlMedia } from '../../../compartido/utilidades/resolverUrlMedia';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type MouseEvent,
+  type ReactNode,
+  type TouchEvent,
+  type WheelEvent,
+} from 'react';
+import { BotonPrincipal as BotonPrincipalJs } from '../../../compartido/componentes';
+import { ModalPortal as ModalPortalJs } from '../../../compartido/utilidades/modalPortal';
+import { resolverUrlMedia as resolverUrlMediaJs } from '../../../compartido/utilidades/resolverUrlMedia';
 import '../../../estilos/componentes/modal_comprobante_abono/modal_comprobante_abono.css';
+
+type PropsSueltos = Record<string, unknown> & { children?: ReactNode };
+const BotonPrincipal = BotonPrincipalJs as unknown as ComponentType<PropsSueltos>;
+const ModalPortal = ModalPortalJs as unknown as ComponentType<PropsSueltos>;
+const resolverUrlMedia = resolverUrlMediaJs as (ruta: string) => string;
 
 const ESCALA_MIN = 1;
 const ESCALA_MAX = 4;
 const ESCALA_PASO = 0.35;
 
-function esPdf(ruta) {
+interface ModalComprobanteAbonoProps {
+  abierto: boolean;
+  titulo?: string | null;
+  ruta?: string | null;
+  onCerrar: () => void;
+  onValidar?: () => void;
+  onRechazar?: () => void;
+  puedeNotificarCorreo?: boolean;
+  notificarCorreo?: boolean;
+  onCambiarNotificarCorreo?: (valor: boolean) => void;
+  procesando?: boolean;
+}
+
+function esPdf(ruta: string | null | undefined): boolean {
   return /\.pdf($|\?)/i.test(String(ruta || ''));
 }
 
@@ -23,11 +51,11 @@ export default function ModalComprobanteAbono({
   notificarCorreo = true,
   onCambiarNotificarCorreo,
   procesando = false,
-}) {
+}: ModalComprobanteAbonoProps) {
   const [escala, setEscala] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const arrastrando = useRef(false);
-  const ultimoPunto = useRef(null);
+  const ultimoPunto = useRef<{ x: number; y: number } | null>(null);
 
   const url = abierto && ruta ? resolverUrlMedia(ruta) : '';
   const pdf = esPdf(url);
@@ -46,7 +74,7 @@ export default function ModalComprobanteAbono({
   useEffect(() => {
     if (!abierto) return undefined;
 
-    function manejarTecla(e) {
+    function manejarTecla(e: KeyboardEvent) {
       if (e.key === 'Escape' && !procesando) onCerrar();
     }
 
@@ -73,19 +101,19 @@ export default function ModalComprobanteAbono({
     });
   }
 
-  function manejarRueda(e) {
+  function manejarRueda(e: WheelEvent<HTMLDivElement>) {
     e.preventDefault();
     if (e.deltaY < 0) acercar();
     else alejar();
   }
 
-  function iniciarArrastre(clientX, clientY) {
+  function iniciarArrastre(clientX: number, clientY: number) {
     if (escala <= 1) return;
     arrastrando.current = true;
     ultimoPunto.current = { x: clientX, y: clientY };
   }
 
-  function moverArrastre(clientX, clientY) {
+  function moverArrastre(clientX: number, clientY: number) {
     if (!arrastrando.current || !ultimoPunto.current) return;
     const dx = clientX - ultimoPunto.current.x;
     const dy = clientY - ultimoPunto.current.y;
@@ -172,16 +200,16 @@ export default function ModalComprobanteAbono({
               <div
                 className={`modal-comprobante-abono__viewport${escala > 1 ? ' modal-comprobante-abono__viewport--zoom' : ''}`}
                 onWheel={manejarRueda}
-                onMouseDown={(e) => iniciarArrastre(e.clientX, e.clientY)}
-                onMouseMove={(e) => moverArrastre(e.clientX, e.clientY)}
+                onMouseDown={(e: MouseEvent<HTMLDivElement>) => iniciarArrastre(e.clientX, e.clientY)}
+                onMouseMove={(e: MouseEvent<HTMLDivElement>) => moverArrastre(e.clientX, e.clientY)}
                 onMouseUp={terminarArrastre}
                 onMouseLeave={terminarArrastre}
-                onTouchStart={(e) => {
+                onTouchStart={(e: TouchEvent<HTMLDivElement>) => {
                   if (e.touches.length === 1) {
                     iniciarArrastre(e.touches[0].clientX, e.touches[0].clientY);
                   }
                 }}
-                onTouchMove={(e) => {
+                onTouchMove={(e: TouchEvent<HTMLDivElement>) => {
                   if (e.touches.length === 1) {
                     moverArrastre(e.touches[0].clientX, e.touches[0].clientY);
                   }

@@ -131,6 +131,10 @@ export class ReservaServicio {
     };
   }
 
+  /**
+   * @param {import('../tipos/dominio.js').ReservaEntradaPublica} datosEntrada
+   * @returns {Promise<object | import('../tipos/dominio.js').ReservaErrorValidacion>}
+   */
   async crearReservaPublica(datosEntrada) {
     const marcaId = entero(datosEntrada.marca_id ?? datosEntrada.marcaId);
     const servicioId = entero(datosEntrada.servicio_id ?? datosEntrada.servicioId);

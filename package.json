@@ -12,6 +12,7 @@
     "test:integracion": "npm run test:integracion --prefix backend",
     "test:e2e": "playwright test --config e2e/playwright.config.js",
     "lint": "npm run lint --prefix frontend && npm run lint --prefix backend",
+    "typecheck": "npm run typecheck --prefix frontend && npm run typecheck --prefix backend",
     "verificar:salud": "npm run verificar:salud --prefix backend",
     "build": "npm run build --prefix frontend",
     "build:imagina": "npm run build:imagina --prefix frontend",

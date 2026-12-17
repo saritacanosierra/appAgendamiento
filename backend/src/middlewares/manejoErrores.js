@@ -1,6 +1,7 @@
 import { entorno } from '../configuracion/entorno.js';
 import { respuestaError } from '../utilidades/respuestaJson.js';
 import { logger } from '../utilidades/logger.js';
+import { capturarExcepcionSentry } from '../utilidades/sentry.js';
 
 export function manejoErrores(err, req, res, _next) {
   const log = req.log ?? logger;
@@ -10,6 +11,16 @@ export function manejoErrores(err, req, res, _next) {
     ruta: req.originalUrl,
     marcaId: req.marcaId ?? null,
   }, err.message ?? 'Error interno');
+
+  const codigo = err.codigoHttp ?? 500;
+  if (codigo >= 500) {
+    capturarExcepcionSentry(err, {
+      metodo: req.method,
+      ruta: req.originalUrl,
+      marcaId: req.marcaId ?? null,
+      requestId: req.headers?.['x-request-id'] ?? null,
+    });
+  }
 
   const colaLlena = /queue limit/i.test(err.message ?? '');
   const mensaje = colaLlena

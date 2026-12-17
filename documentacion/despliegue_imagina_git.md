@@ -12,7 +12,17 @@ Si ves “This Site is Brand New”, la raíz está vacía: falta **Deploy** o e
 
 ## Flujo correcto (solo Git)
 
-### 1. En tu PC
+### 1. Push a `main` (tu PC o PR)
+
+```bash
+git push origin main
+```
+
+GitHub Actions (workflow `deploy-dist`) hace `npm run build:imagina` y, si cambió `frontend/dist`, hace commit + push automático con mensaje `Publicar build de Imagina (CI). [skip ci]`.
+
+**Ya no hace falta** construir el `dist` en tu PC salvo emergencias. La URL de la API va en el build de CI (`VITE_API_URL` → Render). Opcional: secret `VITE_SENTRY_DSN` en el repo para errores del navegador.
+
+Si necesitas un build local de emergencia:
 
 ```bash
 npm run build:imagina
@@ -20,8 +30,6 @@ git add frontend/dist .cpanel.yml
 git commit -m "Publicar build de Imagina"
 git push origin main
 ```
-
-La URL de la API está en `frontend/.env.production` (`VITE_API_URL`).
 
 ### 2. En cPanel → Git Version Control → `appAgendamiento`
 
@@ -31,8 +39,9 @@ La URL de la API está en `frontend/.env.production` (`VITE_API_URL`).
    scripts/desplegar_frontend_imagina.sh
    ```
    Guarda / Actualizar.
-3. Pestaña **Despliegue** → **Pull or Update** / Actualizar desde remoto (commit reciente).
-4. **Deploy HEAD Commit** / Desplegar.
+3. Espera el commit automático del `dist` en GitHub (Actions → Deploy dist Imagina).
+4. Pestaña **Despliegue** → **Pull or Update** / Actualizar desde remoto.
+5. **Deploy HEAD Commit** / Desplegar.
 
 Eso borra `public_html/index.php` (página Brand New) y copia `frontend/dist/` → `$HOME/public_html/`.
 
@@ -55,7 +64,15 @@ FRONTEND_URL=https://ritualnails.store
 # Recuperar contraseña (obligatorio en Render: Gmail SMTP no sale)
 RESEND_API_KEY=re_xxxxxxxx
 EMAIL_REMITENTE=Agenda <onboarding@resend.dev>
+# Errores 5xx (opcional; vacio = desactivado)
+SENTRY_DSN=https://...@o....ingest.sentry.io/...
+# Push al celular de la dueña (si usas notificaciones admin)
+# VAPID_PUBLIC_KEY=...
+# VAPID_PRIVATE_KEY=...
+# VAPID_SUBJECT=mailto:tu@correo.com
 ```
+
+Tras un push con SQL nuevo: en Render Shell, `cd backend && npm run migrar:all`.
 
 Sin `RESEND_API_KEY`, la recuperación responde que falta el buzón. En modo prueba Resend
 solo entrega al correo de la cuenta Resend; para cualquier Gmail verifica un dominio en

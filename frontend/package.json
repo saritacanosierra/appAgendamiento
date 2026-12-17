@@ -8,9 +8,11 @@
     "build": "vite build",
     "build:imagina": "vite build",
     "lint": "oxlint src",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@sentry/react": "^11.28.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.0"
@@ -20,6 +22,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.2",
     "oxlint": "^1.69.0",
+    "typescript": "^7.1.2",
     "vite": "^8.1.0"
   }
 }

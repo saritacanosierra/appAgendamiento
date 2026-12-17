@@ -21,12 +21,30 @@ Exit code `0` = API operativa · `1` = problema.
 */5 * * * * cd /var/www/appcitas/backend && SALUD_API_URL=https://tudominio.com/api /usr/bin/node scripts/verificar-salud-produccion.js >> /var/log/appcitas/salud.log 2>&1 || echo "$(date -Is) API NO OPERATIVA" >> /var/log/appcitas/alertas.log
 ```
 
-### Servicios externos (recomendado)
+### Servicios externos (recomendado en piloto)
 
 | Servicio | URL a vigilar | Intervalo |
 |----------|---------------|-----------|
-| UptimeRobot / Better Stack | `https://tudominio.com/api/estado` | 5 min |
-| Keyword | `"operativa":true` en JSON | — |
+| UptimeRobot / Better Stack | `https://appagendamiento.onrender.com/api/estado` | 5 min |
+| Keyword / JSON | `"operativa":true` | — |
+| Alerta | Correo o WhatsApp del operador | al fallar 2 checks seguidos |
+
+En VPS propio, sustituye por `https://tudominio.com/api/estado`.
+
+### Sentry (errores reales de clientas / dueñas)
+
+| Lado | Variable | Dónde |
+|------|----------|--------|
+| API (Render) | `SENTRY_DSN` | Environment de Render |
+| Front (Imagina) | `VITE_SENTRY_DSN` | Secret de GitHub Actions (build CI) o `.env.production` local |
+
+Sin DSN, Sentry queda apagado. Con DSN, los 5xx de la API y los errores de React llegan al proyecto Sentry. Configura alerta por correo (o WhatsApp vía integración) al operador del piloto.
+
+Checklist día 1 del piloto:
+
+1. Uptime sobre `/api/estado` con keyword `operativa`.
+2. `SENTRY_DSN` en Render y un error de prueba (o evento de bienvenida) visible en Sentry.
+3. `VITE_SENTRY_DSN` en el último build de Imagina (Actions → Deploy dist).
 
 ---
 
@@ -34,8 +52,9 @@ Exit code `0` = API operativa · `1` = problema.
 
 | Senal | Accion |
 |-------|--------|
-| `/api/estado` no responde 200 | Revisar systemd `appcitas-api`, MySQL, Nginx |
+| `/api/estado` no responde 200 | Revisar Render / MySQL / logs; avisar al operador |
 | `operativa: false` | Verificar BD (`DB_*` en `.env`) |
+| Evento nuevo en Sentry | Abrir issue, buscar `requestId` / URL |
 | Errores 5xx en logs Pino | Buscar `requestId` en logs y reproducir ruta |
 | Disco lleno en `/subidas` | Activar S3/R2 o limpiar imagenes antiguas |
 

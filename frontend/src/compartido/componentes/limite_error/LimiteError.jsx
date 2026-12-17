@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import MensajeError from '../mensaje_error/MensajeError';
+import { capturarErrorFrontend } from '../../../aplicacion/sentry';
 import '../../../estilos/compartido/limite_error/limite_error.css';
 
 export default class LimiteError extends Component {
@@ -13,6 +14,7 @@ export default class LimiteError extends Component {
   }
 
   componentDidCatch(error, info) {
+    capturarErrorFrontend(error, { componentStack: info?.componentStack });
     if (import.meta.env.DEV) {
       console.error('[LimiteError]', error, info.componentStack);
     }

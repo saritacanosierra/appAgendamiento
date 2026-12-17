@@ -1,8 +1,18 @@
+// @ts-check
 import { texto } from './sanitizador.js';
+
+/**
+ * @typedef {import('../tipos/dominio.js').AbonoConfig} AbonoConfig
+ * @typedef {import('../tipos/dominio.js').AbonoPublico} AbonoPublico
+ */
 
 export const ABONO_MONTO_DEFAULT = 10000;
 export const ABONO_MONTO_MAX = 5000000;
 
+/**
+ * @param {unknown} valor
+ * @returns {number | null}
+ */
 function monto(valor) {
   if (valor === null || valor === undefined || valor === '') return null;
   const n = Number(valor);
@@ -10,6 +20,10 @@ function monto(valor) {
   return Math.round(n * 100) / 100;
 }
 
+/**
+ * @param {Record<string, any> | null | undefined} configuracionJson
+ * @returns {AbonoConfig}
+ */
 export function leerAbonoDesdeJson(configuracionJson) {
   const raw = configuracionJson?.abono;
   if (!raw || typeof raw !== 'object') {
@@ -31,6 +45,10 @@ export function leerAbonoDesdeJson(configuracionJson) {
   };
 }
 
+/**
+ * @param {Record<string, any> | null | undefined} configuracionJson
+ * @returns {AbonoPublico}
+ */
 export function mapearAbonoPublico(configuracionJson) {
   const abono = leerAbonoDesdeJson(configuracionJson);
   if (!abono.requiereAbono) {
@@ -46,6 +64,9 @@ export function mapearAbonoPublico(configuracionJson) {
   };
 }
 
+/**
+ * @param {Record<string, any>} datos
+ */
 export function validarAbonoConfig(datos) {
   const traeFlag =
     datos.requiere_abono !== undefined
@@ -112,6 +133,11 @@ export function validarAbonoConfig(datos) {
   };
 }
 
+/**
+ * @param {unknown} ruta
+ * @param {number | string | null | undefined} [marcaId]
+ * @returns {boolean}
+ */
 export function esRutaComprobanteValida(ruta, marcaId) {
   const valor = String(ruta ?? '').trim();
   if (!valor) return false;

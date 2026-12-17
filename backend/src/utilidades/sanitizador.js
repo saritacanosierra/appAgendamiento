@@ -1,5 +1,9 @@
 import { aplicarCapitalizacion } from './capitalizarTexto.js';
 
+/**
+ * @param {unknown} valor
+ * @param {{ capitalizar?: boolean | string }} [opciones]
+ */
 export function texto(valor, { capitalizar = false } = {}) {
   if (valor === null || valor === undefined) return '';
   const limpio = String(valor).trim().replace(/<[^>]*>/g, '');

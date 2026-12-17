@@ -3,8 +3,11 @@ import { iniciarProgramadorRecordatoriosWhatsapp } from './trabajos/programadorR
 import { iniciarProgramadorSuscripciones } from './trabajos/programadorSuscripciones.js';
 import { iniciarProgramadorCopias } from './trabajos/programadorCopias.js';
 import { logger } from './utilidades/logger.js';
+import { iniciarSentry } from './utilidades/sentry.js';
 import { almacenamientoS3Habilitado } from './servicios/almacenamientoArchivosServicio.js';
 import { obtenerClienteRedis, redisEstaDisponible } from './utilidades/clienteRedis.js';
+
+iniciarSentry();
 
 const app = crearApp();
 
