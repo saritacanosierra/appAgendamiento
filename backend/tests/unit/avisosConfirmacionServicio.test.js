@@ -32,18 +32,28 @@ describe('AvisosConfirmacionServicio.enviarTrasReserva', () => {
   const confirmacion = {
     cita: {
       id: 44,
+      codigo: 'ABC123',
+      estado: 'pendiente',
       marca: {
         whatsapp: '3001112233',
         telefono: '6012345678',
         nombreComercial: 'Luna Nails',
+        slug: 'luna',
       },
+      cliente: { correo: 'ana@ejemplo.com' },
     },
   };
 
-  it('no envia nada si ambos canales estan apagados', async () => {
+  it('no envia nada si ambos canales estan apagados y la clienta no dejo correo', async () => {
     const servicio = new AvisosConfirmacionServicio({
       correoMarca: {
         leerCanales: async () => ({ whatsapp: false, correo: false }),
+      },
+      email: {
+        enviarConfirmacionReservaPlataforma: async () => ({
+          omitido: true,
+          motivo: 'cliente_sin_correo',
+        }),
       },
       registrarFallo: async () => {
         throw new Error('No debe registrar fallo');
@@ -52,7 +62,7 @@ describe('AvisosConfirmacionServicio.enviarTrasReserva', () => {
 
     const r = await servicio.enviarTrasReserva({
       marcaId: 1,
-      confirmacion,
+      confirmacion: { cita: { ...confirmacion.cita, cliente: {} } },
       urlConfirmacion: 'https://ejemplo.test/c',
     });
 
@@ -70,6 +80,9 @@ describe('AvisosConfirmacionServicio.enviarTrasReserva', () => {
       whatsappMarca: {
         obtenerCredenciales: async () => ({ configurado: false }),
       },
+      email: {
+        enviarConfirmacionReservaPlataforma: async () => ({ enviado: true }),
+      },
       registrarFallo: async () => {
         falloRegistrado = true;
       },
@@ -81,15 +94,47 @@ describe('AvisosConfirmacionServicio.enviarTrasReserva', () => {
       urlConfirmacion: 'https://ejemplo.test/c',
     });
 
-    assert.equal(r.resultados.length, 1);
+    assert.equal(r.resultados.length, 2);
     assert.equal(r.resultados[0].canal, 'whatsapp');
     assert.equal(r.resultados[0].estado, 'omitido');
+    assert.equal(r.resultados[1].canal, 'correo');
+    assert.equal(r.resultados[1].estado, 'enviado');
     assert.equal(r.contactarDirecto, true);
     assert.equal(r.contacto.whatsapp, '3001112233');
     assert.equal(falloRegistrado, true);
   });
 
-  it('envia correo cuando SMTP esta listo', async () => {
+  it('envia correo de plataforma con el enlace para confirmar', async () => {
+    let payloadPlataforma = null;
+    const servicio = new AvisosConfirmacionServicio({
+      correoMarca: {
+        leerCanales: async () => ({ whatsapp: false, correo: false }),
+      },
+      email: {
+        enviarConfirmacionReservaPlataforma: async (payload) => {
+          payloadPlataforma = payload;
+          return { enviado: true };
+        },
+      },
+      registrarFallo: async () => {
+        throw new Error('No debe registrar fallo si envio ok');
+      },
+    });
+
+    const r = await servicio.enviarTrasReserva({
+      marcaId: 3,
+      confirmacion,
+      urlConfirmacion: 'https://ejemplo.test/m/luna/confirmacion/ABC123',
+      urlConfirmar: 'https://ejemplo.test/m/luna/confirmar/ABC123',
+    });
+
+    assert.equal(r.resultados[0].estado, 'enviado');
+    assert.equal(r.contactarDirecto, false);
+    assert.equal(payloadPlataforma.urlConfirmar, 'https://ejemplo.test/m/luna/confirmar/ABC123');
+    assert.equal(payloadPlataforma.urlDetalle, 'https://ejemplo.test/m/luna/confirmacion/ABC123');
+  });
+
+  it('usa SMTP de marca si el envio de plataforma falla', async () => {
     let payloadSmtp = null;
     const servicio = new AvisosConfirmacionServicio({
       correoMarca: {
@@ -100,6 +145,7 @@ describe('AvisosConfirmacionServicio.enviarTrasReserva', () => {
         }),
       },
       email: {
+        enviarConfirmacionReservaPlataforma: async () => ({ error: true, motivo: 'resend_caido' }),
         enviarConfirmacionReservaMarca: async (payload) => {
           payloadSmtp = payload;
           return { enviado: true };
@@ -139,7 +185,7 @@ describe('AvisosConfirmacionServicio.enviarTrasReserva', () => {
         },
       },
       email: {
-        enviarConfirmacionReservaMarca: async () => ({ enviado: true }),
+        enviarConfirmacionReservaPlataforma: async () => ({ enviado: true }),
       },
       registrarFallo: async () => {},
     });

@@ -60,6 +60,10 @@ export default function ConfirmacionReservaVista() {
     (item) => item.estado === 'error' || item.estado === 'omitido'
   );
   const mostrarContactoDirecto = Boolean(avisos?.contactarDirecto) || fallosAviso.length > 0;
+  const correoEnviado = (avisos?.resultados ?? []).some(
+    (item) => item.canal === 'correo' && item.estado === 'enviado'
+  );
+  const correoCliente = cita.cliente?.correo;
 
   return (
     <div className="confirmacion-reserva">
@@ -70,6 +74,13 @@ export default function ConfirmacionReservaVista() {
         <h1>¡Cita reservada!</h1>
         <p>{mensajeConfirmacion}</p>
         <p className="confirmacion-reserva__sigue">Tu cita sigue activa en la agenda.</p>
+        {cita.estado === 'pendiente' && (
+          <p className="confirmacion-reserva__correo">
+            {correoEnviado
+              ? `Te enviamos un correo${correoCliente ? ` a ${correoCliente}` : ''} de ${nombreMarca}. Abrelo y pulsa Confirmar asistencia para avisarle que si vas.`
+              : `Revisa tu correo${correoCliente ? ` (${correoCliente})` : ''}. Si llega el mensaje de ${nombreMarca}, pulsa Confirmar asistencia.`}
+          </p>
+        )}
       </div>
 
       {mostrarContactoDirecto && (
@@ -122,9 +133,18 @@ export default function ConfirmacionReservaVista() {
       </dl>
 
       <div className="confirmacion-reserva__calendario">
+        {cita.estado === 'pendiente' && (
+          <BotonPrincipal
+            href={RUTAS_PUBLICAS.confirmar(slugMarca, cita.codigo)}
+            anchoCompleto
+          >
+            Confirmar asistencia
+          </BotonPrincipal>
+        )}
         <BotonPrincipal
           href={RUTAS_PUBLICAS.miCita(slugMarca)}
           anchoCompleto
+          variante={cita.estado === 'pendiente' ? 'secundario' : 'principal'}
         >
           Gestionar mi cita
         </BotonPrincipal>

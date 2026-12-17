@@ -128,7 +128,7 @@ describe('AdminCitaServicio', () => {
         buscarActivoPorId: async () => ({ id: 2, duracion_minutos: 60 }),
       },
       clienteRepo: {
-        buscarPorId: async () => ({ id: 3 }),
+        buscarPorId: async () => ({ id: 3, nombre: 'Ana', correo: 'ana@ejemplo.com' }),
       },
       marcaRepo: {
         buscarPorIdCompleto: async () => ({ horarios_json: {} }),

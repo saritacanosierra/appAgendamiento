@@ -8,6 +8,8 @@ Si solo quieres que las clientas te escriban por WhatsApp **sin configurar Meta*
 
 Vistas con boton wa.me: inicio de marca, hub de citas, confirmacion de reserva y Mi cita. Desde Mi cita el texto va en varias lineas e incluye el nombre y el celular de la clienta, ademas del servicio, la fecha y el codigo.
 
+La confirmacion de asistencia por correo es aparte: la clienta deja su correo al reservar y pulsa el boton del mensaje. El boton de WhatsApp en la pantalla de la reserva solo abre el chat.
+
 ## Requisitos por marca (mensajes automaticos)
 
 1. Cuenta en [Meta for Developers](https://developers.facebook.com/)

@@ -165,7 +165,7 @@ export class ReservaServicio {
         },
         telefono: () => whatsappCliente(telefonoOriginal),
         correo: (v) => {
-          if (!v || String(v).trim() === '') return null;
+          if (!v || String(v).trim() === '') return 'Escribe tu correo para enviarte la confirmacion.';
           const err = email(v);
           return err ? 'Formato invalido. Ejemplo: tu@correo.com' : null;
         },
@@ -323,10 +323,12 @@ export class ReservaServicio {
         const frontendUrl = (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/$/, '');
         const slug = marca.slug ?? '';
         const urlConfirmacion = `${frontendUrl}/m/${slug}/confirmacion/${codigoConfirmacion}`;
+        const urlConfirmar = `${frontendUrl}/m/${slug}/confirmar/${codigoConfirmacion}`;
         avisos = await avisosConfirmacionServicio.enviarTrasReserva({
           marcaId,
           confirmacion,
           urlConfirmacion,
+          urlConfirmar,
         });
       } catch {
         // Los avisos no bloquean la reserva
@@ -385,6 +387,9 @@ export class ReservaServicio {
         nombre_comercial: fila.nombre_comercial,
         slug: fila.marca_slug,
         direccion: fila.marca_direccion,
+        color_principal: fila.color_principal,
+        color_fondo: fila.color_fondo,
+        color_texto: fila.color_texto,
       },
       cliente: {
         nombre: fila.cliente_nombre,
@@ -450,6 +455,9 @@ export class ReservaServicio {
           nombreComercial: marcaPublica.nombreComercial,
           slug: marcaPublica.slug,
           direccion: marcaPublica.direccion,
+          colorPrincipal: marcaPublica.colorPrincipal,
+          colorFondo: marcaPublica.colorFondo,
+          colorTexto: marcaPublica.colorTexto,
         },
         cliente: {
           nombre: cliente.nombre,
@@ -657,6 +665,63 @@ export class ReservaServicio {
     }
 
     return { fila };
+  }
+
+  async confirmarAsistenciaPublica(codigo, slug) {
+    const codigoLimpio = String(codigo ?? '').trim().toUpperCase();
+    const slugLimpio = String(slug ?? '').trim();
+    if (!codigoLimpio || !slugLimpio) {
+      return { error: 'Reserva no encontrada.', codigoHttp: 404 };
+    }
+
+    const fila = await this.reservaRepo.buscarPorCodigo(codigoLimpio);
+    if (!fila || String(fila.marca_slug) !== slugLimpio) {
+      return { error: 'Reserva no encontrada.', codigoHttp: 404 };
+    }
+
+    if (fila.estado === 'confirmada') {
+      const confirmacion = await this.obtenerPorCodigo(codigoLimpio, slugLimpio);
+      return { confirmacion, yaConfirmada: true };
+    }
+
+    if (fila.estado !== 'pendiente') {
+      return { error: 'Esta cita ya no se puede confirmar.', codigoHttp: 409 };
+    }
+
+    await this.reservaRepo.actualizar(pool, fila.marca_id, fila.id, { estado: 'confirmada' });
+
+    try {
+      const { notificacionServicio } = await import('./notificacionServicio.js');
+      await notificacionServicio.registrarConfirmacionCliente({
+        marcaId: fila.marca_id,
+        citaId: fila.id,
+        clienteNombre: fila.cliente_nombre,
+        servicioNombre: fila.servicio_nombre,
+        fecha: this.formatearFechaCita(fila.fecha),
+        horaInicio: normalizarHora(String(fila.hora_inicio).slice(0, 5)),
+      });
+    } catch {
+      // La confirmacion de la clienta no depende del aviso interno
+    }
+
+    try {
+      const { notificarCitaConfirmada } = await import('./whatsappServicio.js');
+      await notificarCitaConfirmada({
+        marcaId: fila.marca_id,
+        telefono: fila.cliente_telefono,
+        nombreMarca: fila.nombre_comercial ?? 'tu cita',
+        slug: fila.marca_slug ?? '',
+        servicioNombre: fila.servicio_nombre ?? 'Servicio',
+        fecha: this.formatearFechaCita(fila.fecha),
+        horaInicio: normalizarHora(String(fila.hora_inicio).slice(0, 5)),
+        codigo: fila.codigo_confirmacion,
+      });
+    } catch {
+      // WhatsApp no bloquea la confirmacion
+    }
+
+    const confirmacion = await this.obtenerPorCodigo(codigoLimpio, slugLimpio);
+    return { confirmacion, yaConfirmada: false };
   }
 
   async cancelarReservaPublica(marcaId, codigo, telefono) {

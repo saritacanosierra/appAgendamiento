@@ -37,6 +37,16 @@ describe('HTTP /api/reservas', () => {
     assert.equal(res.body.exito, false);
     assert.ok(res.body.errores);
   });
+
+  it('responde 404 al confirmar sin slug de la tienda', async () => {
+    const res = await request(app)
+      .post('/api/reservas/ABC123/confirmar')
+      .send({})
+      .expect(404);
+
+    assert.equal(res.body.exito, false);
+    assert.equal(res.body.mensaje, 'Reserva no encontrada.');
+  });
 });
 
 describe('HTTP /api/estado', () => {

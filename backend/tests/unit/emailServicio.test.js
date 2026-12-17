@@ -60,11 +60,45 @@ describe('EmailServicio', () => {
     assert.match(resultado.motivo, /contraseña de aplicación/);
   });
 
-  it('no confirma una cita con el correo de la plataforma', async () => {
+  it('omite la confirmacion de plataforma si la clienta no dejo correo', async () => {
     const servicio = new EmailServicio();
-    const resultado = await servicio.enviarConfirmacionReserva();
+    const resultado = await servicio.enviarConfirmacionReserva({
+      confirmacion: { cita: { cliente: {} } },
+    });
     assert.equal(resultado.omitido, true);
-    assert.equal(resultado.motivo, 'confirmacion_requiere_smtp_marca');
+    assert.equal(resultado.motivo, 'cliente_sin_correo');
+  });
+
+  it('arma un correo de plataforma con el boton de confirmar', async () => {
+    globalThis.fetch = async (_url, opciones) => {
+      const cuerpo = JSON.parse(opciones.body);
+      assert.match(cuerpo.subject, /Confirma tu cita en Luna Nails/);
+      assert.match(cuerpo.html, /Confirmar asistencia/);
+      assert.match(cuerpo.html, /https:\/\/ritualnails.store\/m\/luna\/confirmar\/ABC123/);
+      assert.match(cuerpo.text, /Luna Nails/);
+      return { ok: true, json: async () => ({ id: 're_1' }) };
+    };
+
+    const servicio = new EmailServicio();
+    servicio.resolverCredencialesPlataforma = async () => ({ resendApiKey: 're_test' });
+    const resultado = await servicio.enviarConfirmacionReservaPlataforma({
+      confirmacion: {
+        cita: {
+          estado: 'pendiente',
+          codigo: 'ABC123',
+          fecha: '2030-06-15',
+          horaInicio: '10:00',
+          servicio: { nombre: 'Manicure' },
+          marca: { nombreComercial: 'Luna Nails' },
+          cliente: { nombre: 'Ana', correo: 'ana@ejemplo.com' },
+        },
+      },
+      urlConfirmar: 'https://ritualnails.store/m/luna/confirmar/ABC123',
+      urlDetalle: 'https://ritualnails.store/m/luna/confirmacion/ABC123',
+    });
+
+    assert.equal(resultado.enviado, true);
+    assert.equal(resultado.proveedor, 'resend');
   });
 
   it('omite la confirmacion si la clienta no dejo correo', async () => {

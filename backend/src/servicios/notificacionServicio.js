@@ -68,6 +68,17 @@ export class NotificacionServicio {
     });
   }
 
+  async registrarConfirmacionCliente({ marcaId, citaId, clienteNombre, servicioNombre, fecha, horaInicio }) {
+    return this.registrar({
+      marcaId,
+      tipo: 'confirmacion_cliente',
+      titulo: 'La clienta confirmo que va a asistir',
+      mensaje: `${clienteNombre} — ${servicioNombre}, ${fecha} a las ${horaInicio}`,
+      referenciaTipo: 'cita',
+      referenciaId: citaId,
+    });
+  }
+
   async registrarCancelacionCliente({ marcaId, citaId, clienteNombre, servicioNombre, fecha, horaInicio }) {
     return this.registrar({
       marcaId,

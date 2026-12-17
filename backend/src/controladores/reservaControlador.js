@@ -96,6 +96,28 @@ export async function consultarCitas(req, res) {
   return respuestaExito(res, resultado, 'Consulta de citas');
 }
 
+export async function confirmarAsistenciaPublica(req, res) {
+  const codigo = texto(req.params.codigo)?.toUpperCase();
+  const slug = texto(req.body?.slug ?? req.query?.slug);
+  const resultado = await reservaServicio.confirmarAsistenciaPublica(codigo, slug);
+
+  if (resultado.error) {
+    return respuestaError(res, resultado.error, resultado.codigoHttp ?? 400, resultado.errores);
+  }
+
+  registrarAuditoria('reserva_publica_confirmada', {
+    ip: req.ip,
+    marcaId: resultado.confirmacion?.cita?.marca?.id ?? null,
+    codigo,
+  });
+
+  return respuestaExito(
+    res,
+    resultado.confirmacion,
+    resultado.yaConfirmada ? 'La asistencia ya estaba confirmada' : 'Asistencia confirmada'
+  );
+}
+
 export async function cancelarReservaPublica(req, res) {
   const marcaId = entero(req.body?.marca_id ?? req.body?.marcaId);
   const codigo = texto(req.params.codigo)?.toUpperCase();

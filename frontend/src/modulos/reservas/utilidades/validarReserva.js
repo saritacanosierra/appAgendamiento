@@ -17,7 +17,16 @@ export function validarWhatsappCliente(valor) {
   return null;
 }
 
-export function validarDatosCliente({ nombre, telefono }) {
+export function validarCorreoCliente(valor) {
+  const correo = String(valor ?? '').trim().toLowerCase();
+  if (!correo) return 'Escribe tu correo para enviarte la confirmacion.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+    return 'Revisa el correo. Ejemplo: tu@correo.com';
+  }
+  return null;
+}
+
+export function validarDatosCliente({ nombre, telefono, correo }) {
   const errores = {};
 
   const nombreLimpio = (nombre ?? '').trim();
@@ -31,6 +40,9 @@ export function validarDatosCliente({ nombre, telefono }) {
 
   const errorWhatsapp = validarWhatsappCliente(telefono);
   if (errorWhatsapp) errores.telefono = errorWhatsapp;
+
+  const errorCorreo = validarCorreoCliente(correo);
+  if (errorCorreo) errores.correo = errorCorreo;
 
   return errores;
 }

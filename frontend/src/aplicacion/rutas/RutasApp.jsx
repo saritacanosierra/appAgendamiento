@@ -15,6 +15,7 @@ import {
   BlogListaVista,
   BlogDetalleVista,
   ConfirmacionReservaVista,
+  ConfirmarAsistenciaVista,
   ConsultarCitaVista,
   CitasMarcaVista,
   LoginVista,
@@ -64,6 +65,7 @@ export default function RutasApp() {
           <Route path="blog" element={<SuspenseCarga><BlogListaVista /></SuspenseCarga>} />
           <Route path="blog/:slugPublicacion" element={<SuspenseCarga><BlogDetalleVista /></SuspenseCarga>} />
           <Route path="confirmacion/:codigoReserva" element={<SuspenseCarga><ConfirmacionReservaVista /></SuspenseCarga>} />
+          <Route path="confirmar/:codigoReserva" element={<SuspenseCarga><ConfirmarAsistenciaVista /></SuspenseCarga>} />
           <Route path="mi-cita" element={<SuspenseCarga><ConsultarCitaVista /></SuspenseCarga>} />
         </Route>
 

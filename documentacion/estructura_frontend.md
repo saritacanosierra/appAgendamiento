@@ -49,6 +49,11 @@ frontend/src/
 **Editar el home de marca:**
 - Vista: `vistas/publico/home/InicioMarcaVista.jsx`
 - CSS: `estilos/publico/home/home.css`
+
+**Confirmar asistencia desde el correo:**
+- Vista: `vistas/publico/confirmar/ConfirmarAsistenciaVista.jsx`
+- CSS: `estilos/publico/confirmar/confirmar.css`
+- Ruta: `/m/{slug}/confirmar/{codigo}`
 - API servicios: `modulos/publico_marca/servicios/marcaServicio.js`
 
 **Editar la agenda admin:**

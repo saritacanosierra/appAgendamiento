@@ -24,6 +24,7 @@
 
 .formulario-cita-admin select,
 .formulario-cita-admin input[type='tel'],
+.formulario-cita-admin input[type='email'],
 .formulario-cita-admin input[type='text'],
 .formulario-cita-admin textarea {
   width: 100%;

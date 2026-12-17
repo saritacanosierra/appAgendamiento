@@ -32,6 +32,7 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
   const [clienteId, setClienteId] = useState('');
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
+  const [correo, setCorreo] = useState('');
   const [fecha, setFecha] = useState(fechaInicial);
   const [horaInicio, setHoraInicio] = useState('');
   const [horarios, setHorarios] = useState([]);
@@ -41,6 +42,7 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
 
   const requiereEstilista = estilistas.length > 0;
   const servicioElegido = servicios.find((s) => String(s.id) === String(servicioId));
+  const clienteElegido = clientes.find((c) => String(c.id) === String(clienteId));
 
   useEffect(() => {
     setFecha(fechaInicial);
@@ -133,6 +135,15 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
 
     if (estilistaId) payload.estilista_id = Number(estilistaId);
 
+    const correoLimpio = correo.trim().toLowerCase();
+    if (!correoLimpio && (modoCliente === 'nuevo' || !clienteElegido?.correo)) {
+      setError('Escribe el correo de la clienta para enviarle la confirmacion.');
+      setEnviando(false);
+      return;
+    }
+
+    if (correoLimpio) payload.correo = correoLimpio;
+
     if (modoCliente === 'existente') {
       payload.cliente_id = Number(clienteId);
     } else {
@@ -207,7 +218,10 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
               type="radio"
               name="modo-cliente"
               checked={modoCliente === 'existente'}
-              onChange={() => setModoCliente('existente')}
+              onChange={() => {
+                setModoCliente('existente');
+                setCorreo('');
+              }}
             />
             Cliente registrado
           </label>
@@ -216,28 +230,52 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
               type="radio"
               name="modo-cliente"
               checked={modoCliente === 'nuevo'}
-              onChange={() => setModoCliente('nuevo')}
+              onChange={() => {
+                setModoCliente('nuevo');
+                setCorreo('');
+              }}
             />
             Cliente nuevo
           </label>
         </div>
 
         {modoCliente === 'existente' ? (
-          <CampoFormulario etiqueta="Cliente" id="cita-cliente" requerido>
-            <select
-              id="cita-cliente"
-              value={clienteId}
-              onChange={(e) => setClienteId(e.target.value)}
-              required
+          <>
+            <CampoFormulario etiqueta="Cliente" id="cita-cliente" requerido>
+              <select
+                id="cita-cliente"
+                value={clienteId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setClienteId(id);
+                  const cliente = clientes.find((c) => String(c.id) === String(id));
+                  setCorreo(cliente?.correo ?? '');
+                }}
+                required
+              >
+                <option value="">Selecciona un cliente</option>
+                {clientes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre} — {c.telefono}
+                  </option>
+                ))}
+              </select>
+            </CampoFormulario>
+            <CampoFormulario
+              etiqueta="Correo"
+              id="cita-correo-existente"
+              requerido={!clienteElegido?.correo}
             >
-              <option value="">Selecciona un cliente</option>
-              {clientes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nombre} — {c.telefono}
-                </option>
-              ))}
-            </select>
-          </CampoFormulario>
+              <input
+                id="cita-correo-existente"
+                type="email"
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+                placeholder="tu@correo.com"
+                required={!clienteElegido?.correo}
+              />
+            </CampoFormulario>
+          </>
         ) : (
           <>
             <CampoFormulario etiqueta="Nombre" id="cita-nombre" requerido>
@@ -255,6 +293,16 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
                 type="tel"
                 value={telefono}
                 onChange={(e) => setTelefono(e.target.value)}
+                required
+              />
+            </CampoFormulario>
+            <CampoFormulario etiqueta="Correo" id="cita-correo" requerido>
+              <input
+                id="cita-correo"
+                type="email"
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+                placeholder="tu@correo.com"
                 required
               />
             </CampoFormulario>

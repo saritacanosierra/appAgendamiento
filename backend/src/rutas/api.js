@@ -36,6 +36,7 @@ import {
   consultarCitas,
   actualizarCelular,
   cancelarReservaPublica,
+  confirmarAsistenciaPublica,
   solicitarReagendamiento,
 } from '../controladores/reservaControlador.js';
 import {
@@ -206,6 +207,7 @@ router.post('/reservas/actualizar-celular', limitarConsultasReservas, actualizar
 router.post('/reservas/favoritos', limitarConsultasReservas, agregarFavoritoCliente);
 router.delete('/reservas/favoritos', limitarConsultasReservas, quitarFavoritoCliente);
 router.get('/reservas/confirmacion/:codigo', obtenerConfirmacion);
+router.post('/reservas/:codigo/confirmar', limitarConsultasReservas, confirmarAsistenciaPublica);
 router.post('/reservas/:codigo/cancelar', limitarConsultasReservas, cancelarReservaPublica);
 router.post('/reservas/:codigo/reagendar', limitarConsultasReservas, solicitarReagendamiento);
 

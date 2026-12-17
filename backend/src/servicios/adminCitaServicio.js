@@ -107,13 +107,17 @@ export class AdminCitaServicio {
     if (!idCliente) {
       const nombre = texto(datos.nombre, { capitalizar: 'palabras' });
       const tel = texto(datos.telefono).replace(/\D+/g, '');
-      const correoCliente = texto(datos.correo) || null;
+      const correoCliente = texto(datos.correo).trim().toLowerCase() || null;
 
       const errCliente = validar(
-        { nombre, telefono: tel },
+        { nombre, telefono: tel, correo: correoCliente },
         {
           nombre: (v) => requerido(v, 'nombre'),
           telefono: (v) => requerido(v, 'telefono') ?? telefono(v),
+          correo: (v) => {
+            if (!v) return 'El correo de la clienta es obligatorio para enviar la confirmacion.';
+            return email(v);
+          },
         }
       );
 
@@ -122,17 +126,42 @@ export class AdminCitaServicio {
       }
 
       const existente = await this.clienteRepo.buscarPorTelefono(marcaId, tel);
-      idCliente = existente
-        ? existente.id
-        : await this.clienteRepo.crear(null, {
-            marcaId,
-            nombre,
-            telefono: tel,
+      if (existente) {
+        idCliente = existente.id;
+        if (correoCliente) {
+          await this.clienteRepo.actualizarDatos(pool, idCliente, {
+            nombre: existente.nombre,
             correo: correoCliente,
           });
+        }
+      } else {
+        idCliente = await this.clienteRepo.crear(null, {
+          marcaId,
+          nombre,
+          telefono: tel,
+          correo: correoCliente,
+        });
+      }
     } else {
       const cliente = await this.clienteRepo.buscarPorId(marcaId, idCliente);
       if (!cliente) return { error: 'Cliente no encontrado.', codigoHttp: 404 };
+      const correoCliente = texto(datos.correo).trim().toLowerCase() || null;
+      if (correoCliente) {
+        const errCorreo = email(correoCliente);
+        if (errCorreo) {
+          return { error: 'Cliente invalido.', errores: { correo: errCorreo }, codigoHttp: 422 };
+        }
+        await this.clienteRepo.actualizarDatos(pool, idCliente, {
+          nombre: cliente.nombre,
+          correo: correoCliente,
+        });
+      } else if (!cliente.correo) {
+        return {
+          error: 'Cliente invalido.',
+          errores: { correo: 'El correo de la clienta es obligatorio para enviar la confirmacion.' },
+          codigoHttp: 422,
+        };
+      }
     }
 
     const horaFin = sumarMinutosAHora(horaInicio, servicio.duracion_minutos);
@@ -259,6 +288,7 @@ export class AdminCitaServicio {
 
       if (estado === 'confirmada') {
         await this.avisarConfirmacionWhatsapp(marcaId, cita);
+        await this.avisarConfirmacionCorreo(marcaId, cita);
       }
 
       return { cita };
@@ -364,6 +394,7 @@ export class AdminCitaServicio {
 
       if (citaActual.estado !== 'confirmada' && estado === 'confirmada') {
         await this.avisarConfirmacionWhatsapp(marcaId, cita);
+        await this.avisarConfirmacionCorreo(marcaId, cita);
       }
 
       return { cita };
@@ -394,6 +425,30 @@ export class AdminCitaServicio {
       });
     } catch {
       // La cita ya quedo confirmada
+    }
+  }
+
+  async avisarConfirmacionCorreo(marcaId, cita) {
+    try {
+      const marca = await this.marcaRepo.buscarPorIdCompleto(marcaId);
+      const slug = marca?.slug ?? '';
+      const codigo = cita?.codigo;
+      if (!slug || !codigo) return;
+
+      const reservaServicio = new ReservaServicio();
+      const confirmacion = await reservaServicio.obtenerPorCodigo(codigo, slug);
+      if (!confirmacion) return;
+
+      const frontendUrl = (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/$/, '');
+      const { avisosConfirmacionServicio } = await import('./avisosConfirmacionServicio.js');
+      await avisosConfirmacionServicio.enviarCorreoConfirmacion({
+        marcaId,
+        confirmacion,
+        urlConfirmacion: `${frontendUrl}/m/${slug}/confirmacion/${codigo}`,
+        urlConfirmar: `${frontendUrl}/m/${slug}/confirmar/${codigo}`,
+      });
+    } catch {
+      // El correo no bloquea la cita
     }
   }
 

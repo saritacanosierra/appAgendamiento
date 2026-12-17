@@ -27,6 +27,22 @@ describe('ReservaServicio.crearReservaPublica', () => {
     assert.ok(resultado.errores.marca_id);
     assert.ok(resultado.errores.servicio_id);
     assert.ok(resultado.errores.nombre);
+    assert.ok(resultado.errores.correo);
+  });
+
+  it('exige el correo de la clienta', async () => {
+    const servicio = servicioSoloValidacion();
+    const resultado = await servicio.crearReservaPublica({
+      marca_id: 1,
+      servicio_id: 2,
+      fecha: '2030-06-15',
+      hora_inicio: '10:00',
+      nombre: 'Cliente Test',
+      telefono: '3001234567',
+    });
+
+    assert.equal(resultado.codigoHttp, 422);
+    assert.equal(resultado.errores.correo, 'Escribe tu correo para enviarte la confirmacion.');
   });
 
   it('rechaza correo invalido antes de persistir', async () => {
@@ -69,6 +85,7 @@ describe('ReservaServicio.crearReservaPublica', () => {
       hora_inicio: '10:00',
       nombre: 'Cliente Test',
       telefono: '3001234567',
+      correo: 'cliente@ejemplo.com',
     });
 
     assert.equal(resultado.codigoHttp, 422);
@@ -92,6 +109,7 @@ describe('ReservaServicio.crearReservaPublica', () => {
       hora_inicio: '10:00',
       nombre: 'Cliente Test',
       telefono: '3001234567',
+      correo: 'cliente@ejemplo.com',
     });
 
     assert.equal(resultado.codigoHttp, 422);
@@ -139,10 +157,68 @@ describe('ReservaServicio.crearReservaPublica', () => {
       hora_inicio: '10:00',
       nombre: 'Cliente Test',
       telefono: '3001234567',
+      correo: 'cliente@ejemplo.com',
     });
 
     assert.equal(resultado.codigoHttp, 409);
     assert.match(resultado.error, /ya no esta disponible/i);
+  });
+});
+
+describe('ReservaServicio.confirmarAsistenciaPublica', () => {
+  it('responde 404 si el slug no es de esa cita', async () => {
+    const servicio = new ReservaServicio({
+      reservaRepo: {
+        buscarPorCodigo: async () => ({
+          id: 9,
+          marca_id: 1,
+          marca_slug: 'luna',
+          estado: 'pendiente',
+        }),
+        actualizar: async () => {
+          throw new Error('No debe confirmar');
+        },
+      },
+    });
+
+    const resultado = await servicio.confirmarAsistenciaPublica('ABC123', 'otra-tienda');
+    assert.equal(resultado.codigoHttp, 404);
+    assert.equal(resultado.error, 'Reserva no encontrada.');
+  });
+
+  it('confirma una cita pendiente de esa tienda', async () => {
+    let actualizada = null;
+    const servicio = new ReservaServicio({
+      reservaRepo: {
+        buscarPorCodigo: async () => ({
+          id: 9,
+          marca_id: 1,
+          marca_slug: 'luna',
+          estado: 'pendiente',
+          cliente_nombre: 'Ana',
+          cliente_telefono: '3001234567',
+          servicio_nombre: 'Manicure',
+          nombre_comercial: 'Luna Nails',
+          fecha: '2030-06-15',
+          hora_inicio: '10:00:00',
+          codigo_confirmacion: 'ABC123',
+        }),
+        actualizar: async (_pool, marcaId, citaId, datos) => {
+          actualizada = { marcaId, citaId, datos };
+          return true;
+        },
+      },
+    });
+    servicio.obtenerPorCodigo = async () => ({
+      cita: { codigo: 'ABC123', estado: 'confirmada', marca: { slug: 'luna' } },
+    });
+
+    const resultado = await servicio.confirmarAsistenciaPublica('abc123', 'luna');
+    assert.equal(resultado.yaConfirmada, false);
+    assert.equal(actualizada.marcaId, 1);
+    assert.equal(actualizada.citaId, 9);
+    assert.equal(actualizada.datos.estado, 'confirmada');
+    assert.equal(resultado.confirmacion.cita.estado, 'confirmada');
   });
 });
 

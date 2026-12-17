@@ -74,11 +74,13 @@ export class ReservaRepositorio {
               s.nombre AS servicio_nombre, s.duracion_minutos, s.precio,
               cl.nombre AS cliente_nombre, cl.telefono AS cliente_telefono, cl.correo AS cliente_correo,
               m.nombre_comercial, m.slug AS marca_slug, m.direccion AS marca_direccion,
+              m.color_principal, cfg.color_fondo, cfg.color_texto,
               e.nombre AS estilista_nombre
        FROM citas c
        INNER JOIN servicios s ON s.id = c.servicio_id
        INNER JOIN clientes cl ON cl.id = c.cliente_id
        INNER JOIN marcas m ON m.id = c.marca_id
+       LEFT JOIN configuraciones_marca cfg ON cfg.marca_id = m.id
        LEFT JOIN estilistas e ON e.id = c.estilista_id AND e.marca_id = c.marca_id
        WHERE c.codigo_confirmacion = ?
        LIMIT 1`,

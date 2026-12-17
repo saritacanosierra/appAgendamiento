@@ -26,6 +26,7 @@ export const RUTAS_PUBLICAS = {
   blog: (slug) => conBarraFinal(`/m/${slug}/blog`),
   blogPublicacion: (slug, slugPublicacion) => conBarraFinal(`/m/${slug}/blog/${slugPublicacion}`),
   confirmacion: (slug, codigo) => conBarraFinal(`/m/${slug}/confirmacion/${codigo}`),
+  confirmar: (slug, codigo) => conBarraFinal(`/m/${slug}/confirmar/${codigo}`),
   miCita: (slug) => conBarraFinal(`/m/${slug}/mi-cita`),
 };
 

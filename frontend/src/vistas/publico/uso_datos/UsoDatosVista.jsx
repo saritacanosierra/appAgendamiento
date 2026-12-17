@@ -92,11 +92,11 @@ export default function UsoDatosVista() {
         <section className="tarjeta-app">
           <h2>3. Datos de quien reserva</h2>
           <ul>
-            <li>Nombre y WhatsApp escritos al pedir la cita.</li>
+            <li>Nombre, WhatsApp y correo escritos al pedir la cita.</li>
             <li>Servicio, día, hora y código de esa reserva.</li>
           </ul>
           <p>
-            Se usan para anotar la cita, avisarla por WhatsApp y permitir consultarla, cancelarla o pedir otro horario en esa misma tienda. El mismo número en otra tienda es otra ficha. Una tienda no ve las citas de la otra.
+            Se usan para anotar la cita, enviar la confirmacion al correo, avisar por WhatsApp y permitir consultar, cancelar o pedir otro horario en esa misma tienda. El mismo número en otra tienda es otra ficha. Una tienda no ve las citas de la otra.
           </p>
         </section>
 

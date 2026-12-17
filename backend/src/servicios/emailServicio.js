@@ -328,7 +328,7 @@ export class EmailServicio {
     return { asunto, texto, html };
   }
 
-  async enviarConfirmacionReservaMarca({ confirmacion, urlConfirmacion, smtp }) {
+  async enviarConfirmacionReservaMarca({ confirmacion, urlConfirmacion, urlConfirmar, smtp }) {
     const { cita } = confirmacion;
     if (!cita.cliente?.correo) {
       return { omitido: true, motivo: 'cliente_sin_correo' };
@@ -337,27 +337,45 @@ export class EmailServicio {
       return { omitido: true, motivo: 'smtp_no_configurado' };
     }
 
-    const { asunto, texto, html } = this.armarConfirmacionDesdePlantilla({
+    const { armarCorreoConfirmacionCita } = await import('../utilidades/correoConfirmacionCita.js');
+    const armado = armarCorreoConfirmacionCita({
       confirmacion,
-      urlConfirmacion,
-      smtp,
+      urlConfirmar: urlConfirmar || urlConfirmacion,
+      urlDetalle: urlConfirmacion,
     });
 
     return this.enviarConSmtpMarca({
       para: cita.cliente.correo,
-      asunto,
-      texto,
-      html,
+      asunto: armado.asunto,
+      texto: armado.texto,
+      html: armado.html,
       smtp,
     });
   }
 
   /**
-   * Bloqueado a propósito: las confirmaciones de cita NO usan el correo de plataforma.
-   * Usar enviarConfirmacionReservaMarca con el SMTP de la marca.
+   * Confirmacion de cita con el buzon de plataforma (Resend en Render).
+   * El SMTP de Gmail no sale desde Render.
    */
-  async enviarConfirmacionReserva() {
-    return { omitido: true, motivo: 'confirmacion_requiere_smtp_marca' };
+  async enviarConfirmacionReservaPlataforma({ confirmacion, urlConfirmar, urlDetalle }) {
+    const correo = confirmacion?.cita?.cliente?.correo;
+    if (!correo) {
+      return { omitido: true, motivo: 'cliente_sin_correo' };
+    }
+
+    const { armarCorreoConfirmacionCita } = await import('../utilidades/correoConfirmacionCita.js');
+    const armado = armarCorreoConfirmacionCita({ confirmacion, urlConfirmar, urlDetalle });
+    return this.enviarPlataforma({
+      para: correo,
+      asunto: armado.asunto,
+      texto: armado.texto,
+      html: armado.html,
+    });
+  }
+
+  /** Compatibilidad: el envio de citas ya no exige SMTP de marca. */
+  async enviarConfirmacionReserva(datos) {
+    return this.enviarConfirmacionReservaPlataforma(datos ?? {});
   }
 
   /** Solo auth global — invocado vía CorreoAuthSistemaServicio. */

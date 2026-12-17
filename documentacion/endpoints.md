@@ -24,8 +24,9 @@ Autenticacion admin: cabecera `Authorization: Bearer <token>`
 | GET | `/api/marcas/{marca_id}/disponibilidad` | No | Horarios libres (`?servicio_id=&fecha=&estilista_id=`) |
 | GET | `/api/marcas/{marca_id}/estilistas` | No | Estilistas activas de la marca |
 | GET | `/api/marcas/{marca_id}/portafolio` | No | Profesionales activas con foto, descripcion, habilidades y hasta 6 trabajos. Si solo hay una, el inicio muestra un boton Portafolio |
-| POST | `/api/reservas` | No | Crear reserva publica |
+| POST | `/api/reservas` | No | Crear reserva publica. Body obligatorio: `marca_id`, `servicio_id`, `fecha`, `hora_inicio`, `nombre`, `telefono` y `correo`. El correo recibe la confirmacion con el nombre de la tienda y el boton para confirmar asistencia |
 | GET | `/api/reservas/confirmacion/{codigo}?slug=` | No | Detalle de esa tienda + calendario ICS. Sin slug, o con slug de otra tienda, responde 404 |
+| POST | `/api/reservas/{codigo}/confirmar` | No | La clienta confirma que si va. Body `{ slug }`. Sin slug, o con slug de otra tienda, responde 404 con el mismo mensaje. Solo una cita `pendiente` pasa a `confirmada`. Abrir el enlace del correo no confirma: hay que pulsar el boton |
 | POST | `/api/registro` | No | Crea un salon con admin de marca y 8 dias gratis. Body: `nombre_comercial`, `admin_correo` (obligatorio, para entrar y recuperar clave), `whatsapp`, `codigo_pais`, `admin_contrasena` (min. 8). Opcional `admin_nombre` y `zona_horaria` (IANA del pais; si falta, la zona por defecto de ese pais). `empresa_web` es un campo oculto: si trae texto, responde 422 y no crea la marca. Si `REGISTRO_CAPTCHA_SECRETO` está definido, exige `captcha_token`. La agenda, los horarios pasados y los recordatorios usan esa hora |
 | POST | `/api/webhooks/wompi` | Firma Wompi | Confirma el pago del periodo elegido y abre la agenda. No borra datos |
 | GET | `/api/admin/suscripcion` | Si, marca | Estado del plan, los cuatro periodos y si Wompi esta listo |
@@ -55,7 +56,7 @@ Autenticacion admin: cabecera `Authorization: Bearer <token>`
 | PUT | `/api/admin/servicios/{id}` | Si | Actualizar servicio |
 | GET | `/api/admin/agenda` | Si | Vista agenda (`?fecha=&vista=dia\|semana`). Una cita cuyo horario ya paso sigue pendiente o confirmada. Completada solo despues de Atender cita |
 | GET | `/api/admin/citas` | Si | Listar citas (`?fecha=&estado=`) |
-| POST | `/api/admin/citas` | Si | Crear cita manual. La hora debe estar libre para ese servicio. Si la marca tiene equipo activo, envia `estilista_id` |
+| POST | `/api/admin/citas` | Si | Crear cita manual. La hora debe estar libre para ese servicio. Si la marca tiene equipo activo, envia `estilista_id`. Cliente nuevo: `nombre`, `telefono` y `correo`. Si el cliente ya existe y no tiene correo, envia `correo` |
 | PUT | `/api/admin/citas/{id}` | Si | Actualizar cita (estado, horario, notas) |
 | DELETE | `/api/admin/citas/{id}` | Si | Cancelar cita. Si la hora de inicio ya llego, o si viene `?inasistencia=1`, queda como cancelada por inasistencia y libera el horario |
 | GET | `/api/admin/clientes` | Si | Listar clientes (`?busqueda=`). Cada una trae sus puntos totales, los que faltan para el premio y el conteo de inasistencias |
@@ -78,6 +79,8 @@ Content-Type: application/json
   "telefono": "5551234567",
   "correo": "ana@ejemplo.com"
 }
+
+`correo` es obligatorio. La cita queda `pendiente` hasta que la clienta pulse Confirmar asistencia o el salon la confirme.
 ```
 
 Respuesta incluye `cita`, `calendario.enlaceGoogle`, `calendario.icsContenido` y `mensajeConfirmacion`.
@@ -117,7 +120,7 @@ Content-Type: application/json
 }
 ```
 
-Tambien puede enviarse `nombre` + `telefono` en lugar de `cliente_id` para crear o reutilizar cliente automaticamente.
+Tambien puede enviarse `nombre`, `telefono` y `correo` en lugar de `cliente_id` para crear o reutilizar cliente automaticamente. El correo recibe el aviso de la cita.
 
 ## Fase 3 — Blog, galeria y configuracion
 
@@ -211,7 +214,9 @@ La marca elige canales en Admin → Mi marca → Confirmacion de citas (`notific
 
 Al crear una reserva publica, la respuesta incluye `avisos` (`resultados`, `contactarDirecto`, `contacto`). Si un canal falla, la cita sigue activa y se pide contacto directo.
 
-El SMTP de plataforma (panel `/plataforma/correo`, claves `smtp_*` en BD, con fallback a `SMTP_*` / `EMAIL_REMITENTE` del .env) queda para recuperacion de contraseña del panel, no para avisos de cita.
+La confirmacion por correo sale con el buzon de plataforma (Resend en Render), porque el SMTP de Gmail no sale de ese hosting. El mensaje nombra la tienda y, si la cita sigue pendiente, el boton abre `/m/{slug}/confirmar/{codigo}`. Si Resend falla y la marca tiene SMTP listo con el canal correo activo, se intenta ese SMTP como respaldo.
+
+El SMTP de plataforma (panel `/plataforma/correo`) tambien sigue usandose para recuperar la contraseña del panel.
 
 Guia WhatsApp: `documentacion/whatsapp.md`.
 

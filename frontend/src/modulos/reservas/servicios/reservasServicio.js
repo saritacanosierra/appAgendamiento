@@ -20,8 +20,20 @@ export async function crearReserva(datos) {
       hora_inicio: datos.horaInicio,
       nombre: datos.nombre,
       telefono: datos.telefono,
+      correo: datos.correo,
     }),
   });
+  return respuesta.datos;
+}
+
+export async function confirmarAsistencia(codigo, slug) {
+  const respuesta = await peticionPublica(
+    `/reservas/${encodeURIComponent(codigo)}/confirmar`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ slug }),
+    }
+  );
   return respuesta.datos;
 }
 

@@ -21,6 +21,9 @@ export const BlogDetalleVista = lazy(
 export const ConfirmacionReservaVista = lazy(
   () => import('../../vistas/publico/confirmacion/ConfirmacionReservaVista')
 );
+export const ConfirmarAsistenciaVista = lazy(
+  () => import('../../vistas/publico/confirmar/ConfirmarAsistenciaVista')
+);
 export const ConsultarCitaVista = lazy(
   () => import('../../vistas/publico/mi_cita/ConsultarCitaVista')
 );

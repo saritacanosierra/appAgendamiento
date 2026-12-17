@@ -38,7 +38,41 @@ export class AvisosConfirmacionServicio {
     this.registrarFallo = deps.registrarFallo ?? null;
   }
 
-  async enviarTrasReserva({ marcaId, confirmacion, urlConfirmacion }) {
+  async enviarCorreoConfirmacion({ marcaId, confirmacion, urlConfirmacion, urlConfirmar }) {
+    const canales = await this.correoMarca.leerCanales(marcaId);
+    const frontendUrl = (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/$/, '');
+    const slug = confirmacion?.cita?.marca?.slug ?? '';
+    const codigo = confirmacion?.cita?.codigo ?? '';
+    const urlDetalle = urlConfirmacion
+      || (slug && codigo ? `${frontendUrl}/m/${slug}/confirmacion/${codigo}` : '');
+    const enlaceConfirmar = urlConfirmar
+      || (slug && codigo ? `${frontendUrl}/m/${slug}/confirmar/${codigo}` : urlDetalle);
+
+    let resultadoCorreo = await this.email.enviarConfirmacionReservaPlataforma({
+      confirmacion,
+      urlConfirmar: enlaceConfirmar,
+      urlDetalle,
+    });
+
+    if ((resultadoCorreo?.omitido || resultadoCorreo?.error) && canales.correo) {
+      const credenciales = await this.correoMarca.obtenerCredencialesEnvio(marcaId);
+      if (credenciales.listo) {
+        resultadoCorreo = await this.email.enviarConfirmacionReservaMarca({
+          confirmacion,
+          urlConfirmacion: urlDetalle,
+          urlConfirmar: enlaceConfirmar,
+          smtp: credenciales.smtp,
+        });
+      }
+    }
+
+    if (resultadoCorreo?.enviado || confirmacion?.cita?.cliente?.correo || canales.correo) {
+      return normalizarResultadoAviso('correo', resultadoCorreo);
+    }
+    return null;
+  }
+
+  async enviarTrasReserva({ marcaId, confirmacion, urlConfirmacion, urlConfirmar }) {
     const canales = await this.correoMarca.leerCanales(marcaId);
     const resultados = [];
     const marca = confirmacion?.cita?.marca ?? {};
@@ -67,33 +101,26 @@ export class AvisosConfirmacionServicio {
       }
     }
 
-    if (canales.correo) {
-      try {
-        const credenciales = await this.correoMarca.obtenerCredencialesEnvio(marcaId);
-        if (!credenciales.listo) {
-          resultados.push(normalizarResultadoAviso('correo', {
-            omitido: true,
-            motivo: 'smtp_no_configurado',
-          }));
-        } else {
-          const resultado = await this.email.enviarConfirmacionReservaMarca({
-            confirmacion,
-            urlConfirmacion,
-            smtp: credenciales.smtp,
-          });
-          resultados.push(normalizarResultadoAviso('correo', resultado));
-        }
-      } catch (err) {
-        resultados.push(normalizarResultadoAviso('correo', {
-          error: true,
-          motivo: err?.message || 'error',
-        }));
-      }
+    try {
+      const resultadoCorreo = await this.enviarCorreoConfirmacion({
+        marcaId,
+        confirmacion,
+        urlConfirmacion,
+        urlConfirmar,
+      });
+      if (resultadoCorreo) resultados.push(resultadoCorreo);
+    } catch (err) {
+      resultados.push(normalizarResultadoAviso('correo', {
+        error: true,
+        motivo: err?.message || 'error',
+      }));
     }
 
     const fallos = resultados.filter((item) => item.estado === 'error' || item.estado === 'omitido');
     const contactarDirecto = fallos.length > 0 && (
-      canales.whatsapp || canales.correo
+      canales.whatsapp
+      || canales.correo
+      || resultados.some((item) => item.canal === 'correo')
     );
 
     if (fallos.length > 0) {

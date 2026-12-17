@@ -37,7 +37,7 @@ test.describe('Flujo reserva publica completo', () => {
     await expect(page.getByRole('heading', { name: 'Elige un servicio' })).toBeVisible();
     await page.getByRole('button', { name: 'Elegir' }).first().click();
 
-    await expect(page.getByRole('heading', { name: 'Fecha y hora' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Elige la hora' })).toBeVisible();
     await seleccionarDiaConHorarios(page);
 
     await page.getByRole('button', { name: 'Continuar' }).click();
@@ -46,15 +46,12 @@ test.describe('Flujo reserva publica completo', () => {
     await page.locator('#nombre').fill('Cliente E2E Test');
     await page.locator('#telefono').fill('3001234567');
     await page.locator('#correo').fill(correo);
-    await page.getByRole('button', { name: 'Continuar' }).click();
-
-    await expect(page.getByRole('heading', { name: 'Confirma tu cita' })).toBeVisible();
     await page.getByRole('button', { name: 'Confirmar reserva' }).click();
 
     await expect(page).toHaveURL(new RegExp(`/m/${SLUG}/confirmacion/[A-Za-z0-9-]+/?$`), {
       timeout: 15_000,
     });
-    await expect(page.getByRole('heading', { name: '¡Cita confirmada!' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '¡Cita reservada!' })).toBeVisible();
     await expect(page.locator('.confirmacion-reserva__codigo')).not.toBeEmpty();
   });
 });

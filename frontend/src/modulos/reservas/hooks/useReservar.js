@@ -30,6 +30,7 @@ export function useReservar() {
   const [horarios, setHorarios] = useState([]);
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
+  const [correo, setCorreo] = useState('');
   const [prefillListo, setPrefillListo] = useState(false);
   const [horaConfirmada, setHoraConfirmada] = useState(false);
   const [cambiandoHora, setCambiandoHora] = useState(false);
@@ -215,7 +216,7 @@ export function useReservar() {
   }
 
   async function confirmarReserva() {
-    const erroresCliente = validarDatosCliente({ nombre, telefono });
+    const erroresCliente = validarDatosCliente({ nombre, telefono, correo });
     if (Object.keys(erroresCliente).length > 0) {
       setErroresCampo(erroresCliente);
       limpiarErrorGeneral();
@@ -235,6 +236,7 @@ export function useReservar() {
         horaInicio: hora,
         nombre: nombre.trim(),
         telefono: telefono.trim(),
+        correo: correo.trim().toLowerCase(),
       });
 
       guardarTelefonoLocalMarca(marca.id, confirmacion.cita?.cliente?.telefono || telefono);
@@ -282,6 +284,8 @@ export function useReservar() {
     setNombre,
     telefono,
     setTelefono,
+    correo,
+    setCorreo,
     horaConfirmada,
     setHoraConfirmada,
     cambiandoHora,

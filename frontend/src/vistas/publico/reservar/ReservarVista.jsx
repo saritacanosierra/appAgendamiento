@@ -45,6 +45,8 @@ export default function ReservarVista() {
     setNombre,
     telefono,
     setTelefono,
+    correo,
+    setCorreo,
     horaConfirmada,
     setHoraConfirmada,
     cambiandoHora,
@@ -259,6 +261,29 @@ export default function ReservarVista() {
                 required
               />
             </CampoFormulario>
+            <CampoFormulario
+              etiqueta="Correo"
+              id="correo"
+              requerido
+              error={erroresCampo.correo}
+            >
+              <InputTexto
+                id="correo"
+                type="email"
+                value={correo}
+                onChange={(e) => {
+                  setCorreo(e.target.value);
+                  limpiarErrorCampo('correo');
+                }}
+                autoComplete="email"
+                placeholder="tu@correo.com"
+                required
+                maxLength={180}
+              />
+            </CampoFormulario>
+            <p className="reservar-vista__nota">
+              Te enviamos la confirmacion a este correo, con el nombre de la tienda y el boton para confirmar que si vas.
+            </p>
           </div>
           {error && <MensajeError mensaje={error} />}
           <div className="reservar-vista__acciones">

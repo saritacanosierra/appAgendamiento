@@ -68,10 +68,15 @@
   color: var(--color-acento);
 }
 
-.confirmacion-reserva__sigue {
+.confirmacion-reserva__sigue,
+.confirmacion-reserva__correo {
   margin: 0;
   font-size: var(--tamano-texto-sm);
   color: var(--color-texto-muted);
+}
+
+.confirmacion-reserva__correo {
+  margin-top: var(--espacio-sm);
 }
 
 .confirmacion-reserva__aviso {
