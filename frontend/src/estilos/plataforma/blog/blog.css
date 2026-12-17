@@ -78,7 +78,7 @@
   border-radius: 999px;
   font-size: 0.8125rem;
   font-weight: 700;
-  background: #eee;
+  background: var(--color-secundario);
 }
 
 .blog-plataforma__estado--publicado {

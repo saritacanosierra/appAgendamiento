@@ -22,7 +22,7 @@
   gap: var(--espacio-md);
   padding: var(--espacio-lg);
   margin-bottom: var(--espacio-lg);
-  border: 1px solid #eee;
+  border: 1px solid var(--color-borde-superficie);
   border-radius: 12px;
   background: var(--color-superficie);
 }
@@ -41,11 +41,11 @@
 }
 
 .marcas-plataforma__lista-seccion {
-  background: #f7f9fb;
-  border: 1px solid #d5dde5;
+  background: color-mix(in srgb, var(--color-secundario) 40%, var(--color-superficie));
+  border: 1px solid var(--color-borde);
   border-radius: 12px;
   padding: var(--espacio-lg);
-  color: #1c2430;
+  color: var(--color-texto-superficie);
 }
 
 .marcas-plataforma__lista {
@@ -63,15 +63,15 @@
   justify-content: space-between;
   gap: var(--espacio-md);
   padding: var(--espacio-md);
-  border: 1px solid #d5dde5;
+  border: 1px solid var(--color-borde);
   border-radius: 12px;
-  background: #fff;
-  color: #1c2430;
+  background: var(--color-superficie);
+  color: var(--color-texto-superficie);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .marcas-plataforma__item:hover {
-  border-color: color-mix(in srgb, var(--color-acento) 35%, #eee);
+  border-color: color-mix(in srgb, var(--color-acento) 35%, var(--color-borde-superficie));
   box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
 }
 
@@ -89,22 +89,22 @@
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  border: 1px solid #d5dde5;
+  border: 1px solid var(--color-borde);
   border-radius: 12px;
-  background: #f7f9fb;
-  color: #1e3a4c;
+  background: var(--color-secundario);
+  color: var(--color-acento);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .marcas-plataforma__ver-detalle:hover {
-  background: color-mix(in srgb, var(--color-acento) 10%, #fff);
+  background: color-mix(in srgb, var(--color-acento) 10%, var(--color-superficie));
   border-color: var(--color-acento);
 }
 
 .marcas-plataforma__tabla-seccion {
   background: var(--color-superficie);
-  border: 1px solid #eee;
+  border: 1px solid var(--color-borde-superficie);
   border-radius: 12px;
   padding: var(--espacio-lg);
 }
@@ -120,7 +120,7 @@
 
 .marcas-plataforma__conteo {
   margin: 0;
-  color: #5c6773;
+  color: var(--color-texto-muted-superficie);
 }
 
 .marcas-plataforma__busqueda {
@@ -128,10 +128,10 @@
   min-width: 0;
   min-height: 48px;
   padding: var(--espacio-sm) var(--espacio-md);
-  border: 1px solid #c9d3dc;
+  border: 1px solid var(--color-input-borde);
   border-radius: 999px;
-  background: #fff;
-  color: #1c2430;
+  background: var(--color-input-fondo);
+  color: var(--color-input-texto);
   font: inherit;
 }
 
@@ -149,7 +149,7 @@
 .marcas-plataforma__tabla td {
   padding: var(--espacio-sm) var(--espacio-md);
   text-align: left;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-borde-superficie);
   vertical-align: top;
 }
 
@@ -160,14 +160,14 @@
 }
 
 .marcas-plataforma__tabla tbody tr:hover {
-  background: #fafafa;
+  background: color-mix(in srgb, var(--color-secundario) 35%, var(--color-superficie));
 }
 
 .marcas-plataforma__nombre {
   display: block;
   font-size: var(--tamano-texto-base);
   font-weight: 700;
-  color: #1c2430;
+  color: var(--color-texto-superficie);
   word-break: break-word;
 }
 
@@ -183,7 +183,7 @@
 
 .marcas-plataforma__contacto span {
   display: block;
-  color: #555;
+  color: var(--color-texto-muted-superficie);
 }
 
 .marcas-plataforma__sin-dato {
@@ -210,8 +210,8 @@
 }
 
 .marcas-plataforma__badge--plan {
-  background: #eef2f5;
-  color: #3d4c5c;
+  background: color-mix(in srgb, var(--color-secundario) 55%, var(--color-superficie));
+  color: var(--color-acento);
 }
 
 .marcas-plataforma__badge--por-vencer {
@@ -315,7 +315,7 @@
   min-width: 0;
   padding: 12px;
   border-radius: 12px;
-  background: #f4efe6;
+  background: color-mix(in srgb, var(--color-secundario) 40%, var(--color-superficie));
 }
 
 .marcas-plataforma__copias li > div {
@@ -334,10 +334,10 @@
 .marcas-plataforma__copia-confirmar button {
   min-height: 48px;
   margin-top: 8px;
-  border: 1px solid #5e6b4e;
+  border: 1px solid var(--color-acento);
   border-radius: 999px;
-  background: #fff;
-  color: #1f2022;
+  background: var(--color-superficie);
+  color: var(--color-texto-superficie);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -374,8 +374,8 @@
 }
 
 .marcas-plataforma__copia-confirmar button:last-child {
-  background: #5e6b4e;
-  color: #fff;
+  background: var(--color-acento);
+  color: var(--color-texto-sobre-principal);
 }
 
 .marcas-plataforma__copia-confirmar--peligro button:last-child {

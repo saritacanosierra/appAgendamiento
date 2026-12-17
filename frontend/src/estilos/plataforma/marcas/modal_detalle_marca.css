@@ -34,7 +34,7 @@
   align-items: flex-start;
   gap: var(--espacio-md);
   padding: var(--espacio-lg) var(--espacio-lg) var(--espacio-sm);
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-borde-superficie);
 }
 
 .modal-marca__cabecera h2 {
@@ -55,7 +55,7 @@
   height: 36px;
   border: none;
   border-radius: 999px;
-  background: #f3f3f3;
+  background: var(--color-secundario);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -79,8 +79,8 @@
   margin-bottom: var(--espacio-md);
   padding: var(--espacio-md);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--color-acento) 10%, #fff);
-  border: 1px solid color-mix(in srgb, var(--color-acento) 25%, #eee);
+  background: color-mix(in srgb, var(--color-acento) 10%, var(--color-superficie));
+  border: 1px solid color-mix(in srgb, var(--color-acento) 25%, var(--color-borde-superficie));
 }
 
 .modal-marca__cuenta-numero {
@@ -105,8 +105,8 @@
   margin-top: var(--espacio-md);
   padding: var(--espacio-md);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--color-acento) 8%, #fff);
-  border: 1px solid color-mix(in srgb, var(--color-acento) 22%, #eee);
+  background: color-mix(in srgb, var(--color-acento) 8%, var(--color-superficie));
+  border: 1px solid color-mix(in srgb, var(--color-acento) 22%, var(--color-borde-superficie));
 }
 
 .modal-marca__cortesia-titulo {
@@ -129,8 +129,8 @@
   min-width: 48px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--color-acento) 35%, #ddd);
-  background: #fff;
+  border: 1.5px solid color-mix(in srgb, var(--color-acento) 35%, var(--color-borde-superficie));
+  background: var(--color-superficie);
   color: var(--color-acento);
   font: inherit;
   font-weight: 700;
@@ -158,7 +158,7 @@
   max-width: 100%;
   padding: 0 12px;
   border-radius: 10px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-input-borde);
   font: inherit;
   box-sizing: border-box;
 }
@@ -260,8 +260,8 @@
   flex-direction: column;
   gap: var(--espacio-sm);
   padding: var(--espacio-md) var(--espacio-lg) var(--espacio-lg);
-  border-top: 1px solid #eee;
-  background: #fafafa;
+  border-top: 1px solid var(--color-borde-superficie);
+  background: color-mix(in srgb, var(--color-secundario) 28%, var(--color-superficie));
 }
 
 .modal-marca__link {
@@ -301,7 +301,7 @@
 .modal-marca__eliminar {
   width: 100%;
   border: 1px solid #c62828;
-  background: #fff;
+  background: var(--color-superficie);
   color: #c62828;
 }
 
@@ -325,9 +325,9 @@
 
 .modal-marca__borrar-acciones button {
   flex: 1;
-  border: 1px solid #e8e8ec;
-  background: #fff;
-  color: #1f2022;
+  border: 1px solid var(--color-borde-superficie);
+  background: var(--color-superficie);
+  color: var(--color-texto-superficie);
 }
 
 .modal-marca__borrar-confirmar {
@@ -361,9 +361,9 @@
 .modal-marca__copia-guardar,
 .modal-marca__copia-subir {
   width: 100%;
-  border: 1px solid #5e6b4e;
-  background: #f4efe6;
-  color: #1f2022;
+  border: 1px solid var(--color-acento);
+  background: color-mix(in srgb, var(--color-secundario) 40%, var(--color-superficie));
+  color: var(--color-texto-superficie);
 }
 
 .modal-marca__copia-subir {
@@ -395,7 +395,7 @@
   min-width: 0;
   padding: 12px;
   border-radius: 12px;
-  background: #f4efe6;
+  background: color-mix(in srgb, var(--color-secundario) 40%, var(--color-superficie));
 }
 
 .modal-marca__copias p {
@@ -421,9 +421,9 @@
 .modal-marca__copia-acciones button,
 .modal-marca__copia-restaurar {
   flex: 1;
-  border: 1px solid #5e6b4e;
-  background: #fff;
-  color: #1f2022;
+  border: 1px solid var(--color-acento);
+  background: var(--color-superficie);
+  color: var(--color-texto-superficie);
 }
 
 .modal-marca__copia-confirmar {
@@ -435,8 +435,8 @@
 }
 
 .modal-marca__copia-restaurar {
-  background: #5e6b4e;
-  color: #fff;
+  background: var(--color-acento);
+  color: var(--color-texto-sobre-principal);
 }
 
 .modal-marca__copia-guardar:disabled,
@@ -448,9 +448,9 @@
 }
 
 .modal-marca__borrar-acciones button.modal-marca__copia-restaurar {
-  border-color: #5e6b4e;
-  background: #5e6b4e;
-  color: #fff;
+  border-color: var(--color-acento);
+  background: var(--color-acento);
+  color: var(--color-texto-sobre-principal);
 }
 
 @media (min-width: 640px) {

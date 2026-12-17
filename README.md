@@ -356,7 +356,7 @@ Guías de produccion:
 - Sección **Producción: URLs y servicios a vigilar** (arriba en este README)
 - `documentacion/despliegue_imagina_git.md` — frontend en ritualnails.store
 - `documentacion/almacenamiento_cloudflare_r2.md` — fotos en R2
-- `documentacion/plan_gastos_equilibrio_escalabilidad.md` — gastos, equilibrio y MySQL remoto
+- `documentacion/plan_gastos_equilibrio_escalabilidad.md` — gastos, comisión Wompi, equilibrio y MySQL remoto
 - `documentacion/despliegue_produccion_vps.md` — runbook VPS
 - `documentacion/checklist_secrets_produccion.md` — secrets antes de lanzar
 - `documentacion/evaluacion_calidad_mercado.md` — auditoria de readiness

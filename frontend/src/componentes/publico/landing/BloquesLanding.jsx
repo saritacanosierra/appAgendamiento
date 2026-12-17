@@ -29,9 +29,9 @@ export function BloqueEscenas() {
     <section className="landing__bloque landing__bloque--violeta landing__entra" id="solucion">
       <div className="landing__ancho">
         <p className="landing__etiqueta">Tu enlace</p>
-        <h2>Un enlace, tu marca y un precio fijo.</h2>
+        <h2>Ella reserva sola con tu enlace.</h2>
         <p className="landing__bajada">
-          Ella reserva sola. Tú cobras el servicio. La app se queda en $25.000 al mes.
+          Comparte el enlace de tu estudio. los clientes eligen servicio, hora y diseño. Tú recibes la cita en tu agenda y puedes confirmarla en WhatsApp, en el calendario y en la misma app. Cobras el servicio.
         </p>
         <div className="landing__escenas">
           {ESCENAS.map((escena) => (
@@ -54,9 +54,9 @@ export function BloquePasos() {
     <section className="landing__bloque landing__entra" id="metodo">
       <div className="landing__ancho">
         <p className="landing__etiqueta">Cómo empezar</p>
-        <h2>Cuatro pasos. El mismo día.</h2>
+        <h2>Tu agenda lista en menos de 30 minutos.</h2>
         <p className="landing__bajada">
-          Empiezas sin tarjeta. Si a los 8 días no te sirve, no hay cobro.
+          Empiezas con 8 días gratis sin tarjeta. Si no te sirve, no pagas nada; después son $25.000 COP al mes.
         </p>
         <ol className="landing__pasos">
           {PASOS.map((paso, indice) => (
@@ -74,22 +74,38 @@ export function BloquePasos() {
   );
 }
 
+function RespuestaFaq({ texto }) {
+  const partes = texto.split(/(\*\*[^*]+\*\*)/g);
+
+  return (
+    <p>
+      {partes.map((parte, indice) => {
+        if (parte.startsWith('**') && parte.endsWith('**')) {
+          return <strong key={indice}>{parte.slice(2, -2)}</strong>;
+        }
+
+        return <span key={indice}>{parte}</span>;
+      })}
+    </p>
+  );
+}
+
 export function BloquePreguntas() {
   return (
     <section className="landing__bloque landing__bloque--violeta landing__entra" id="preguntas">
       <div className="landing__ancho landing__faq">
         <div>
           <p className="landing__etiqueta">Preguntas frecuentes</p>
-          <h2>Lo que conviene saber antes de empezar</h2>
+          <h2>Todo lo que necesitas saber antes de crear tu agenda</h2>
           <p className="landing__bajada">
-            Precio, clientas, fotos, WhatsApp y qué pasa si no renuevas.
+            Respuestas directas sobre precios, cómo reservan tus clientas, WhatsApp y qué pasa si pausas tu plan.
           </p>
         </div>
         <div className="landing__faq-lista">
           {PREGUNTAS.map((item) => (
-            <details key={item.pregunta}>
+            <details key={item.pregunta} name="faq-landing">
               <summary>{item.pregunta}</summary>
-              <p>{item.respuesta}</p>
+              <RespuestaFaq texto={item.respuesta} />
             </details>
           ))}
         </div>

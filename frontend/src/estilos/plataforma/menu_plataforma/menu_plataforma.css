@@ -5,9 +5,9 @@
   gap: var(--espacio-sm);
   margin-bottom: var(--espacio-lg);
   padding: var(--espacio-sm);
-  background: var(--color-superficie, #fff);
+  background: var(--color-superficie);
   border-radius: 12px;
-  border: 1px solid #d5dde5;
+  border: 1px solid var(--color-borde);
 }
 
 .menu-plataforma a.menu-plataforma__item {
@@ -24,36 +24,36 @@
 }
 
 .menu-plataforma a.menu-plataforma__item:not(.menu-plataforma__item--activo) {
-  background: #e6eef3;
-  color: #1e3a4c;
+  background: var(--color-secundario);
+  color: var(--color-acento);
 }
 
 .menu-plataforma a.menu-plataforma__item:not(.menu-plataforma__item--activo):hover {
-  background: #d5e2ea;
-  color: #163042;
+  background: color-mix(in srgb, var(--color-secundario) 72%, #c4b496);
+  color: #24301f;
 }
 
 .menu-plataforma a.menu-plataforma__item:not(.menu-plataforma__item--activo) .menu-plataforma__icono,
 .menu-plataforma a.menu-plataforma__item:not(.menu-plataforma__item--activo) .icono-app {
-  color: #1e3a4c;
+  color: var(--color-acento);
 }
 
 .menu-plataforma a.menu-plataforma__item--activo,
 .menu-plataforma a.menu-plataforma__item--activo:visited {
-  background: #1e3a4c;
-  color: #ffffff;
+  background: var(--color-acento);
+  color: #fbf7f0;
 }
 
 .menu-plataforma a.menu-plataforma__item--activo .menu-plataforma__icono,
 .menu-plataforma a.menu-plataforma__item--activo .icono-app {
-  color: #ffffff;
+  color: #fbf7f0;
 }
 
 .menu-plataforma a.menu-plataforma__item:focus-visible {
-  outline: 2px solid #1e3a4c;
+  outline: 2px solid var(--color-acento);
   outline-offset: 2px;
 }
 
 .menu-plataforma a.menu-plataforma__item--activo:focus-visible {
-  outline-color: #ffffff;
+  outline-color: #fbf7f0;
 }

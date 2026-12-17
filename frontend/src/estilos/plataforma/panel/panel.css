@@ -24,7 +24,7 @@
 
 .panel-plataforma__metrica {
   padding: var(--espacio-md);
-  border: 1px solid #eee;
+  border: 1px solid var(--color-borde-superficie);
   border-radius: 12px;
   background: var(--color-superficie);
 }
@@ -106,7 +106,7 @@
 
 .panel-plataforma__bloque {
   padding: var(--espacio-lg);
-  border: 1px solid #eee;
+  border: 1px solid var(--color-borde-superficie);
   border-radius: 12px;
   background: var(--color-superficie);
 }

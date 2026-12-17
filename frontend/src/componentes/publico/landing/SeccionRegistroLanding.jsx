@@ -31,7 +31,7 @@ export default function SeccionRegistroLanding({ registro }) {
           />
           <ul className="landing__resumen">
             <li>Tu enlace, con tu marca</li>
-            <li>La cita te llega por WhatsApp</li>
+            <li>La cita queda en tu agenda</li>
             <li>Hasta 500 fotos de tus diseños</li>
             <li>Trimestre $90.000, semestre $180.000, año $360.000</li>
           </ul>

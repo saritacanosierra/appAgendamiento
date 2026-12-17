@@ -4,7 +4,7 @@
 
 .reportes-plataforma__cabecera h2 {
   margin: 0 0 var(--espacio-xs);
-  color: #1a237e;
+  color: var(--color-acento);
 }
 
 .reportes-plataforma__cabecera p {
@@ -57,7 +57,7 @@
   padding: var(--espacio-md);
   border-radius: 12px;
   background: var(--color-superficie);
-  border: 1px solid #c5cae9;
+  border: 1px solid var(--color-borde-superficie);
 }
 
 .reportes-plataforma__metricas span {
@@ -69,7 +69,7 @@
 
 .reportes-plataforma__metricas strong {
   font-size: 1.35rem;
-  color: #1a237e;
+  color: var(--color-acento);
 }
 
 .reportes-plataforma__bloque {
@@ -77,12 +77,12 @@
   margin-bottom: var(--espacio-lg);
   border-radius: 12px;
   background: var(--color-superficie);
-  border: 1px solid #eee;
+  border: 1px solid var(--color-borde-superficie);
 }
 
 .reportes-plataforma__bloque h3 {
   margin: 0 0 var(--espacio-md);
-  color: #1a237e;
+  color: var(--color-acento);
 }
 
 .reportes-plataforma__bloque ul {
@@ -100,7 +100,7 @@
 .reportes-plataforma__tabla td {
   padding: var(--espacio-sm);
   text-align: left;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-borde-superficie);
 }
 
 .reportes-plataforma__tabla th {

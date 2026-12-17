@@ -1,24 +1,34 @@
+body:has(.layout-plataforma),
 .layout-plataforma {
-  --color-principal: #1e3a4c;
-  --color-secundario: #e6eef3;
-  --color-acento: #1e3a4c;
-  --color-acento-superficie: #1e3a4c;
-  --color-superficie: #ffffff;
-  --color-fondo: #ffffff;
-  --color-fondo-app: #f3f5f7;
-  --color-texto: #1c2430;
-  --color-texto-superficie: #1c2430;
-  --color-texto-muted: #5c6773;
-  --color-texto-muted-superficie: #5c6773;
-  --color-borde: #d5dde5;
-  --color-borde-superficie: #d5dde5;
-  --color-input-borde: #c9d3dc;
-  --color-input-fondo: #ffffff;
-  --color-input-texto: #1c2430;
-  --color-texto-sobre-principal: #ffffff;
+  --color-principal: #3d4a34;
+  --color-secundario: #e4d5be;
+  --color-acento: #2f3a28;
+  --color-acento-superficie: #2f3a28;
+  --color-superficie: #f7f1e6;
+  --color-fondo: #efe6d6;
+  --color-fondo-app: #d8ccb6;
+  --color-texto: #24301f;
+  --color-texto-superficie: #24301f;
+  --color-texto-muted: #4a5540;
+  --color-texto-muted-superficie: #4a5540;
+  --color-texto-suave-superficie: #6a735f;
+  --color-borde: #c4b496;
+  --color-borde-superficie: #c4b496;
+  --color-input-borde: #b9a888;
+  --color-input-fondo: #fbf7f0;
+  --color-input-texto: #24301f;
+  --color-texto-sobre-principal: #fbf7f0;
+  --plataforma-rosa: #e86b8f;
+}
+
+body:has(.layout-plataforma) {
+  background: #cfc3ad;
+}
+
+.layout-plataforma {
   min-height: 100dvh;
-  background: #f3f5f7;
-  color: #1c2430;
+  background: var(--color-fondo-app);
+  color: var(--color-texto);
 }
 
 .layout-plataforma__cabecera {
@@ -28,15 +38,15 @@
   align-items: flex-start;
   gap: var(--espacio-md);
   padding: var(--espacio-lg);
-  background: #1c2430;
-  color: #fff;
-  border-bottom: 3px solid #8aa0b2;
+  background: #2a3324;
+  color: #fbf7f0;
+  border-bottom: 3px solid var(--plataforma-rosa);
 }
 
 .layout-plataforma__etiqueta {
   margin: 0 0 var(--espacio-xs);
   font-size: var(--tamano-texto-sm);
-  color: #c5d0d8;
+  color: #e4d5be;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
@@ -44,19 +54,19 @@
 
 .layout-plataforma__cabecera h1 {
   margin: 0 0 var(--espacio-xs);
-  color: #fff;
+  color: #fbf7f0;
 }
 
 .layout-plataforma__usuario {
   margin: 0;
-  color: #e4ebf0;
+  color: #e8dcc8;
   font-size: var(--tamano-texto-sm);
 }
 
 .layout-plataforma__cabecera .boton-principal--secundario {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(251, 247, 240, 0.12);
+  color: #fbf7f0;
+  border: 1px solid rgba(251, 247, 240, 0.42);
 }
 
 .layout-plataforma__contenido {

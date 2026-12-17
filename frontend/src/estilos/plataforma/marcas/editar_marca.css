@@ -21,7 +21,7 @@
   gap: var(--espacio-md);
   max-width: 640px;
   padding: var(--espacio-lg);
-  border: 1px solid #eee;
+  border: 1px solid var(--color-borde-superficie);
   border-radius: 12px;
   background: var(--color-superficie);
 }
@@ -54,19 +54,19 @@
   max-width: 640px;
   margin-top: var(--espacio-lg);
   padding: var(--espacio-lg);
-  border: 1px solid #c5cae9;
+  border: 1px solid var(--color-borde-superficie);
   border-radius: 12px;
-  background: #f5f6fc;
+  background: color-mix(in srgb, var(--color-secundario) 55%, var(--color-superficie));
 }
 
 .editar-marca-plataforma__admin h3 {
   margin: 0 0 var(--espacio-sm);
-  color: #1a237e;
+  color: var(--color-acento);
 }
 
 .editar-marca-plataforma__admin p {
   margin: 0 0 var(--espacio-md);
-  color: #555;
+  color: var(--color-texto-muted-superficie);
 }
 
 .editar-marca-plataforma__reset {
@@ -79,7 +79,7 @@
   max-width: 640px;
   margin-bottom: var(--espacio-xl);
   padding: var(--espacio-lg);
-  border: 1px solid #eee;
+  border: 1px solid var(--color-borde-superficie);
   border-radius: 12px;
   background: var(--color-superficie);
 }
@@ -131,8 +131,8 @@
   width: 100%;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1.5px solid #ddd;
-  background: #fff;
+  border: 1.5px solid var(--color-borde-superficie);
+  background: var(--color-superficie);
   color: var(--color-texto-superficie);
   font: inherit;
   font-weight: 700;
@@ -142,7 +142,7 @@
 
 .editar-marca-plataforma__modo--activo {
   border-color: var(--color-acento);
-  background: color-mix(in srgb, var(--color-acento) 12%, #fff);
+  background: color-mix(in srgb, var(--color-acento) 12%, var(--color-superficie));
   color: var(--color-acento);
 }
 
@@ -173,8 +173,8 @@
   max-width: 100%;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1.5px solid color-mix(in srgb, var(--color-acento) 35%, #ddd);
-  background: #fff;
+  border: 1.5px solid color-mix(in srgb, var(--color-acento) 35%, var(--color-borde-superficie));
+  background: var(--color-superficie);
   color: var(--color-acento);
   font: inherit;
   font-weight: 700;
@@ -185,7 +185,7 @@
   opacity: 0.55;
   cursor: not-allowed;
   color: var(--color-texto-muted-superficie);
-  border-color: #ddd;
+  border-color: var(--color-borde-superficie);
 }
 
 .editar-marca-plataforma__modal-hist {
@@ -225,7 +225,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: var(--espacio-md) var(--espacio-lg);
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-borde-superficie);
 }
 
 .editar-marca-plataforma__modal-hist-cabecera h3 {
@@ -238,7 +238,7 @@
   padding: 0 12px;
   border: none;
   border-radius: 10px;
-  background: #f3f3f3;
+  background: var(--color-secundario);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -266,18 +266,18 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid #eee;
-  background: #fafafa;
+  border: 1px solid var(--color-borde-superficie);
+  background: color-mix(in srgb, var(--color-secundario) 28%, var(--color-superficie));
 }
 
 .editar-marca-plataforma__hist-item--pago {
-  border-color: color-mix(in srgb, #2e7d32 30%, #eee);
-  background: color-mix(in srgb, #2e7d32 6%, #fff);
+  border-color: color-mix(in srgb, #2e7d32 30%, var(--color-borde-superficie));
+  background: color-mix(in srgb, #2e7d32 6%, var(--color-superficie));
 }
 
 .editar-marca-plataforma__hist-item--manual {
-  border-color: color-mix(in srgb, var(--color-acento) 30%, #eee);
-  background: color-mix(in srgb, var(--color-acento) 6%, #fff);
+  border-color: color-mix(in srgb, var(--color-acento) 30%, var(--color-borde-superficie));
+  background: color-mix(in srgb, var(--color-acento) 6%, var(--color-superficie));
 }
 
 .editar-marca-plataforma__hist-cabecera {
@@ -321,6 +321,6 @@
 }
 
 .editar-marca-plataforma__chip--manual {
-  background: color-mix(in srgb, var(--color-acento) 16%, #fff);
+  background: color-mix(in srgb, var(--color-acento) 16%, var(--color-superficie));
   color: var(--color-acento);
 }

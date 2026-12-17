@@ -4,6 +4,7 @@ Documento de negocio/operación para **Agenda (ritualnails.store)** — SaaS mul
 Precios en **pesos colombianos (COP)**. Tipo de cambio de referencia: **1 USD ≈ 4.000 COP** (ajustar cuando cambie el dólar).
 
 **Precio de venta base:** 25.000 COP / marca / mes (plan incluido con hasta ~500 fotos).
+La pasarela **Wompi** descuenta su comisión en cada cobro del plan. El equilibrio se calcula con el **ingreso neto**, no con el precio de lista.
 
 ---
 
@@ -12,20 +13,23 @@ Precios en **pesos colombianos (COP)**. Tipo de cambio de referencia: **1 USD �
 | Concepto | Valor |
 |----------|--------|
 | Precio mensual por marca | 25.000 COP |
-| Comisión por cita | 0 COP (propuesta actual) |
+| Comisión por cita a la clienta o al estudio | 0 COP |
 | Prueba | 8 días gratis |
+| Periodos de pago | Mensual 25.000 · Trimestral 90.000 · Semestral 180.000 · Anual 360.000 |
 
-**Ingreso mensual bruto ≈ marcas_pagando × 25.000**
+**Ingreso mensual bruto ≈ marcas_pagando × 25.000** (si todas pagan mes a mes).
 
-Ejemplos:
+Tras Wompi, con el medio más caro del panel (**2,65 % + $700 + IVA**), cada mensual deja **≈ 23.379 COP**.
 
-| Marcas que pagan | Ingreso bruto / mes |
-|------------------|---------------------|
-| 10 | 250.000 COP |
-| 30 | 750.000 COP |
-| 50 | 1.250.000 COP |
-| 100 | 2.500.000 COP |
-| 200 | 5.000.000 COP |
+| Marcas que pagan mes a mes | Ingreso bruto / mes | Neto tras Wompi (medio caro) | Neto si pagan con el medio de 1,98 % + IVA |
+|----------------------------|---------------------|------------------------------|--------------------------------------------|
+| 10 | 250.000 COP | ≈ 233.800 COP | ≈ 244.100 COP |
+| 30 | 750.000 COP | ≈ 701.400 COP | ≈ 732.300 COP |
+| 50 | 1.250.000 COP | ≈ 1.169.000 COP | ≈ 1.220.500 COP |
+| 100 | 2.500.000 COP | ≈ 2.337.900 COP | ≈ 2.441.100 COP |
+| 200 | 5.000.000 COP | ≈ 4.675.800 COP | ≈ 4.882.200 COP |
+
+Detalle de tarifas, IVA y planes largos: **§2.4**.
 
 ---
 
@@ -41,7 +45,7 @@ Ejemplos:
 | Correo auth (Resend) | Recuperar contraseña | 0 – 20.000 | Free tier suele bastar al inicio |
 | Imágenes (Cloudflare R2) | Logos, galería, carrusel | 0 – 5.000 | ~10 GB gratis; 200 marcas ≈ pocos cientos de COP |
 | WhatsApp / Meta | Por marca (su propia API) | 0 para la plataforma | Lo paga cada dueña si lo activa |
-| Wompi | Comisiones de cobro | Variable | % + fijo por transacción de renovación |
+| Wompi | Comisión de la pasarela al cobrar el plan | Variable | Ver §2.4. No es un fijo mensual: se cobra en cada pago |
 | Dominio email / DNS | SPF, DKIM, Resend | 0 – 15.000 | Si usas dominio propio verificado |
 | Contingencia / backups externos | Copia BD fuera del hosting | 0 – 40.000 | Muy recomendable |
 | **Subtotal fijos “magros”** | Piloto / primeras marcas | **~50.000 – 150.000** | Con Render free + R2 free |
@@ -55,13 +59,54 @@ Ejemplos:
 | R2 + tráfico de fotos | Sube con visitas a galerías; vigilar desde 100+ marcas activas |
 | Soporte humano | 30–60 min/marca nueva + tickets; el costo real suele ser **tiempo**, no infraestructura |
 | Cobro fallido / churn | Reserva 5–10 % de la facturación |
-| Impuestos / retención | Según régimen (consultar contador); no incluido aquí |
+| Comisión Wompi | 2,36 % a 6,49 % del cobro, según medio y periodo (§2.4) |
+| Impuestos / retención del negocio | Según régimen (consultar contador); no incluido aquí. El IVA de la tabla Wompi sí está incluido en la comisión |
 
 ### 2.3 Gasto de fotos (referencia de producto)
 
 - Hasta **500 fotos/marca** ≈ 100–150 MB tras WebP.
 - Costo R2 puro: **&lt; 50 COP/marca/mes**.
 - No justifica subir mucho el precio solo por almacenamiento; el margen va en soporte y marca.
+
+### 2.4 Comisión de la pasarela Wompi
+
+Cifras tomadas del panel de comercios Wompi (diciembre 2026). Wompi cobra la comisión **más IVA (19 %)** sobre esa comisión. El plan lo paga la dueña; la clienta no paga la app.
+
+| Medio que muestra Wompi | Tarifa | Qué implica en el plan |
+|-------------------------|--------|-------------------------|
+| Compra y Paga Después · Bancolombia | **2,65 % + $700 + IVA** | El más caro de los dos. El fijo de $700 pesa más en el mensual. Úsalo para el equilibrio. |
+| Pago físico con tarjeta sin contacto · App Wompi | **1,98 % + IVA** | Más barato. No trae fijo de $700. |
+
+Fórmula (redondeo a peso):
+
+```
+comision = (precio × porcentaje + fijo) × 1,19
+neto     = precio − comision
+```
+
+En el medio de 1,98 % el fijo es 0.
+
+#### Un cobro, según el periodo
+
+| Plan | Precio cobrado | Comisión 2,65 % + $700 + IVA | Neto | Comisión 1,98 % + IVA | Neto |
+|------|----------------|------------------------------|------|------------------------|------|
+| Mensual | 25.000 | 1.621 | **23.379** | 589 | **24.411** |
+| Trimestral | 90.000 | 3.671 | **86.329** | 2.121 | **87.879** |
+| Semestral | 180.000 | 6.509 | **173.491** | 4.241 | **175.759** |
+| Anual | 360.000 | 12.186 | **347.814** | 8.482 | **351.518** |
+
+#### Lo que queda por mes de cada marca
+
+| Plan | Neto / mes (medio caro) | Neto / mes (1,98 % + IVA) | Comisión sobre el precio |
+|------|-------------------------|---------------------------|---------------------------|
+| Mensual | 23.379 | 24.411 | 6,49 % / 2,36 % |
+| Trimestral | 28.776 | 29.293 | 4,08 % / 2,36 % |
+| Semestral | 28.915 | 29.293 | 3,62 % / 2,36 % |
+| Anual | 28.985 | 29.293 | 3,38 % / 2,36 % |
+
+El trimestral, semestral y anual dejan más neto al mes porque el precio ya trae descuento y, en el medio caro, el fijo de $700 se paga una sola vez por el periodo.
+
+Para planear, usa **23.379 COP netos por marca al mes** si cobran mensual con el medio caro. Si el panel de Wompi muestra otra tarifa para tarjeta, PSE o Nequi, recalcula con esa tarifa: esta sección cubre los dos medios de la captura.
 
 ---
 
@@ -70,21 +115,23 @@ Ejemplos:
 ### 3.1 Fórmula simple
 
 ```
-Marcas_necesarias = Gastos_fijos_mensuales / (Precio − costo_variable_por_marca)
+Marcas_necesarias = Gastos_fijos_mensuales / (Neto_Wompi − costo_variable_por_marca)
 ```
 
-Con precio 25.000 y costo variable infra ≈ 500–2.000 COP/marca (holgado):
+Con neto mensual de **23.379 COP** (medio caro) y costo variable de infra ≈ 500–2.000 COP/marca:
 
-**Margen por marca ≈ 23.000 – 24.500 COP**
+**Margen por marca ≈ 21.400 – 22.900 COP**
 
 ### 3.2 Escenarios de equilibrio
 
-| Escenario de gastos fijos | Marcas que deben pagar | Ingreso en equilibrio |
-|---------------------------|-------------------------|------------------------|
+Cuentas con pago mensual y el medio caro de Wompi. El ingreso de la tabla es el **bruto** de lista; el neto ya descontó la pasarela.
+
+| Escenario de gastos fijos | Marcas que deben pagar | Ingreso bruto en equilibrio |
+|---------------------------|-------------------------|------------------------------|
 | Magro (80.000 COP) | **4 marcas** | 100.000 COP |
 | Operativo (150.000 COP) | **7 marcas** | 175.000 COP |
-| Serio + tu tiempo valorado en 500.000 COP/mes | **~22–25 marcas** | ~550.000 – 625.000 COP |
-| Serio + sueldo mínimo de operación 1.500.000 COP/mes | **~65–70 marcas** | ~1.625.000 – 1.750.000 COP |
+| Serio + tu tiempo valorado en 500.000 COP/mes | **~29–30 marcas** | ~725.000 – 750.000 COP |
+| Serio + sueldo mínimo de operación 1.500.000 COP/mes | **~74–77 marcas** | ~1.850.000 – 1.925.000 COP |
 
 ### 3.3 Meta de “app exitosa” (negocio, no solo equilibrio técnico)
 
@@ -203,8 +250,9 @@ Con precio 25.000 y costo variable infra ≈ 500–2.000 COP/marca (holgado):
 | Pregunta | Respuesta corta |
 |----------|-----------------|
 | ¿Cuánto cuesta operar al inicio? | ~50.000 – 150.000 COP/mes (magro) |
-| ¿Cuántas marcas para equilibrar infra? | **4 – 7** |
-| ¿Cuántas para vivir del producto? | **~30** (≈ 750.000 COP) o **~65–70** si te pagas un sueldo de 1,5M |
+| ¿Cuánto se queda Wompi de un mensual de 25.000? | **≈ 1.621 COP** con 2,65 % + $700 + IVA, o **≈ 589 COP** con 1,98 % + IVA |
+| ¿Cuántas marcas para equilibrar infra? | **4 – 7**, ya con la comisión de Wompi |
+| ¿Cuántas para vivir del producto? | **~30** (≈ 750.000 COP brutos) o **~74–77** si te pagas un sueldo de 1,5M |
 | ¿Las 500 fotos encarecen mucho? | No; centavos de dólar en R2 |
 | ¿Qué más puede tumbar el negocio? | BD mal configurada, API dormida, sin backups, secrets filtrados, soporte sin proceso |
 
@@ -285,4 +333,4 @@ En phpMyAdmin de esa misma base → **Importar** el `.sql`. Reemplaza los datos 
 
 ---
 
-*Última actualización: diciembre 2026. Ajustar cifras de hosting/dólar cuando cambien los planes reales de Imagina, Render, Resend y Cloudflare.*
+*Última actualización: diciembre 2026. Ajustar cifras de hosting/dólar cuando cambien los planes reales de Imagina, Render, Resend y Cloudflare. Las tarifas Wompi son las del panel de comercios en esa fecha: 2,65 % + $700 + IVA y 1,98 % + IVA.*

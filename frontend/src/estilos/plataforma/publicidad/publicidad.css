@@ -14,7 +14,7 @@
 .publicidad-plataforma__cabecera p,
 .publicidad-plataforma__item p {
   margin: 0;
-  color: var(--color-texto-muted-superficie, #5c5278);
+  color: var(--color-texto-muted-superficie);
 }
 
 .publicidad-plataforma__ok {
@@ -34,7 +34,7 @@
 .publicidad-plataforma__formulario {
   padding: var(--espacio-lg);
   border-radius: var(--radio-borde-lg);
-  background: var(--color-superficie, #fff);
+  background: var(--color-superficie);
 }
 
 .publicidad-plataforma__formulario input:not([type='checkbox']):not([type='radio']),
@@ -61,7 +61,7 @@
   min-width: 0;
   margin: 0;
   padding: var(--espacio-md);
-  border: 1px solid var(--color-borde-superficie, #e7d4f2);
+  border: 1px solid var(--color-borde-superficie);
   border-radius: var(--radio-borde-lg);
 }
 
@@ -95,9 +95,9 @@
 .publicidad-plataforma__item button {
   min-height: 48px;
   min-width: 48px;
-  border: 1px solid var(--color-borde-superficie, #e7d4f2);
+  border: 1px solid var(--color-borde-superficie);
   border-radius: var(--radio-pill, 999px);
-  background: #fff;
+  background: var(--color-superficie);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -117,7 +117,7 @@
   min-width: 0;
   padding: var(--espacio-md);
   border-radius: var(--radio-borde-lg);
-  background: #fff;
+  background: var(--color-superficie);
 }
 
 .publicidad-plataforma__item strong,
@@ -127,5 +127,5 @@
 }
 
 .publicidad-plataforma__vacio {
-  color: var(--color-texto-muted-superficie, #5c5278);
+  color: var(--color-texto-muted-superficie);
 }
