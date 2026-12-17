@@ -5,7 +5,7 @@ Dos buzones. Las credenciales de recuperación y el SMTP de marca no se mezclan 
 | Módulo | Quién | Para qué | Credenciales | Servicio |
 |--------|-------|----------|--------------|----------|
 | **1. Auth sistema** | Superadmin y dueños de marca | Recuperar / restablecer contraseña | Resend o SMTP de **plataforma** (`configuracion_plataforma` + `RESEND_*` / `SMTP_*`) | `correoAuthSistemaServicio` |
-| **2. Citas** | Cliente final de la tienda | Confirmación de reserva | Buzón de **plataforma** (Resend en Render). Si ese envío falla y la marca tiene canal correo + SMTP listo, respaldo con el SMTP de esa `marca_id` | `avisosConfirmacionServicio` / `emailServicio` |
+| **2. Citas** | Cliente final de la tienda | Confirmación de reserva; cancelación por abono no validado | Buzón de **plataforma** (Resend en Render). Si ese envío falla y la marca tiene canal correo + SMTP listo, respaldo con el SMTP de esa `marca_id` | `avisosConfirmacionServicio` / `emailServicio` |
 
 Render bloquea SMTP saliente. Por eso el correo de cita no depende del Gmail de la marca.
 

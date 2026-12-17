@@ -456,6 +456,24 @@
   min-width: 5.5rem;
 }
 
+.configuracion-marca__abono-toggle {
+  margin: var(--espacio-sm) 0 var(--espacio-md);
+  min-height: 48px;
+}
+
+.configuracion-marca__abono-campos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-sm);
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: var(--espacio-md);
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-secundario) 12%, #fff);
+}
+
 .configuracion-marca__horario-cerrado {
   font-size: var(--tamano-texto-sm);
   font-weight: 600;

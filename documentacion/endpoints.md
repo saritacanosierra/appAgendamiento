@@ -59,7 +59,7 @@ Autenticacion admin: cabecera `Authorization: Bearer <token>`
 | GET | `/api/admin/citas` | Si | Listar citas (`?fecha=&estado=`) |
 | POST | `/api/admin/citas` | Si | Crear cita manual. La hora debe estar libre para ese servicio. Si la marca tiene equipo activo, envia `estilista_id`. Cliente nuevo: `nombre`, `telefono` y `correo`. Si el cliente ya existe y no tiene correo, envia `correo` |
 | PUT | `/api/admin/citas/{id}` | Si | Actualizar cita (estado, horario, notas) |
-| DELETE | `/api/admin/citas/{id}` | Si | Cancelar cita. Si la hora de inicio ya llego, o si viene `?inasistencia=1`, queda como cancelada por inasistencia y libera el horario |
+| DELETE | `/api/admin/citas/{id}` | Si | Cancelar cita. Si la hora de inicio ya llego, o si viene `?inasistencia=1`, queda como cancelada por inasistencia y libera el horario. Con `?notificar_abono=1` (solo si estaba pendiente de validar abono) envia correo a la clienta avisando que se cancelo porque no se valido el comprobante |
 | GET | `/api/admin/clientes` | Si | Listar clientes (`?busqueda=`). Cada una trae sus puntos totales, los que faltan para el premio y el conteo de inasistencias |
 | POST | `/api/admin/clientes/{id}/premio` | Si | Marca el premio como entregado. Reinicia el conteo del descuento y conserva el total de puntos |
 | POST | `/api/admin/clientes` | Si | Registrar cliente |
@@ -78,11 +78,16 @@ Content-Type: application/json
   "hora_inicio": "11:00",
   "nombre": "Ana Garcia",
   "telefono": "5551234567",
-  "correo": "ana@ejemplo.com"
+  "correo": "ana@ejemplo.com",
+  "comprobante_abono_ruta": "/subidas/comprobantes/comprobante-1-1734450000000.webp"
 }
 
-`correo` es obligatorio. La cita queda `pendiente` hasta que la clienta pulse Confirmar asistencia o el salon la confirme.
+`correo` es obligatorio. Si la marca no exige abono, la cita queda `confirmada`. Si exige abono, `comprobante_abono_ruta` es obligatorio (subido antes con `POST /api/marcas/{marca_id}/subidas/comprobante`) y la cita queda `pendiente` hasta que el salon valide el pago en Agenda.
 ```
+
+| Metodo | Ruta | Auth | Descripcion |
+|--------|------|------|-------------|
+| POST | `/api/marcas/{marca_id}/subidas/comprobante` | No | Sube comprobante de abono (multipart `archivo`, JPG/PNG/WEBP/PDF, max 5 MB). Devuelve `{ ruta }` |
 
 Respuesta incluye `cita`, `calendario.enlaceGoogle`, `calendario.icsContenido` y `mensajeConfirmacion`.
 
@@ -167,7 +172,7 @@ Tambien puede enviarse `nombre`, `telefono` y `correo` en lugar de `cliente_id` 
 | PUT | `/api/admin/perfil` | Si, marca | Actualiza nombre y/o correo. Contraseña: `contrasena_actual` + `contrasena_nueva` (min. 8). Cierra otras sesiones |
 | GET | `/api/admin/configuracion-marca` | Si | Configuracion editable |
 | GET | `/api/admin/puesta-en-marcha` | Si | Si la marca ya tiene logo o contacto, servicios, equipo y fotos. No trae las listas |
-| PUT | `/api/admin/configuracion-marca` | Si | Guardar colores, contacto, horarios, `zona_horaria` (debe pertenecer al `whatsapp_codigo_pais`) y el premio por puntos (`premio_puntos_necesarios`, `premio_porcentaje`) |
+| PUT | `/api/admin/configuracion-marca` | Si | Guardar colores, contacto, horarios, `zona_horaria` (debe pertenecer al `whatsapp_codigo_pais`), premio por puntos (`premio_puntos_necesarios`, `premio_porcentaje`) y abono de reserva (`requiere_abono`, `abono_monto`, `abono_entidad`, `abono_numero_cuenta`, `abono_titular`) |
 | GET | `/api/admin/politica-privacidad` | Si | Si el propietario ya marco de acuerdo la politica vigente |
 | POST | `/api/admin/politica-privacidad` | Si | El propietario de la marca marca de acuerdo. Body: `{ "deAcuerdo": true }`. Staff recibe 403 |
 | POST | `/api/admin/subidas/{galeria\|blog\|logos}` | Si | Subir imagen (multipart, campo `archivo`) |
@@ -183,6 +188,9 @@ Archivos estaticos servidos en `/subidas/...` (max 5 MB, JPG/PNG/WEBP/GIF).
 | PUT | `/api/admin/notificaciones/{id}/leida` | Si | Marcar una como leida |
 | PUT | `/api/admin/notificaciones/marcar-todas-leidas` | Si | Marcar todas como leidas |
 | DELETE | `/api/admin/notificaciones` | Si | Elimina las notificaciones de la marca de la sesion |
+| GET | `/api/admin/push/clave-publica` | Si | Clave VAPID publica para suscribir Web Push del panel |
+| POST | `/api/admin/push/suscribir` | Si | Guarda la suscripcion push del celular (`{ suscripcion }`) |
+| DELETE | `/api/admin/push/suscribir` | Si | Quita la suscripcion (`{ endpoint }`). Al llegar una cita publica se envia push a los dispositivos suscritos de esa marca |
 | GET | `/api/admin/integraciones/google` | Si | Estado de conexion Google Calendar |
 | POST | `/api/admin/integraciones/google/autorizar` | Si | URL OAuth con PKCE |
 | POST | `/api/admin/integraciones/google/probar` | Si | Crear evento de prueba en Calendar |

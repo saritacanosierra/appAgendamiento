@@ -53,7 +53,13 @@ export async function eliminarCitaAdmin(req, res) {
   if (!citaId) return respuestaError(res, 'ID invalido.', 422);
 
   const inasistencia = ['1', 'true', 'si'].includes(String(req.query.inasistencia ?? '').toLowerCase());
-  const resultado = await citaServicio.cancelarCita(req.marcaId, citaId, { inasistencia });
+  const notificarAbonoNoValidado = ['1', 'true', 'si'].includes(
+    String(req.query.notificar_abono ?? '').toLowerCase()
+  );
+  const resultado = await citaServicio.cancelarCita(req.marcaId, citaId, {
+    inasistencia,
+    notificarAbonoNoValidado,
+  });
 
   if (resultado.error) {
     return respuestaError(res, resultado.error, resultado.codigoHttp ?? 400);

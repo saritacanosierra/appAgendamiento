@@ -157,6 +157,8 @@ CREATE TABLE IF NOT EXISTS citas (
   estado ENUM('pendiente', 'confirmada', 'cancelada', 'completada') NOT NULL DEFAULT 'pendiente',
   cancelada_por ENUM('admin', 'cliente', 'inasistencia') NULL DEFAULT NULL,
   notas_internas TEXT NULL,
+  comprobante_abono_ruta VARCHAR(500) NULL,
+  abono_monto DECIMAL(12, 2) NULL,
   precio_base DECIMAL(10, 2) NULL,
   precio_adicional DECIMAL(10, 2) NOT NULL DEFAULT 0,
   precio_final DECIMAL(10, 2) NULL,

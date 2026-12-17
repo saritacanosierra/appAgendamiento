@@ -36,6 +36,12 @@ import {
 import { adquirirCandadoAgendaDia } from '../utilidades/candadoAgenda.js';
 import { corteDeFila, corteDeMarcaId } from '../utilidades/relojMarca.js';
 import { zonaHorariaDeFila } from '../utilidades/zonasPais.js';
+import {
+  esRutaComprobanteValida,
+  leerAbonoDesdeJson,
+} from '../utilidades/abonoReserva.js';
+import { resolverRutaMedia } from '../utilidades/resolverRutaMedia.js';
+import { normalizarRutaMediaAlmacenamiento } from '../utilidades/resolverRutaMedia.js';
 
 export class ReservaServicio {
   constructor(deps = {}) {
@@ -182,6 +188,27 @@ export class ReservaServicio {
       return { error: 'No puedes reservar en fechas pasadas.', codigoHttp: 422 };
     }
 
+    const abonoConfig = leerAbonoDesdeJson(parsearJsonCampo(marcaReloj.configuracion_json, {}));
+    const requiereAbono = Boolean(abonoConfig.requiereAbono);
+    let comprobanteAbonoRuta = null;
+    let abonoMonto = null;
+
+    if (requiereAbono) {
+      const rutaRaw = texto(
+        datosEntrada.comprobante_abono_ruta ?? datosEntrada.comprobanteAbonoRuta
+      )?.trim();
+      const rutaNormalizada = normalizarRutaMediaAlmacenamiento(rutaRaw) || rutaRaw;
+      if (!esRutaComprobanteValida(rutaNormalizada, marcaId)) {
+        return {
+          error: 'Debes subir el comprobante de transferencia del abono.',
+          errores: { comprobante_abono: 'Adjunta el comprobante (JPG, PNG, WEBP o PDF, max. 5 MB).' },
+          codigoHttp: 422,
+        };
+      }
+      comprobanteAbonoRuta = rutaNormalizada;
+      abonoMonto = abonoConfig.monto;
+    }
+
     const estilistaResuelto = await this.resolverEstilistaReserva(
       marcaId,
       datosEntrada.estilista_id ?? datosEntrada.estilistaId
@@ -209,6 +236,8 @@ export class ReservaServicio {
 
     const horaFin = sumarMinutosAHora(horaInicio, servicio.duracion_minutos);
     const codigoConfirmacion = generarCodigoConfirmacion();
+    // Sin abono: confirmada al instante. Con abono: pendiente hasta que la marca valide el pago.
+    const estadoCita = requiereAbono ? 'pendiente' : 'confirmada';
 
     const conexion = await pool.getConnection();
 
@@ -260,7 +289,9 @@ export class ReservaServicio {
         fecha,
         horaInicio,
         horaFin,
-        estado: 'pendiente',
+        estado: estadoCita,
+        comprobanteAbonoRuta,
+        abonoMonto,
       });
 
       await conexion.commit();
@@ -284,6 +315,7 @@ export class ReservaServicio {
           servicioNombre: servicio.nombre,
           fecha,
           horaInicio,
+          esperandoAbono: requiereAbono,
         });
       } catch {
         // Notificacion no bloquea la reserva
@@ -296,7 +328,9 @@ export class ReservaServicio {
           horaInicio,
           horaFin,
           titulo: `${servicio.nombre} — ${nombre}`,
-          descripcion: `Reserva publica · ${codigoConfirmacion}`,
+          descripcion: requiereAbono
+            ? `Reserva con abono pendiente · ${codigoConfirmacion}`
+            : `Reserva publica · ${codigoConfirmacion}`,
           clienteNombre: nombre,
         });
       } catch {
@@ -309,37 +343,52 @@ export class ReservaServicio {
         fecha,
         horaInicio,
         horaFin,
-        estado: 'pendiente',
+        estado: estadoCita,
         servicio,
         marca,
         zonaHoraria: zonaHorariaDeFila(marca),
         cliente: { nombre, telefono: telefonoCliente, correo: correo || null },
         estilistaNombre: estilistaResuelto.estilista?.nombre ?? null,
+        comprobanteAbonoRuta,
+        abonoMonto,
+        esperandoAbono: requiereAbono,
       });
 
       let avisos = null;
-      try {
-        const { avisosConfirmacionServicio } = await import('./avisosConfirmacionServicio.js');
-        const frontendUrl = (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/$/, '');
-        const slug = marca.slug ?? '';
-        const urlConfirmacion = `${frontendUrl}/m/${slug}/confirmacion/${codigoConfirmacion}`;
-        const urlConfirmar = `${frontendUrl}/m/${slug}/confirmar/${codigoConfirmacion}`;
-        avisos = await avisosConfirmacionServicio.enviarTrasReserva({
-          marcaId,
-          confirmacion,
-          urlConfirmacion,
-          urlConfirmar,
-        });
-      } catch {
-        // Los avisos no bloquean la reserva
+      if (!requiereAbono) {
+        try {
+          const { avisosConfirmacionServicio } = await import('./avisosConfirmacionServicio.js');
+          const frontendUrl = (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/$/, '');
+          const slug = marca.slug ?? '';
+          const urlConfirmacion = `${frontendUrl}/m/${slug}/confirmacion/${codigoConfirmacion}`;
+          const urlConfirmar = `${frontendUrl}/m/${slug}/confirmar/${codigoConfirmacion}`;
+          avisos = await avisosConfirmacionServicio.enviarTrasReserva({
+            marcaId,
+            confirmacion,
+            urlConfirmacion,
+            urlConfirmar,
+          });
+        } catch {
+          avisos = {
+            resultados: [],
+            contactarDirecto: true,
+            contacto: {
+              whatsapp: marca.whatsapp ?? null,
+              telefono: marca.telefono ?? null,
+              nombreComercial: marca.nombre_comercial ?? marca.nombreComercial ?? null,
+              mensaje: 'Tu cita sigue activa. Comunícate directamente con la marca para confirmar los detalles.',
+            },
+          };
+        }
+      } else {
         avisos = {
           resultados: [],
-          contactarDirecto: true,
+          contactarDirecto: false,
           contacto: {
             whatsapp: marca.whatsapp ?? null,
             telefono: marca.telefono ?? null,
             nombreComercial: marca.nombre_comercial ?? marca.nombreComercial ?? null,
-            mensaje: 'Tu cita sigue activa. Comunícate directamente con la marca para confirmar los detalles.',
+            mensaje: 'Tu cita quedo en espera de verificacion del abono. La tienda te confirmara cuando valide el comprobante.',
           },
         };
       }
@@ -397,6 +446,9 @@ export class ReservaServicio {
         correo: fila.cliente_correo,
       },
       estilistaNombre: fila.estilista_nombre ?? null,
+      comprobanteAbonoRuta: fila.comprobante_abono_ruta ?? null,
+      abonoMonto: fila.abono_monto != null ? Number(fila.abono_monto) : null,
+      esperandoAbono: Boolean(fila.comprobante_abono_ruta) && fila.estado === 'pendiente',
     });
     const premio = await premioPuntosServicio.porCita(fila.marca_id, fila.id);
     if (premio) {
@@ -405,7 +457,22 @@ export class ReservaServicio {
     return confirmacion;
   }
 
-  armarConfirmacion({ id, codigoConfirmacion, fecha, horaInicio, horaFin, estado, servicio, marca, cliente, estilistaNombre = null, zonaHoraria = null }) {
+  armarConfirmacion({
+    id,
+    codigoConfirmacion,
+    fecha,
+    horaInicio,
+    horaFin,
+    estado,
+    servicio,
+    marca,
+    cliente,
+    estilistaNombre = null,
+    zonaHoraria = null,
+    comprobanteAbonoRuta = null,
+    abonoMonto = null,
+    esperandoAbono = false,
+  }) {
     const marcaPublica = mapearMarcaPublica(marca) ?? {
       nombreComercial: marca.nombre_comercial,
       slug: marca.slug,
@@ -433,9 +500,11 @@ export class ReservaServicio {
       zona_horaria: zona,
     };
 
-    const mensajeConfirmacion =
-      `Tu cita en ${marcaPublica.nombreComercial} quedo registrada para el ${fecha} a las ${horaInicio}. `
-      + `Servicio: ${servicio.nombre}. Codigo: ${codigoConfirmacion}.`;
+    const mensajeConfirmacion = esperandoAbono
+      ? `Tu solicitud en ${marcaPublica.nombreComercial} quedo registrada para el ${fecha} a las ${horaInicio}. `
+        + `Queda pendiente de confirmacion hasta que la tienda verifique el abono. Codigo: ${codigoConfirmacion}.`
+      : `Tu cita en ${marcaPublica.nombreComercial} quedo registrada para el ${fecha} a las ${horaInicio}. `
+        + `Servicio: ${servicio.nombre}. Codigo: ${codigoConfirmacion}.`;
 
     return {
       cita: {
@@ -445,6 +514,9 @@ export class ReservaServicio {
         horaInicio,
         horaFin,
         estado,
+        comprobanteAbono: comprobanteAbonoRuta ? resolverRutaMedia(comprobanteAbonoRuta) : null,
+        abonoMonto: abonoMonto != null ? Number(abonoMonto) : null,
+        esperandoAbono: Boolean(esperandoAbono),
         servicio: {
           id: servicio.id ?? servicio.servicio_id ?? null,
           nombre: servicio.nombre,
@@ -506,6 +578,10 @@ export class ReservaServicio {
       mensajeRestriccion = `Para reagendar necesitas al menos ${ANTELACION_MINIMA_CLIENTE_HORAS} horas de anticipacion. Aun puedes cancelar hasta la hora del servicio.`;
     }
 
+    const comprobanteAbono = fila.comprobante_abono_ruta
+      ? resolverRutaMedia(fila.comprobante_abono_ruta)
+      : null;
+
     return {
       id: fila.id,
       codigo: fila.codigo_confirmacion,
@@ -514,6 +590,9 @@ export class ReservaServicio {
       horaFin,
       estado: fila.estado,
       canceladaPor: fila.cancelada_por ?? null,
+      comprobanteAbono,
+      abonoMonto: fila.abono_monto != null ? Number(fila.abono_monto) : null,
+      esperandoAbono: Boolean(comprobanteAbono) && fila.estado === 'pendiente',
       servicio: {
         id: fila.servicio_id,
         nombre: fila.servicio_nombre,

@@ -105,3 +105,76 @@ export function armarCorreoConfirmacionCita({ confirmacion, urlConfirmar, urlDet
 
   return { asunto, texto: cuerpoTexto, html, pendiente };
 }
+
+export function armarCorreoCancelacionAbono({ confirmacion }) {
+  const cita = confirmacion?.cita ?? {};
+  const marca = cita.marca ?? {};
+  const nombreMarca = marca.nombreComercial || 'tu salon';
+  const principal = colorSeguro(marca.colorPrincipal, '#5E6B4E');
+  const fondo = colorSeguro(marca.colorFondo, '#F7F3EA');
+  const texto = colorSeguro(marca.colorTexto, '#3A4232');
+  const fecha = fechaLegible(cita.fecha);
+  const hora = String(cita.horaInicio ?? '').slice(0, 5);
+  const nombreCliente = cita.cliente?.nombre || '';
+  const titulo = `Cita cancelada en ${nombreMarca}`;
+  const intro = `Hola ${nombreCliente}, tu cita en ${nombreMarca} fue cancelada porque no se valido el comprobante del abono.`;
+
+  const asunto = `Cita cancelada en ${nombreMarca}`;
+
+  const cuerpoTexto = [
+    intro,
+    '',
+    `Tienda: ${nombreMarca}`,
+    `Servicio: ${cita.servicio?.nombre || ''}`,
+    `Fecha: ${fecha}`,
+    `Hora: ${hora}`,
+    cita.codigo ? `Codigo: ${cita.codigo}` : '',
+    '',
+    'Si crees que es un error, escribe a la tienda para agendar de nuevo.',
+  ].filter((linea) => linea !== '').join('\n');
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<body style="margin:0;padding:0;background:${fondo};font-family:Arial,Helvetica,sans-serif;color:${texto};">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${fondo};padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border-radius:24px;overflow:hidden;">
+          <tr>
+            <td style="background:${principal};padding:28px 24px;text-align:center;">
+              <p style="margin:0 0 8px;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#ffffff;">${escaparHtml(nombreMarca)}</p>
+              <h1 style="margin:0;font-size:26px;line-height:1.25;color:#ffffff;">${escaparHtml(titulo)}</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 24px 8px;">
+              <p style="margin:0 0 18px;font-size:16px;line-height:1.5;">${escaparHtml(intro)}</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${fondo};border-radius:16px;">
+                <tr>
+                  <td style="padding:16px 18px;font-size:15px;line-height:1.7;">
+                    <strong>Tienda:</strong> ${escaparHtml(nombreMarca)}<br>
+                    <strong>Servicio:</strong> ${escaparHtml(cita.servicio?.nombre || '')}<br>
+                    <strong>Fecha:</strong> ${escaparHtml(fecha)}<br>
+                    <strong>Hora:</strong> ${escaparHtml(hora)}
+                    ${cita.codigo ? `<br><strong>Codigo:</strong> ${escaparHtml(cita.codigo)}` : ''}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 24px 28px;">
+              <p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280;">
+                Si crees que es un error, escribe a ${escaparHtml(nombreMarca)} para agendar de nuevo.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  return { asunto, texto: cuerpoTexto, html };
+}

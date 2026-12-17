@@ -81,11 +81,20 @@ export default function ConfirmacionReservaVista() {
       <EncabezadoMarca marca={marca} compacto />
 
       <div className="confirmacion-reserva__tarjeta tarjeta-app">
-        <span className="confirmacion-reserva__icono" aria-hidden="true">✓</span>
-        <h1>¡Cita reservada!</h1>
+        <span className="confirmacion-reserva__icono" aria-hidden="true">
+          {cita.esperandoAbono ? '…' : '✓'}
+        </span>
+        <h1>{cita.esperandoAbono ? 'Solicitud en revision' : '¡Cita reservada!'}</h1>
         <p>{mensajeConfirmacion}</p>
-        <p className="confirmacion-reserva__sigue">Tu cita sigue activa en la agenda.</p>
-        {cita.estado === 'pendiente' && (
+        {cita.esperandoAbono ? (
+          <p className="confirmacion-reserva__sigue">
+            Tu cita esta pendiente de confirmacion. {nombreMarca} revisara el comprobante del abono
+            y te confirmara cuando el pago quede validado.
+          </p>
+        ) : (
+          <p className="confirmacion-reserva__sigue">Tu cita sigue activa en la agenda.</p>
+        )}
+        {cita.estado === 'pendiente' && !cita.esperandoAbono && (
           <p className="confirmacion-reserva__correo">
             {correoEnviado
               ? `Te enviamos un correo${correoCliente ? ` a ${correoCliente}` : ''} de ${nombreMarca}. Abrelo y pulsa Confirmar asistencia: al abrir el enlace tu cita queda confirmada.`

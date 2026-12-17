@@ -5,6 +5,7 @@ import { requerido, validar } from '../utilidades/validador.js';
 import { texto, entero } from '../utilidades/sanitizador.js';
 import { cacheLecturasPublicas } from '../utilidades/cacheLecturas.js';
 import { zonaHorariaDeFila } from '../utilidades/zonasPais.js';
+import { mapearAbonoPublico } from '../utilidades/abonoReserva.js';
 
 function codigoPaisWhatsapp(configuracionJson) {
   const config = parsearJsonCampo(configuracionJson, {});
@@ -14,6 +15,8 @@ function codigoPaisWhatsapp(configuracionJson) {
 
 export function mapearMarcaPublica(fila) {
   if (!fila) return null;
+
+  const config = parsearJsonCampo(fila.configuracion_json, {});
 
   return {
     id: fila.id,
@@ -33,6 +36,7 @@ export function mapearMarcaPublica(fila) {
     ciudad: fila.ciudad ?? null,
     horarios: parsearJsonCampo(fila.horarios_json, {}),
     tipografia: fila.tipografia ?? 'system-ui',
+    abono: mapearAbonoPublico(config),
   };
 }
 

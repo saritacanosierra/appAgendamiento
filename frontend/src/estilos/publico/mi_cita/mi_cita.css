@@ -70,13 +70,25 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: var(--espacio-md);
+  gap: var(--espacio-sm);
+  min-width: 0;
+}
+
+.mi-cita__tarjeta-cabecera > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mi-cita__tarjeta-cabecera .estado-cita-fila {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
 }
 
 .mi-cita__tarjeta h2 {
   margin: 0;
   font-size: var(--tamano-texto-lg);
   color: var(--color-acento);
+  overflow-wrap: anywhere;
 }
 
 .mi-cita__codigo {

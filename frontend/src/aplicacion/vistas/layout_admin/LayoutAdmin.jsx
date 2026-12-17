@@ -8,6 +8,7 @@ import BotonAccesoRapidoPwaAdmin from '../../../componentes/admin/instalar_app_a
 import InstalarAppAdminBanner from '../../../componentes/admin/instalar_app_admin/InstalarAppAdminBanner';
 import PagoPlanMarca from '../../../componentes/admin/pago_plan/PagoPlanMarca';
 import { useInstalarPwaAdmin } from '../../../modulos/admin/hooks/useInstalarPwaAdmin';
+import { usePushAdmin } from '../../../modulos/admin/hooks/usePushAdmin';
 import { RUTAS_PLATAFORMA, RUTAS_PUBLICAS } from '../../../compartido/constantes';
 import { PLATAFORMA_HABILITADA } from '../../../compartido/configuracion/entornoApp';
 import { obtenerImpersonacion, limpiarImpersonacion } from '../../../compartido/utilidades/tokenSesion';
@@ -22,6 +23,7 @@ export default function LayoutAdmin() {
   const impersonando = PLATAFORMA_HABILITADA && obtenerImpersonacion();
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const pwaAdmin = useInstalarPwaAdmin();
+  const pushAdmin = usePushAdmin({ habilitado: Boolean(marca?.id) && !marca?.plan?.vencido });
 
   async function salirImpersonacion() {
     await cerrarSesion();
@@ -106,7 +108,7 @@ export default function LayoutAdmin() {
             )}
             <div className="layout-admin__topbar-iconos">
               <BotonAccesoRapidoPwaAdmin {...pwaAdmin} />
-              <CampanaNotificacionesAdmin />
+              <CampanaNotificacionesAdmin pushAdmin={pushAdmin} />
             </div>
             <button type="button" className="layout-admin__topbar-salir" onClick={cerrarSesion}>
               Salir

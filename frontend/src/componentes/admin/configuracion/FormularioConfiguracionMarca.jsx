@@ -10,6 +10,7 @@ import {
 } from '../../../compartido/componentes';
 import { esImagenAjustable } from '../../../compartido/utilidades/recortarImagen';
 import AcordeonSeccion from './AcordeonSeccion';
+import SeccionAbonoReservas from './SeccionAbonoReservas';
 import SeccionAvisosReservar from './SeccionAvisosReservar';
 import SeccionGoogleCalendar from './SeccionGoogleCalendar';
 import SeccionHorariosMarca from './SeccionHorariosMarca';
@@ -41,6 +42,7 @@ export default function FormularioConfiguracionMarca({ estado }) {
     actualizarNotificaciones,
     actualizarWhatsappApi,
     actualizarCorreoSmtp,
+    actualizarAbono,
     aplicarGmailRapido,
     whatsappTokenNuevo,
     setWhatsappTokenNuevo,
@@ -252,9 +254,16 @@ export default function FormularioConfiguracionMarca({ estado }) {
         probarGoogle={probarGoogle}
       />
 
+      <SeccionAbonoReservas
+        config={config}
+        abierta={seccionAbierta === 'abono-reservas'}
+        onAbrir={abrirSeccion}
+        actualizarAbono={actualizarAbono}
+      />
+
       <AcordeonSeccion
         id="premio-puntos"
-        titulo="7. Premio por puntos"
+        titulo="8. Premio por puntos"
         resumen="Opcional: descuento por fidelidad"
         abierta={seccionAbierta === 'premio-puntos'}
         onAbrir={abrirSeccion}

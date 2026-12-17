@@ -119,6 +119,38 @@ export async function peticionPublica(ruta, opciones = {}) {
   return peticionApi(ruta, { ...opciones, autenticado: false });
 }
 
+export async function peticionPublicaFormData(ruta, formData, method = 'POST') {
+  const url = ruta.startsWith('http') ? ruta : `${API_BASE_URL}${ruta}`;
+
+  let respuesta;
+  try {
+    respuesta = await fetch(url, {
+      method,
+      credentials: 'include',
+      headers: cabecerasRequestId({
+        Accept: 'application/json',
+      }),
+      body: formData,
+    });
+  } catch (err) {
+    throw errorDeRed(err) || err;
+  }
+
+  const datos = await respuesta.json().catch(() => ({
+    exito: false,
+    mensaje: 'Respuesta invalida del servidor.',
+  }));
+
+  if (!respuesta.ok) {
+    const error = new Error(datos.mensaje || 'Error en la peticion');
+    error.datos = datos;
+    error.codigoHttp = respuesta.status;
+    throw error;
+  }
+
+  return datos;
+}
+
 export async function peticionAdmin(ruta, opciones = {}) {
   return peticionApi(ruta, { ...opciones, autenticado: true, contexto: 'marca' });
 }

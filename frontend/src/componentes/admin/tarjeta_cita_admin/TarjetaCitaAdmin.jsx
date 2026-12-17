@@ -11,6 +11,7 @@ export default function TarjetaCitaAdmin({
   onConfirmar,
   onCancelar,
   onAtender,
+  onVerComprobante,
 }) {
   const sePuedeGestionar = cita.estado !== 'cancelada' && cita.estado !== 'completada';
 
@@ -29,9 +30,24 @@ export default function TarjetaCitaAdmin({
         <p>{cita.servicio.nombre} · {formatearPrecio(cita.servicio.precio)}</p>
         <p className="tarjeta-cita-admin__tel">{cita.cliente.telefono}</p>
         <div className="tarjeta-cita-admin__estado-fila">
-          <EstadoCita estado={cita.estado} canceladaPor={cita.canceladaPor} yaPaso={yaPaso} />
+          <EstadoCita
+            estado={cita.estado}
+            canceladaPor={cita.canceladaPor}
+            yaPaso={yaPaso}
+            esperandoAbono={Boolean(cita.esperandoAbono)}
+          />
           {enCurso && <span className="cita-en-curso__etiqueta">En curso</span>}
         </div>
+        {cita.esperandoAbono && cita.comprobanteAbono && (
+          <button
+            type="button"
+            className="tarjeta-cita-admin__comprobante"
+            onClick={() => onVerComprobante?.(cita)}
+          >
+            Ver comprobante de abono
+            {cita.abonoMonto != null ? ` (${formatearPrecio(cita.abonoMonto)})` : ''}
+          </button>
+        )}
         {cita.notasInternas && (
           <p className="tarjeta-cita-admin__notas">{cita.notasInternas}</p>
         )}
@@ -50,7 +66,7 @@ export default function TarjetaCitaAdmin({
           )}
           {cita.estado === 'pendiente' && onConfirmar && !yaPaso && (
             <button type="button" onClick={() => onConfirmar(cita)}>
-              Confirmar
+              {cita.esperandoAbono ? 'Validar abono' : 'Confirmar'}
             </button>
           )}
           {onCancelar && (

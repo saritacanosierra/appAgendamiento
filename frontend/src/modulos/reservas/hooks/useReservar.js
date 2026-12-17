@@ -8,7 +8,11 @@ import { fechaHoyEnZona } from '../utilidades/calendarioCliente';
 import { guardarTelefonoLocalMarca } from '../utilidades/credencialesMiCita';
 import { pasoParaErroresApi, validarDatosCliente } from '../utilidades/validarReserva';
 import { listarEstilistasPublicas } from '../servicios/estilistasServicio';
-import { crearReserva, obtenerDisponibilidad } from '../servicios/reservasServicio';
+import {
+  crearReserva,
+  obtenerDisponibilidad,
+  subirComprobanteAbono,
+} from '../servicios/reservasServicio';
 
 export function useReservar() {
   const { slug } = useParams();
@@ -41,8 +45,10 @@ export function useReservar() {
   const [error, setError] = useState(null);
   const [erroresCampo, setErroresCampo] = useState({});
   const [modalSinHorarios, setModalSinHorarios] = useState(false);
+  const [modalAbonoAbierto, setModalAbonoAbierto] = useState(false);
 
   const requiereEstilista = estilistas.length > 0;
+  const requiereAbono = Boolean(marca?.abono?.requiereAbono);
 
   function limpiarErrorCampo(campo) {
     setErroresCampo((prev) => {
@@ -215,14 +221,7 @@ export function useReservar() {
     setPaso(2);
   }
 
-  async function confirmarReserva() {
-    const erroresCliente = validarDatosCliente({ nombre, telefono, correo });
-    if (Object.keys(erroresCliente).length > 0) {
-      setErroresCampo(erroresCliente);
-      limpiarErrorGeneral();
-      return;
-    }
-
+  async function enviarReserva({ comprobanteAbonoRuta = null } = {}) {
     setEnviando(true);
     limpiarErrorGeneral();
     limpiarErroresFormulario();
@@ -237,9 +236,11 @@ export function useReservar() {
         nombre: nombre.trim(),
         telefono: telefono.trim(),
         correo: correo.trim().toLowerCase(),
+        comprobanteAbonoRuta,
       });
 
       guardarTelefonoLocalMarca(marca.id, confirmacion.cita?.cliente?.telefono || telefono);
+      setModalAbonoAbierto(false);
 
       navigate(RUTAS_PUBLICAS.confirmacion(slug, confirmacion.cita.codigo), {
         state: { confirmacion },
@@ -250,12 +251,59 @@ export function useReservar() {
         setErroresCampo(apiErrores);
         limpiarErrorGeneral();
         const pasoError = pasoParaErroresApi(apiErrores);
-        if (pasoError !== null) setPaso(pasoError);
+        if (pasoError !== null) {
+          setModalAbonoAbierto(false);
+          setPaso(pasoError);
+        } else {
+          setError(err.message ?? 'No se pudo completar la reserva.');
+        }
       } else {
         setError(err.message ?? 'No se pudo completar la reserva.');
         limpiarErroresFormulario();
       }
     } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function confirmarReserva() {
+    const erroresCliente = validarDatosCliente({ nombre, telefono, correo });
+    if (Object.keys(erroresCliente).length > 0) {
+      setErroresCampo(erroresCliente);
+      limpiarErrorGeneral();
+      return;
+    }
+
+    if (requiereAbono) {
+      limpiarErrorGeneral();
+      limpiarErroresFormulario();
+      setModalAbonoAbierto(true);
+      return;
+    }
+
+    await enviarReserva();
+  }
+
+  async function finalizarReservaConAbono(archivoComprobante) {
+    const erroresCliente = validarDatosCliente({ nombre, telefono, correo });
+    if (Object.keys(erroresCliente).length > 0) {
+      setErroresCampo(erroresCliente);
+      setError('Completa tus datos de contacto.');
+      return;
+    }
+    if (!archivoComprobante) {
+      setError('Adjunta el comprobante de transferencia.');
+      return;
+    }
+
+    setEnviando(true);
+    limpiarErrorGeneral();
+
+    try {
+      const subida = await subirComprobanteAbono(marca.id, archivoComprobante);
+      await enviarReserva({ comprobanteAbonoRuta: subida.ruta });
+    } catch (err) {
+      setError(err.message ?? 'No se pudo subir el comprobante.');
       setEnviando(false);
     }
   }
@@ -297,10 +345,14 @@ export function useReservar() {
     erroresCampo,
     modalSinHorarios,
     setModalSinHorarios,
+    modalAbonoAbierto,
+    setModalAbonoAbierto,
     requiereEstilista,
+    requiereAbono,
     limpiarErrorCampo,
     seleccionarServicio,
     avanzarDesdeFechaHora,
     confirmarReserva,
+    finalizarReservaConAbono,
   };
 }

@@ -41,6 +41,12 @@ function mapearCitaAtencion(fila) {
   };
 }
 
+function cantidadExtra(valor) {
+  const n = entero(valor);
+  if (!n || n < 1) return 1;
+  return Math.min(99, n);
+}
+
 async function resolverExtras(marcaId, extrasRaw, servicioRepo) {
   if (!Array.isArray(extrasRaw)) return [];
 
@@ -50,12 +56,23 @@ async function resolverExtras(marcaId, extrasRaw, servicioRepo) {
     let concepto = texto(item?.concepto ?? item?.descripcion)?.trim();
     let montoFinal = monto(item?.monto);
     const servicioId = entero(item?.servicio_id ?? item?.servicioId);
+    const cantidad = cantidadExtra(item?.cantidad);
 
     if (servicioId) {
       const servicio = await servicioRepo.buscarPorId(marcaId, servicioId);
       if (servicio?.tipo === 'adicional') {
+        const precioUnitario = monto(servicio.precio);
         concepto = concepto || texto(servicio.nombre)?.trim();
-        if (montoFinal <= 0) montoFinal = monto(servicio.precio);
+        montoFinal = precioUnitario * cantidad;
+        if (concepto && montoFinal > 0) {
+          resueltos.push({
+            concepto: cantidad > 1 ? `${concepto} × ${cantidad}` : concepto,
+            monto: montoFinal,
+            cantidad,
+            precioUnitario,
+          });
+        }
+        continue;
       }
     }
 

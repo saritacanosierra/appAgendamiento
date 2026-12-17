@@ -18,8 +18,11 @@ function etiquetaEstado(estado, canceladaPor) {
   return origen ? `${base} · ${origen}` : base;
 }
 
-export default function EstadoCita({ estado, canceladaPor, yaPaso = false }) {
-  const etiqueta = etiquetaEstado(estado, canceladaPor);
+export default function EstadoCita({ estado, canceladaPor, yaPaso = false, esperandoAbono = false }) {
+  const etiquetaBase = etiquetaEstado(estado, canceladaPor);
+  const etiqueta = esperandoAbono && estado === 'pendiente'
+    ? 'Pendiente de confirmacion'
+    : etiquetaBase;
   const clase = CLASES_ESTADO[estado] || '';
 
   return (

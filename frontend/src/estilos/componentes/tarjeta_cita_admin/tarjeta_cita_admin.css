@@ -65,6 +65,25 @@
   margin-top: var(--espacio-sm) !important;
 }
 
+.tarjeta-cita-admin__comprobante {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin: var(--espacio-xs) 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--tamano-texto-sm);
+  font-weight: 700;
+  color: var(--color-acento-superficie, var(--color-acento));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
 .tarjeta-cita-admin__cuerpo .disenos-galeria-cita {
   margin-top: var(--espacio-sm);
 }

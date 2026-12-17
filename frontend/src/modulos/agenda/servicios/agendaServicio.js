@@ -31,8 +31,14 @@ export async function actualizarCita(id, datos) {
   return respuesta.datos;
 }
 
-export async function cancelarCita(id, { inasistencia = false } = {}) {
-  const query = inasistencia ? '?inasistencia=1' : '';
+export async function cancelarCita(id, {
+  inasistencia = false,
+  notificarAbonoNoValidado = false,
+} = {}) {
+  const params = new URLSearchParams();
+  if (inasistencia) params.set('inasistencia', '1');
+  if (notificarAbonoNoValidado) params.set('notificar_abono', '1');
+  const query = params.toString() ? `?${params}` : '';
   const respuesta = await peticionAdmin(`/admin/citas/${id}${query}`, { method: 'DELETE' });
   return respuesta.datos;
 }

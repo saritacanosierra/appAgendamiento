@@ -18,28 +18,50 @@ export function inicialesCliente(nombre) {
     .join('');
 }
 
+export const CANTIDAD_EXTRA_MAX = 99;
+
+export function normalizarCantidadExtra(valor) {
+  const n = Math.floor(Number(valor));
+  if (!Number.isFinite(n) || n < 1) return 0;
+  return Math.min(CANTIDAD_EXTRA_MAX, n);
+}
+
 export function extraVacio() {
   return { concepto: '', monto: '' };
 }
 
-export function extraDesdeServicio(servicio) {
+export function extraDesdeServicio(servicio, cantidad = 1) {
+  const precioUnitario = Number(servicio.precio) || 0;
+  const cantidadFinal = normalizarCantidadExtra(cantidad) || 1;
   return {
     concepto: servicio.nombre ?? '',
-    monto: Number(servicio.precio) || 0,
+    precioUnitario,
+    cantidad: cantidadFinal,
+    monto: precioUnitario * cantidadFinal,
     servicioId: servicio.id,
   };
 }
 
+export function montoLineaExtra(extra) {
+  const cantidad = normalizarCantidadExtra(extra?.cantidad) || 1;
+  if (extra?.servicioId != null && extra?.precioUnitario != null) {
+    return (Number(extra.precioUnitario) || 0) * cantidad;
+  }
+  return Number(extra?.monto) || 0;
+}
+
 export function prepararExtrasParaApi(listaExtras) {
   return listaExtras
-    .map((extra) => ({
-      concepto: String(extra.concepto ?? '').trim(),
-      monto: Number(extra.monto) || 0,
-      servicioId: extra.servicioId ?? null,
-    }))
+    .map((extra) => {
+      const concepto = String(extra.concepto ?? '').trim();
+      const servicioId = extra.servicioId ?? null;
+      const cantidad = normalizarCantidadExtra(extra.cantidad) || 1;
+      const monto = montoLineaExtra({ ...extra, cantidad });
+      return { concepto, monto, servicioId, cantidad };
+    })
     .filter((extra) => extra.monto > 0 && (extra.servicioId || extra.concepto))
-    .map(({ concepto, monto, servicioId }) =>
-      servicioId ? { concepto, monto, servicioId } : { concepto, monto }
+    .map(({ concepto, monto, servicioId, cantidad }) =>
+      servicioId ? { concepto, monto, servicioId, cantidad } : { concepto, monto }
     );
 }
 

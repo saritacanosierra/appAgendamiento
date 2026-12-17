@@ -154,7 +154,11 @@ export default function TarjetaCitaCliente({
             <h2>{cita.servicio.nombre}</h2>
             <p className="mi-cita__codigo">Codigo: {cita.codigo}</p>
           </div>
-          <EstadoCita estado={cita.estado} canceladaPor={cita.canceladaPor} />
+          <EstadoCita
+            estado={cita.estado}
+            canceladaPor={cita.canceladaPor}
+            esperandoAbono={Boolean(cita.esperandoAbono)}
+          />
         </header>
 
         <dl className="mi-cita__detalle">

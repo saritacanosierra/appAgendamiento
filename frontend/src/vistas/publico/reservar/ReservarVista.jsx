@@ -1,4 +1,5 @@
 import PruebaSocialGaleria from '../../../componentes/publico/prueba_social_galeria/PruebaSocialGaleria';
+import ModalAbonoReserva from '../../../componentes/publico/modal_abono_reserva/ModalAbonoReserva';
 import OpcionEstilista from '../../../componentes/publico/reservar/OpcionEstilista';
 import ResumenCita from '../../../componentes/publico/reservar/ResumenCita';
 import { useReservar } from '../../../modulos/reservas/hooks/useReservar';
@@ -58,11 +59,15 @@ export default function ReservarVista() {
     erroresCampo,
     modalSinHorarios,
     setModalSinHorarios,
+    modalAbonoAbierto,
+    setModalAbonoAbierto,
     requiereEstilista,
+    requiereAbono,
     limpiarErrorCampo,
     seleccionarServicio,
     avanzarDesdeFechaHora,
     confirmarReserva,
+    finalizarReservaConAbono,
   } = useReservar();
   if (cargandoMarca) return <Cargando />;
 
@@ -81,6 +86,36 @@ export default function ReservarVista() {
         variante="info"
         onCerrar={() => setModalSinHorarios(false)}
         textoCerrar="Entendido"
+      />
+
+      <ModalAbonoReserva
+        abierto={modalAbonoAbierto}
+        marca={marca}
+        servicio={servicio}
+        fecha={fecha}
+        hora={hora}
+        estilista={estilista}
+        nombre={nombre}
+        telefono={telefono}
+        correo={correo}
+        enviando={enviando}
+        error={error}
+        onCambiarNombre={(valor) => {
+          setNombre(valor);
+          limpiarErrorCampo('nombre');
+        }}
+        onCambiarTelefono={(valor) => {
+          setTelefono(valor);
+          limpiarErrorCampo('telefono');
+        }}
+        onCambiarCorreo={(valor) => {
+          setCorreo(valor);
+          limpiarErrorCampo('correo');
+        }}
+        onCancelar={() => {
+          if (!enviando) setModalAbonoAbierto(false);
+        }}
+        onConfirmar={finalizarReservaConAbono}
       />
 
       <EncabezadoMarca marca={marca} compacto />
@@ -282,14 +317,20 @@ export default function ReservarVista() {
               />
             </CampoFormulario>
             <p className="reservar-vista__nota">
-              Te enviamos la confirmacion a este correo, con el nombre de la tienda y el boton para confirmar que si vas.
+              {requiereAbono
+                ? 'En el siguiente paso veras los datos de transferencia y subiras el comprobante del abono.'
+                : 'Te enviamos la confirmacion a este correo, con el nombre de la tienda y el boton para confirmar que si vas.'}
             </p>
           </div>
-          {error && <MensajeError mensaje={error} />}
+          {error && !modalAbonoAbierto && <MensajeError mensaje={error} />}
           <div className="reservar-vista__acciones">
             <BotonPrincipal variante="texto" onClick={() => setPaso(1)}>Atras</BotonPrincipal>
             <BotonPrincipal onClick={confirmarReserva} anchoCompleto deshabilitado={enviando}>
-              {enviando ? 'Reservando...' : 'Confirmar reserva'}
+              {enviando
+                ? 'Reservando...'
+                : requiereAbono
+                  ? 'Continuar al abono'
+                  : 'Confirmar reserva'}
             </BotonPrincipal>
           </div>
         </section>

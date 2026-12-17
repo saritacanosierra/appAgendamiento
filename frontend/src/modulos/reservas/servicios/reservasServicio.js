@@ -1,10 +1,20 @@
-import { peticionPublica } from '../../../compartido/utilidades/apiCliente';
+import { peticionPublica, peticionPublicaFormData } from '../../../compartido/utilidades/apiCliente';
 
 export async function obtenerDisponibilidad(marcaId, servicioId, fecha, estilistaId) {
   const params = new URLSearchParams({ servicio_id: servicioId, fecha });
   if (estilistaId) params.set('estilista_id', String(estilistaId));
   const respuesta = await peticionPublica(
     `/marcas/${marcaId}/disponibilidad?${params}`
+  );
+  return respuesta.datos;
+}
+
+export async function subirComprobanteAbono(marcaId, archivo) {
+  const formData = new FormData();
+  formData.append('archivo', archivo);
+  const respuesta = await peticionPublicaFormData(
+    `/marcas/${marcaId}/subidas/comprobante`,
+    formData
   );
   return respuesta.datos;
 }
@@ -21,6 +31,9 @@ export async function crearReserva(datos) {
       nombre: datos.nombre,
       telefono: datos.telefono,
       correo: datos.correo,
+      ...(datos.comprobanteAbonoRuta
+        ? { comprobante_abono_ruta: datos.comprobanteAbonoRuta }
+        : {}),
     }),
   });
   return respuesta.datos;

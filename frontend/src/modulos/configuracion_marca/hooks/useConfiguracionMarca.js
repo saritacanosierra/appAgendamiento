@@ -285,6 +285,25 @@ export default function useConfiguracionMarca() {
     }));
   }
 
+  function actualizarAbono(campoOCampos, valor) {
+    const cambios = typeof campoOCampos === 'object' && campoOCampos !== null
+      ? campoOCampos
+      : { [campoOCampos]: valor };
+
+    setConfig((prev) => ({
+      ...prev,
+      abono: {
+        requiereAbono: false,
+        monto: '',
+        entidad: '',
+        numeroCuenta: '',
+        titular: '',
+        ...(prev.abono ?? {}),
+        ...cambios,
+      },
+    }));
+  }
+
   async function probarWhatsapp() {
     if (!telefonoPruebaWhatsapp.trim()) {
       setError('Indica un teléfono para la prueba de WhatsApp.');
@@ -386,6 +405,11 @@ export default function useConfiguracionMarca() {
       correo_cuerpo_html: config.notificaciones?.correo?.cuerpoHtml ?? '',
       premio_puntos_necesarios: config.premioPuntos?.puntosNecesarios ?? '',
       premio_porcentaje: config.premioPuntos?.porcentaje ?? '',
+      requiere_abono: Boolean(config.abono?.requiereAbono),
+      abono_monto: config.abono?.monto ?? '',
+      abono_entidad: config.abono?.entidad ?? '',
+      abono_numero_cuenta: config.abono?.numeroCuenta ?? '',
+      abono_titular: config.abono?.titular ?? '',
     };
 
     if (whatsappTokenNuevo.trim()) {
@@ -458,6 +482,7 @@ export default function useConfiguracionMarca() {
     actualizarWhatsappApi,
     actualizarNotificaciones,
     actualizarCorreoSmtp,
+    actualizarAbono,
     probarWhatsapp,
     probarCorreo,
     probarGoogle,

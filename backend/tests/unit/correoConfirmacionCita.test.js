@@ -1,6 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { armarCorreoConfirmacionCita } from '../../src/utilidades/correoConfirmacionCita.js';
+import {
+  armarCorreoConfirmacionCita,
+  armarCorreoCancelacionAbono,
+} from '../../src/utilidades/correoConfirmacionCita.js';
 
 describe('armarCorreoConfirmacionCita', () => {
   const base = {
@@ -45,5 +48,27 @@ describe('armarCorreoConfirmacionCita', () => {
     assert.match(armado.html, /Ver mi cita/);
     assert.match(armado.html, /https:\/\/ritualnails.store\/m\/luna\/confirmacion\/ABC123/);
     assert.doesNotMatch(armado.html, /\/confirmar\//);
+  });
+});
+
+describe('armarCorreoCancelacionAbono', () => {
+  it('explica que se cancelo por abono no validado', () => {
+    const armado = armarCorreoCancelacionAbono({
+      confirmacion: {
+        cita: {
+          codigo: 'ABC123',
+          fecha: '2030-06-15',
+          horaInicio: '10:00',
+          servicio: { nombre: 'Manicure' },
+          marca: { nombreComercial: 'Luna Nails', colorPrincipal: '#5E6B4E' },
+          cliente: { nombre: 'Ana', correo: 'ana@ejemplo.com' },
+        },
+      },
+    });
+
+    assert.match(armado.asunto, /Cita cancelada en Luna Nails/);
+    assert.match(armado.texto, /no se valido el comprobante del abono/);
+    assert.match(armado.html, /no se valido el comprobante del abono/);
+    assert.match(armado.html, /Manicure/);
   });
 });

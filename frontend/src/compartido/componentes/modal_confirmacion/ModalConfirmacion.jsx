@@ -10,6 +10,7 @@ export default function ModalConfirmacion({
   onCancelar,
   textoConfirmar = 'Confirmar',
   textoCancelar = 'Cancelar',
+  children = null,
 }) {
   return (
     <ModalPortal abierto={abierto}>
@@ -23,6 +24,7 @@ export default function ModalConfirmacion({
         <div className="modal-confirmacion__contenido">
           <h2 id="modal-titulo">{titulo}</h2>
           {mensaje && <p>{mensaje}</p>}
+          {children}
           <div className="modal-confirmacion__acciones">
             <BotonPrincipal variante="texto" onClick={onCancelar}>
               {textoCancelar}

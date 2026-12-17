@@ -50,8 +50,9 @@ export class ReservaRepositorio {
     const [resultado] = await conexion.execute(
       `INSERT INTO citas (
          marca_id, cliente_id, servicio_id, estilista_id, codigo_confirmacion,
-         fecha, hora_inicio, hora_fin, estado, notas_internas
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         fecha, hora_inicio, hora_fin, estado, notas_internas,
+         comprobante_abono_ruta, abono_monto
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         datos.marcaId,
         datos.clienteId,
@@ -63,6 +64,8 @@ export class ReservaRepositorio {
         datos.horaFin,
         datos.estado ?? 'pendiente',
         datos.notasInternas ?? null,
+        datos.comprobanteAbonoRuta ?? null,
+        datos.abonoMonto ?? null,
       ]
     );
     return resultado.insertId;

@@ -169,6 +169,16 @@ const MIGRACIONES = [
     nombre: 'Inasistencia cuando la clienta no va',
     ejecutar: (c) => ejecutarArchivoSql(c, '028_citas_inasistencia.sql'),
   },
+  {
+    id: '029_abono_reserva',
+    nombre: 'Abono obligatorio para reservar',
+    ejecutar: (c) => ejecutarArchivoSql(c, '029_abono_reserva.sql'),
+  },
+  {
+    id: '030_push_suscripciones_admin',
+    nombre: 'Suscripciones Web Push del panel admin',
+    ejecutar: (c) => ejecutarArchivoSql(c, '030_push_suscripciones_admin.sql'),
+  },
 ];
 
 async function main() {

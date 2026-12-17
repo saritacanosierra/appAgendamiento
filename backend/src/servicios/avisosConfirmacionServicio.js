@@ -38,6 +38,27 @@ export class AvisosConfirmacionServicio {
     this.registrarFallo = deps.registrarFallo ?? null;
   }
 
+  async enviarCorreoCancelacionAbono({ marcaId, confirmacion }) {
+    const canales = await this.correoMarca.leerCanales(marcaId);
+
+    let resultadoCorreo = await this.email.enviarCancelacionAbonoPlataforma({ confirmacion });
+
+    if ((resultadoCorreo?.omitido || resultadoCorreo?.error) && canales.correo) {
+      const credenciales = await this.correoMarca.obtenerCredencialesEnvio(marcaId);
+      if (credenciales.listo) {
+        resultadoCorreo = await this.email.enviarCancelacionAbonoMarca({
+          confirmacion,
+          smtp: credenciales.smtp,
+        });
+      }
+    }
+
+    if (resultadoCorreo?.enviado || confirmacion?.cita?.cliente?.correo || canales.correo) {
+      return normalizarResultadoAviso('correo', resultadoCorreo);
+    }
+    return null;
+  }
+
   async enviarCorreoConfirmacion({ marcaId, confirmacion, urlConfirmacion, urlConfirmar }) {
     const canales = await this.correoMarca.leerCanales(marcaId);
     const frontendUrl = (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/$/, '');

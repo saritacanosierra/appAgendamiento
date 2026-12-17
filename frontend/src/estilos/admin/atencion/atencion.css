@@ -952,33 +952,45 @@
 
 .atencion-vista__sugerencias {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--espacio-xs);
   margin: var(--espacio-md) 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 .atencion-vista__sugerencia {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
   background: var(--color-superficie);
   border: 1px solid color-mix(in srgb, var(--color-principal) 20%, var(--color-borde));
-  border-radius: var(--radio-pill);
-  padding: 0.4rem 0.85rem;
+  border-radius: var(--radio-borde);
+  padding: 0.5rem 0.85rem;
   font: inherit;
   font-size: var(--tamano-texto-sm);
   color: var(--color-texto);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  transition: background 0.15s, border-color 0.15s;
+  text-align: left;
 }
 
 .atencion-vista__sugerencia:hover {
   background: color-mix(in srgb, var(--color-secundario) 30%, var(--color-superficie));
   border-color: var(--color-acento);
-  transform: translateY(-1px);
 }
 
 .atencion-vista__sugerencia--activa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--espacio-sm);
+  cursor: default;
   background: color-mix(in srgb, var(--color-principal) 18%, var(--color-superficie));
   border-color: var(--color-principal);
   color: var(--color-texto);
@@ -986,7 +998,7 @@
 }
 
 .atencion-vista__sugerencia--activa:hover {
-  background: color-mix(in srgb, var(--color-principal) 24%, var(--color-superficie));
+  background: color-mix(in srgb, var(--color-principal) 18%, var(--color-superficie));
   border-color: var(--color-principal);
 }
 
@@ -994,10 +1006,119 @@
   color: var(--color-principal);
 }
 
+.atencion-vista__sugerencia-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.atencion-vista__sugerencia-info strong {
+  font-size: var(--tamano-texto-sm);
+  font-weight: 700;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.atencion-vista__sugerencia-info span {
+  font-size: 0.75rem;
+  color: var(--color-texto-muted);
+}
+
 .atencion-vista__sugerencia-monto {
   font-weight: 700;
   color: var(--color-acento);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.atencion-vista__cantidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.atencion-vista__cantidad-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-principal) 35%, var(--color-borde));
+  border-radius: var(--radio-borde-sm);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.atencion-vista__cantidad-btn:hover {
+  border-color: var(--color-principal);
+  background: color-mix(in srgb, var(--color-principal) 12%, var(--color-superficie));
+}
+
+.atencion-vista__cantidad-input {
+  width: 3rem;
+  min-width: 3rem;
+  min-height: 48px;
+  padding: 0.35rem 0.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde-sm);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--tamano-texto-sm);
+  font-weight: 700;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.atencion-vista__cantidad-input::-webkit-outer-spin-button,
+.atencion-vista__cantidad-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.atencion-vista__cantidad-input:focus {
+  outline: none;
+  border-color: var(--color-acento);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-principal) 12%, transparent);
+}
+
+@media (max-width: 420px) {
+  .atencion-vista__sugerencia--activa {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'info monto'
+      'cantidad cantidad';
+  }
+
+  .atencion-vista__sugerencia-info {
+    grid-area: info;
+  }
+
+  .atencion-vista__sugerencia--activa .atencion-vista__sugerencia-monto {
+    grid-area: monto;
+    justify-self: end;
+  }
+
+  .atencion-vista__cantidad {
+    grid-area: cantidad;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .atencion-vista__cantidad-input {
+    flex: 1;
+    max-width: 4.5rem;
+  }
 }
 
 .atencion-vista__extras-lista {

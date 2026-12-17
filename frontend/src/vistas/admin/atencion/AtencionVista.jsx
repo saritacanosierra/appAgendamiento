@@ -32,6 +32,8 @@ import {
   extraDesdeServicio,
   extraVacio,
   mensajeConfirmacionAtencion,
+  montoLineaExtra,
+  normalizarCantidadExtra,
   prepararExtrasParaApi,
 } from '../../../modulos/atencion/utilidades/atencionUtilidades';
 import { mensajeErrorPanelAdmin } from '../../../compartido/utilidades/erroresAdmin';
@@ -72,7 +74,7 @@ export default function AtencionVista() {
   const precioBase = citaSeleccionada?.servicio?.precio ?? 0;
   const porcentajePremio = Number(citaSeleccionada?.descuentoPremio?.porcentaje ?? 0);
   const extrasManuales = extras.filter((extra) => !extra.servicioId);
-  const totalExtras = extras.reduce((sum, e) => sum + (Number(e.monto) || 0), 0);
+  const totalExtras = extras.reduce((sum, e) => sum + montoLineaExtra(e), 0);
   const precioBruto = precioBase + totalExtras;
   const precioTotal = porcentajePremio > 0
     ? Math.max(0, Math.round((precioBruto * (100 - porcentajePremio)) / 100))
@@ -214,6 +216,33 @@ export default function AtencionVista() {
     });
   };
 
+  const cambiarCantidadExtraServicio = (servicio, cantidadNueva) => {
+    if (cantidadNueva === '' || cantidadNueva === null || cantidadNueva === undefined) {
+      return;
+    }
+    const cantidad = normalizarCantidadExtra(cantidadNueva);
+    setExtras((prev) => {
+      if (cantidad < 1) {
+        return prev.filter((item) => item.servicioId !== servicio.id);
+      }
+      const precioUnitario = Number(servicio.precio) || 0;
+      const existe = prev.some((item) => item.servicioId === servicio.id);
+      if (!existe) {
+        return [...prev, extraDesdeServicio(servicio, cantidad)];
+      }
+      return prev.map((item) =>
+        item.servicioId === servicio.id
+          ? {
+              ...item,
+              precioUnitario,
+              cantidad,
+              monto: precioUnitario * cantidad,
+            }
+          : item
+      );
+    });
+  };
+
   const agregarExtraManual = () => {
     setExtras((prev) => [...prev, extraVacio()]);
   };
@@ -301,6 +330,7 @@ export default function AtencionVista() {
         }}
         onAplicarTiempoManual={aplicarTiempoManual}
         onToggleExtraServicio={toggleExtraServicio}
+        onCambiarCantidadExtra={cambiarCantidadExtraServicio}
         onAgregarExtraManual={agregarExtraManual}
         onActualizarExtra={actualizarExtra}
         onQuitarExtra={quitarExtra}

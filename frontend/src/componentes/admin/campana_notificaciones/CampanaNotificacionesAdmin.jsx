@@ -26,11 +26,12 @@ function formatearHora(fechaIso) {
   });
 }
 
-export default function CampanaNotificacionesAdmin() {
+export default function CampanaNotificacionesAdmin({ pushAdmin = null }) {
   const [abierto, setAbierto] = useState(false);
   const [resumen, setResumen] = useState({ noLeidas: 0, recientes: [] });
   const [cargando, setCargando] = useState(false);
   const [limpiando, setLimpiando] = useState(false);
+  const [activandoPush, setActivandoPush] = useState(false);
 
   const cargar = useCallback(async ({ silencioso = false } = {}) => {
     if (!silencioso) setCargando(true);
@@ -147,6 +148,37 @@ export default function CampanaNotificacionesAdmin() {
                   >
                     {limpiando ? 'Limpiando...' : 'Limpiar'}
                   </BotonPrincipal>
+                )}
+              </div>
+            )}
+
+            {pushAdmin?.soportado && pushAdmin.estado !== 'activo' && pushAdmin.estado !== 'no_soportado' && (
+              <div className="campana-notificaciones__push">
+                <p>
+                  Activa los avisos en este celular para enterarte al instante cuando llegue una cita nueva.
+                </p>
+                {pushAdmin.estado !== 'denegado' ? (
+                  <BotonPrincipal
+                    onClick={async () => {
+                      setActivandoPush(true);
+                      try {
+                        await pushAdmin.activar();
+                      } finally {
+                        setActivandoPush(false);
+                      }
+                    }}
+                    deshabilitado={activandoPush}
+                    anchoCompleto
+                  >
+                    {activandoPush ? 'Activando...' : 'Activar avisos en el celular'}
+                  </BotonPrincipal>
+                ) : (
+                  <p className="campana-notificaciones__push-ayuda">
+                    Los avisos estan bloqueados en el navegador. Activalos en ajustes del sitio.
+                  </p>
+                )}
+                {pushAdmin.error && (
+                  <p className="campana-notificaciones__push-error">{pushAdmin.error}</p>
                 )}
               </div>
             )}

@@ -378,6 +378,42 @@ export class EmailServicio {
     return this.enviarConfirmacionReservaPlataforma(datos ?? {});
   }
 
+  async enviarCancelacionAbonoPlataforma({ confirmacion }) {
+    const correo = confirmacion?.cita?.cliente?.correo;
+    if (!correo) {
+      return { omitido: true, motivo: 'cliente_sin_correo' };
+    }
+
+    const { armarCorreoCancelacionAbono } = await import('../utilidades/correoConfirmacionCita.js');
+    const armado = armarCorreoCancelacionAbono({ confirmacion });
+    return this.enviarPlataforma({
+      para: correo,
+      asunto: armado.asunto,
+      texto: armado.texto,
+      html: armado.html,
+    });
+  }
+
+  async enviarCancelacionAbonoMarca({ confirmacion, smtp }) {
+    const correo = confirmacion?.cita?.cliente?.correo;
+    if (!correo) {
+      return { omitido: true, motivo: 'cliente_sin_correo' };
+    }
+    if (!smtp) {
+      return { omitido: true, motivo: 'smtp_no_configurado' };
+    }
+
+    const { armarCorreoCancelacionAbono } = await import('../utilidades/correoConfirmacionCita.js');
+    const armado = armarCorreoCancelacionAbono({ confirmacion });
+    return this.enviarConSmtpMarca({
+      para: correo,
+      asunto: armado.asunto,
+      texto: armado.texto,
+      html: armado.html,
+      smtp,
+    });
+  }
+
   /** Solo auth global — invocado vía CorreoAuthSistemaServicio. */
   async enviarRecuperacionContrasena({ correo, nombre, url }) {
     const asunto = 'Elige una contrasena nueva';

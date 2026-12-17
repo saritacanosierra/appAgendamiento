@@ -452,13 +452,19 @@ export class AdminCitaServicio {
     }
   }
 
-  async cancelarCita(marcaId, citaId, { inasistencia = false } = {}) {
+  async cancelarCita(marcaId, citaId, {
+    inasistencia = false,
+    notificarAbonoNoValidado = false,
+  } = {}) {
     const citaActual = await this.citaRepo.buscarPorId(marcaId, citaId);
     if (!citaActual) return { error: 'Cita no encontrada.', codigoHttp: 404 };
 
     if (!['pendiente', 'confirmada'].includes(citaActual.estado)) {
       return { error: 'Esta cita ya no se puede cancelar.', codigoHttp: 409 };
     }
+
+    const eraEsperandoAbono = Boolean(citaActual.comprobante_abono_ruta)
+      && citaActual.estado === 'pendiente';
 
     const fecha = formatearFecha(citaActual.fecha);
     const horaInicio = normalizarHora(String(citaActual.hora_inicio));
@@ -467,7 +473,51 @@ export class AdminCitaServicio {
     const canceladaPor = inasistencia || yaInicio ? 'inasistencia' : 'admin';
 
     await this.solicitudRepo.rechazarPendientesDeCita(null, marcaId, citaId);
-    return this.actualizarCita(marcaId, citaId, { estado: 'cancelada', canceladaPor });
+    const resultado = await this.actualizarCita(marcaId, citaId, {
+      estado: 'cancelada',
+      canceladaPor,
+    });
+
+    if (
+      !resultado.error
+      && notificarAbonoNoValidado
+      && eraEsperandoAbono
+      && resultado.cita
+    ) {
+      await this.avisarCancelacionAbonoCorreo(marcaId, resultado.cita);
+    }
+
+    return resultado;
+  }
+
+  async avisarCancelacionAbonoCorreo(marcaId, cita) {
+    try {
+      if (!String(cita?.cliente?.correo || '').trim()) return;
+
+      const marca = await this.marcaRepo.buscarPorIdCompleto(marcaId);
+      const confirmacion = {
+        cita: {
+          ...cita,
+          estado: 'cancelada',
+          marca: {
+            nombreComercial: marca?.nombre_comercial ?? null,
+            slug: marca?.slug ?? null,
+            colorPrincipal: marca?.color_principal ?? null,
+            colorFondo: marca?.color_fondo ?? null,
+            colorTexto: marca?.color_texto ?? null,
+            direccion: marca?.direccion ?? null,
+          },
+        },
+      };
+
+      const { avisosConfirmacionServicio } = await import('./avisosConfirmacionServicio.js');
+      await avisosConfirmacionServicio.enviarCorreoCancelacionAbono({
+        marcaId,
+        confirmacion,
+      });
+    } catch {
+      // El correo no bloquea la cancelacion
+    }
   }
 }
 

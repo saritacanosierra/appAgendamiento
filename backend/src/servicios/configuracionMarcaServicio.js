@@ -19,6 +19,7 @@ import { validarPremioConfig } from '../utilidades/premioPuntos.js';
 import { premioPuntosServicio } from './premioPuntosServicio.js';
 import { PLANTILLA_WHATSAPP_CONFIRMACION } from '../utilidades/plantillaNotificacion.js';
 import { resolverZonaGuardada, zonaHorariaDeFila } from '../utilidades/zonasPais.js';
+import { leerAbonoDesdeJson, validarAbonoConfig } from '../utilidades/abonoReserva.js';
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 const VERSION_POLITICA_PRIVACIDAD = 1;
@@ -117,6 +118,10 @@ export function premioDesdeFila(fila) {
   };
 }
 
+export function abonoDesdeFila(fila) {
+  return leerAbonoDesdeJson(parsearJsonCampo(fila?.configuracion_json, {}));
+}
+
 function mapearConfiguracionAdmin(fila) {
   if (!fila) return null;
 
@@ -139,6 +144,7 @@ function mapearConfiguracionAdmin(fila) {
     whatsappApi: whatsappApiDesdeFila(fila),
     notificaciones: notificacionesDesdeFila(fila),
     premioPuntos: premioDesdeFila(fila),
+    abono: abonoDesdeFila(fila),
     zonaHoraria: zonaHorariaDeFila(fila),
   };
 }
@@ -219,6 +225,11 @@ export class ConfiguracionMarcaServicio {
       if (premio.error) return { error: premio.error, codigoHttp: 422 };
     }
 
+    const abonoValidado = validarAbonoConfig(datos);
+    if (abonoValidado.error) {
+      return { error: abonoValidado.error, codigoHttp: 422 };
+    }
+
     const jsonActual = parsearJsonCampo(actual.configuracion_json, {});
     const codigoPais = String(
       datos.whatsapp_codigo_pais
@@ -272,6 +283,10 @@ export class ConfiguracionMarcaServicio {
     if (traePremio) {
       const premioGuardado = await premioPuntosServicio.guardarConfig(marcaId, datos);
       if (premioGuardado.error) return premioGuardado;
+    }
+
+    if (abonoValidado.trae) {
+      await this.configRepo.actualizarConfiguracionJson(marcaId, { abono: abonoValidado.abono });
     }
 
     if (zonaGuardar) {

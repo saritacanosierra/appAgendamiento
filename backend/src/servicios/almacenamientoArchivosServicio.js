@@ -14,6 +14,7 @@ const MIME_POR_EXTENSION = {
   '.webp': 'image/webp',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
+  '.pdf': 'application/pdf',
 };
 
 export function almacenamientoS3Habilitado() {

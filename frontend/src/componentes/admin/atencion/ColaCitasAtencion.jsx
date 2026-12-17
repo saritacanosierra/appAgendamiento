@@ -108,6 +108,7 @@ export default function ColaCitasAtencion({
                           estado={cita.estado}
                           canceladaPor={cita.canceladaPor}
                           yaPaso={citaHorarioYaPaso(cita.fecha, cita.horaFin, zona)}
+                          esperandoAbono={Boolean(cita.esperandoAbono)}
                         />
                         {enCurso && (
                           <span className="cita-en-curso__etiqueta">En curso</span>

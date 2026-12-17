@@ -110,6 +110,11 @@ import {
   limpiarNotificaciones,
 } from '../controladores/notificacionControlador.js';
 import {
+  obtenerClavePushAdmin,
+  suscribirPushAdmin,
+  desuscribirPushAdmin,
+} from '../controladores/pushAdminControlador.js';
+import {
   obtenerEstadoGoogle,
   iniciarAutorizacionGoogle,
   desconectarGoogle,
@@ -175,6 +180,7 @@ import { autenticacionMiddleware } from '../middlewares/autenticacionMiddleware.
 import { superadminMiddleware, soloMarcaAdminMiddleware, plataformaDisponibleMiddleware } from '../middlewares/plataformaMiddleware.js';
 import { aislamientoMarcaMiddleware } from '../middlewares/aislamientoMarcaMiddleware.js';
 import { subidaImagenMiddleware } from '../middlewares/subidaArchivos.js';
+import { subidaComprobanteMiddleware } from '../middlewares/subidaComprobante.js';
 import { subidaCopiaMarca } from '../middlewares/subidaCopiaMarca.js';
 import { limitarLogin, limitarRegistro, limitarReservas, limitarConsultasReservas } from '../middlewares/limitarTasa.js';
 import { parchearRouterAsync } from '../middlewares/manejoErrores.js';
@@ -201,6 +207,12 @@ router.get('/marcas/:marca_id/galeria/selecciones', limitarConsultasReservas, li
 router.post('/marcas/:marca_id/galeria/selecciones', limitarConsultasReservas, agregarSeleccionGaleria);
 router.delete('/marcas/:marca_id/galeria/selecciones', limitarConsultasReservas, quitarSeleccionGaleria);
 router.get('/marcas/:marca_id/carrusel-inicio', listarCarruselPublicos);
+router.post(
+  '/marcas/:marca_id/subidas/comprobante',
+  limitarReservas,
+  subidaComprobanteMiddleware,
+  subirArchivo
+);
 router.post('/reservas', limitarReservas, crearReserva);
 router.post('/reservas/consultar', limitarConsultasReservas, consultarCitas);
 router.post('/reservas/actualizar-celular', limitarConsultasReservas, actualizarCelular);
@@ -278,6 +290,9 @@ router.put('/admin/notificaciones/marcar-todas-leidas', marcarTodasLeidas);
 router.delete('/admin/notificaciones', limpiarNotificaciones);
 router.put('/admin/notificaciones/:id/leida', marcarLeida);
 router.get('/admin/notificaciones', listarNotificaciones);
+router.get('/admin/push/clave-publica', obtenerClavePushAdmin);
+router.post('/admin/push/suscribir', suscribirPushAdmin);
+router.delete('/admin/push/suscribir', desuscribirPushAdmin);
 router.get('/admin/reportes', obtenerReporte);
 router.get('/admin/integraciones/google', obtenerEstadoGoogle);
 router.post('/admin/integraciones/google/autorizar', iniciarAutorizacionGoogle);

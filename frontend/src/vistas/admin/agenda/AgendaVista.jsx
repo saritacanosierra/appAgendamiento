@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BotonPrincipal,
@@ -19,6 +19,7 @@ import {
 } from '../../../modulos/reservas/utilidades/calendarioCliente';
 import FormularioCitaAdmin from '../../../componentes/admin/formulario_cita_admin/FormularioCitaAdmin';
 import TarjetaCitaAdmin from '../../../componentes/admin/tarjeta_cita_admin/TarjetaCitaAdmin';
+import ModalComprobanteAbono from '../../../componentes/admin/modal_comprobante_abono/ModalComprobanteAbono';
 import { emitirActualizacionNotificaciones } from '../../../componentes/admin/campana_notificaciones/CampanaNotificacionesAdmin';
 import {
   actualizarCita,
@@ -31,6 +32,7 @@ import {
   rechazarSolicitudReagendamiento,
 } from '../../../modulos/agenda/servicios/solicitudesReagendamientoServicio';
 import { formatearHoraLegible } from '../../../modulos/reservas/utilidades/calendarioCliente';
+import { formatearPrecio } from '../../../compartido/utilidades/temaMarca';
 import { mensajeErrorPanelAdmin } from '../../../compartido/utilidades/erroresAdmin';
 import { useCitaEnCurso, limpiarCronometroSiEsCita } from '../../../modulos/atencion/hooks/useCronometro';
 import '../../../estilos/admin/agenda/agenda.css';
@@ -51,6 +53,10 @@ export default function AgendaVista() {
   const [procesandoSolicitud, setProcesandoSolicitud] = useState(null);
   const [modalConfirmacion, setModalConfirmacion] = useState(null);
   const [modalMensaje, setModalMensaje] = useState(null);
+  const [modalComprobante, setModalComprobante] = useState(null);
+  const [procesandoAbono, setProcesandoAbono] = useState(false);
+  const [notificarAbonoCorreo, setNotificarAbonoCorreo] = useState(true);
+  const notificarAbonoCorreoRef = useRef(true);
 
   const cargarSolicitudes = useCallback(async () => {
     try {
@@ -144,9 +150,14 @@ export default function AgendaVista() {
   async function confirmarCita(cita) {
     try {
       await actualizarCita(cita.id, { estado: 'confirmada' });
+      setModalComprobante(null);
       cargar();
       emitirActualizacionNotificaciones();
-      avisos.exito(`La cita de ${cita.cliente.nombre} quedo confirmada.`);
+      avisos.exito(
+        cita.esperandoAbono
+          ? `Abono validado. La cita de ${cita.cliente.nombre} quedo confirmada.`
+          : `La cita de ${cita.cliente.nombre} quedo confirmada.`
+      );
     } catch (err) {
       setModalMensaje({
         titulo: 'Error',
@@ -156,17 +167,22 @@ export default function AgendaVista() {
     }
   }
 
-  async function ejecutarCancelarCita(cita, inasistencia = false) {
+  async function ejecutarCancelarCita(cita, {
+    inasistencia = false,
+    notificarAbonoNoValidado = false,
+  } = {}) {
     try {
-      await cancelarCita(cita.id, { inasistencia });
+      await cancelarCita(cita.id, { inasistencia, notificarAbonoNoValidado });
       limpiarCronometroSiEsCita(cita.id);
       cargar();
       emitirActualizacionNotificaciones();
-      avisos.info(
-        inasistencia
-          ? `Quedo registrada la inasistencia de ${cita.cliente.nombre}. El espacio queda libre.`
-          : `La cita de ${cita.cliente.nombre} fue cancelada.`
-      );
+      if (inasistencia) {
+        avisos.info(`Quedo registrada la inasistencia de ${cita.cliente.nombre}. El espacio queda libre.`);
+      } else if (notificarAbonoNoValidado) {
+        avisos.info(`La cita de ${cita.cliente.nombre} fue cancelada y se aviso por correo.`);
+      } else {
+        avisos.info(`La cita de ${cita.cliente.nombre} fue cancelada.`);
+      }
     } catch (err) {
       setModalMensaje({
         titulo: 'Error',
@@ -210,17 +226,70 @@ export default function AgendaVista() {
 
   function pedirCancelarCita(cita) {
     const inasistencia = citaYaComenzo(cita.fecha, cita.horaInicio, zona);
+    const puedeAvisarAbono = Boolean(
+      !inasistencia
+      && cita.esperandoAbono
+      && String(cita.cliente?.correo || '').trim()
+    );
+    notificarAbonoCorreoRef.current = puedeAvisarAbono;
+    setNotificarAbonoCorreo(puedeAvisarAbono);
     setModalConfirmacion({
       titulo: inasistencia ? 'Registrar inasistencia' : 'Cancelar cita',
       mensaje: inasistencia
         ? `¿${cita.cliente.nombre} no asistio y no aviso a tiempo? Se registra la falta y el horario queda libre.`
         : `¿Cancelar la cita de ${cita.cliente.nombre} el ${cita.fecha} a las ${cita.horaInicio}?`,
       textoConfirmar: inasistencia ? 'Registrar inasistencia' : 'Cancelar cita',
+      mostrarOpcionAbono: puedeAvisarAbono,
       onConfirmar: () => {
         setModalConfirmacion(null);
-        ejecutarCancelarCita(cita, inasistencia);
+        ejecutarCancelarCita(cita, {
+          inasistencia,
+          notificarAbonoNoValidado: Boolean(
+            puedeAvisarAbono && notificarAbonoCorreoRef.current
+          ),
+        });
       },
     });
+  }
+
+  function verComprobanteAbono(cita) {
+    const monto = cita.abonoMonto != null ? ` (${formatearPrecio(cita.abonoMonto)})` : '';
+    const puedeNotificar = Boolean(String(cita.cliente?.correo || '').trim());
+    notificarAbonoCorreoRef.current = puedeNotificar;
+    setNotificarAbonoCorreo(puedeNotificar);
+    setModalComprobante({
+      cita,
+      ruta: cita.comprobanteAbono,
+      titulo: `Comprobante de abono${monto}`,
+      puedeNotificarCorreo: puedeNotificar,
+    });
+  }
+
+  async function validarAbonoDesdeModal() {
+    const cita = modalComprobante?.cita;
+    if (!cita || procesandoAbono) return;
+    setProcesandoAbono(true);
+    try {
+      await confirmarCita(cita);
+    } finally {
+      setProcesandoAbono(false);
+    }
+  }
+
+  async function rechazarAbonoDesdeModal() {
+    const cita = modalComprobante?.cita;
+    if (!cita || procesandoAbono) return;
+    setProcesandoAbono(true);
+    try {
+      await ejecutarCancelarCita(cita, {
+        notificarAbonoNoValidado: Boolean(
+          modalComprobante?.puedeNotificarCorreo && notificarAbonoCorreoRef.current
+        ),
+      });
+      setModalComprobante(null);
+    } finally {
+      setProcesandoAbono(false);
+    }
   }
 
   function irAtenderCita(cita) {
@@ -244,7 +313,24 @@ export default function AgendaVista() {
         textoConfirmar={modalConfirmacion?.textoConfirmar ?? 'Confirmar'}
         onConfirmar={modalConfirmacion?.onConfirmar ?? (() => setModalConfirmacion(null))}
         onCancelar={() => setModalConfirmacion(null)}
-      />
+      >
+        {modalConfirmacion?.mostrarOpcionAbono && (
+          <label className="modal-confirmacion__opcion">
+            <input
+              type="checkbox"
+              checked={notificarAbonoCorreo}
+              onChange={(e) => {
+                const valor = e.target.checked;
+                notificarAbonoCorreoRef.current = valor;
+                setNotificarAbonoCorreo(valor);
+              }}
+            />
+            <span>
+              Notificar por correo que se cancelo la cita porque no se valido el abono
+            </span>
+          </label>
+        )}
+      </ModalConfirmacion>
 
       <ModalMensaje
         abierto={Boolean(modalMensaje)}
@@ -252,6 +338,22 @@ export default function AgendaVista() {
         mensaje={modalMensaje?.mensaje}
         variante={modalMensaje?.variante ?? 'exito'}
         onCerrar={() => setModalMensaje(null)}
+      />
+
+      <ModalComprobanteAbono
+        abierto={Boolean(modalComprobante)}
+        titulo={modalComprobante?.titulo}
+        ruta={modalComprobante?.ruta}
+        onCerrar={() => !procesandoAbono && setModalComprobante(null)}
+        onValidar={modalComprobante?.cita ? validarAbonoDesdeModal : undefined}
+        onRechazar={modalComprobante?.cita ? rechazarAbonoDesdeModal : undefined}
+        puedeNotificarCorreo={Boolean(modalComprobante?.puedeNotificarCorreo)}
+        notificarCorreo={notificarAbonoCorreo}
+        onCambiarNotificarCorreo={(valor) => {
+          notificarAbonoCorreoRef.current = valor;
+          setNotificarAbonoCorreo(valor);
+        }}
+        procesando={procesandoAbono}
       />
 
       <header className="agenda-vista__cabecera">
@@ -400,6 +502,7 @@ export default function AgendaVista() {
                   onConfirmar={confirmarCita}
                   onCancelar={pedirCancelarCita}
                   onAtender={irAtenderCita}
+                  onVerComprobante={verComprobanteAbono}
                 />
               </div>
             ))

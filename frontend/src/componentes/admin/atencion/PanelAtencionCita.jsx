@@ -32,6 +32,7 @@ export default function PanelAtencionCita({
   onTiempoManualChange,
   onAplicarTiempoManual,
   onToggleExtraServicio,
+  onCambiarCantidadExtra,
   onAgregarExtraManual,
   onActualizarExtra,
   onQuitarExtra,
@@ -183,22 +184,70 @@ export default function PanelAtencionCita({
           {serviciosAdicionales.length > 0 ? (
             <div className="atencion-vista__sugerencias">
               {serviciosAdicionales.map((servicio) => {
-                const activo = extras.some((extra) => extra.servicioId === servicio.id);
+                const extra = extras.find((item) => item.servicioId === servicio.id);
+                const activo = Boolean(extra);
+                const cantidad = extra?.cantidad ?? 1;
+                const precioUnitario = Number(servicio.precio) || 0;
+                const montoLinea = precioUnitario * cantidad;
+
+                if (!activo) {
+                  return (
+                    <button
+                      key={servicio.id}
+                      type="button"
+                      className="atencion-vista__sugerencia"
+                      aria-pressed={false}
+                      onClick={() => onToggleExtraServicio(servicio)}
+                    >
+                      + {servicio.nombre}
+                      <span className="atencion-vista__sugerencia-monto">
+                        {formatearPrecio(precioUnitario)}
+                      </span>
+                    </button>
+                  );
+                }
+
                 return (
-                  <button
+                  <div
                     key={servicio.id}
-                    type="button"
-                    className={`atencion-vista__sugerencia${
-                      activo ? ' atencion-vista__sugerencia--activa' : ''
-                    }`}
-                    aria-pressed={activo}
-                    onClick={() => onToggleExtraServicio(servicio)}
+                    className="atencion-vista__sugerencia atencion-vista__sugerencia--activa atencion-vista__sugerencia--cantidad"
                   >
-                    {activo ? '✓' : '+'} {servicio.nombre}
+                    <div className="atencion-vista__sugerencia-info">
+                      <strong>{servicio.nombre}</strong>
+                      <span>{formatearPrecio(precioUnitario)} c/u</span>
+                    </div>
+                    <div className="atencion-vista__cantidad" role="group" aria-label={`Cantidad de ${servicio.nombre}`}>
+                      <button
+                        type="button"
+                        className="atencion-vista__cantidad-btn"
+                        aria-label={`Quitar una ${servicio.nombre}`}
+                        onClick={() => onCambiarCantidadExtra(servicio, cantidad - 1)}
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        className="atencion-vista__cantidad-input"
+                        min="1"
+                        max="99"
+                        inputMode="numeric"
+                        value={cantidad}
+                        aria-label={`Cantidad de ${servicio.nombre}`}
+                        onChange={(e) => onCambiarCantidadExtra(servicio, e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="atencion-vista__cantidad-btn"
+                        aria-label={`Agregar una ${servicio.nombre}`}
+                        onClick={() => onCambiarCantidadExtra(servicio, cantidad + 1)}
+                      >
+                        +
+                      </button>
+                    </div>
                     <span className="atencion-vista__sugerencia-monto">
-                      {formatearPrecio(servicio.precio)}
+                      {formatearPrecio(montoLinea)}
                     </span>
-                  </button>
+                  </div>
                 );
               })}
             </div>

@@ -43,16 +43,44 @@ export class NotificacionServicio {
     return mapearNotificacion(fila);
   }
 
-  async registrarNuevaCita({ marcaId, citaId, origen, clienteNombre, servicioNombre, fecha, horaInicio }) {
+  async registrarNuevaCita({
+    marcaId,
+    citaId,
+    origen,
+    clienteNombre,
+    servicioNombre,
+    fecha,
+    horaInicio,
+    esperandoAbono = false,
+  }) {
     const esPublica = origen === 'publica';
-    return this.registrar({
+    let titulo = esPublica ? 'Nueva reserva en linea' : 'Cita creada manualmente';
+    if (esperandoAbono) {
+      titulo = 'Nueva reserva: revisar abono';
+    }
+
+    const notificacion = await this.registrar({
       marcaId,
       tipo: esPublica ? 'nueva_reserva_publica' : 'nueva_cita_admin',
-      titulo: esPublica ? 'Nueva reserva en linea' : 'Cita creada manualmente',
+      titulo,
       mensaje: `${clienteNombre} — ${servicioNombre}, ${fecha} a las ${horaInicio}`,
       referenciaTipo: 'cita',
       referenciaId: citaId,
     });
+
+    try {
+      const { pushAdminServicio } = await import('./pushAdminServicio.js');
+      await pushAdminServicio.enviarAMarca(marcaId, {
+        titulo: notificacion.titulo,
+        cuerpo: notificacion.mensaje,
+        url: '/admin/agenda',
+        etiqueta: `cita-${citaId}`,
+      });
+    } catch {
+      // El push no bloquea la notificacion interna
+    }
+
+    return notificacion;
   }
 
   async registrarSolicitudReagendamiento({

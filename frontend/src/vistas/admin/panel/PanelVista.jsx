@@ -190,6 +190,7 @@ export default function PanelVista() {
                       ['pendiente', 'confirmada'].includes(cita.estado)
                       && citaHorarioYaPaso(cita.fecha, cita.horaFin, marca?.zonaHoraria)
                     }
+                    esperandoAbono={Boolean(cita.esperandoAbono)}
                   />
                 </li>
               ))}

@@ -1,3 +1,5 @@
+import { resolverRutaMedia } from './resolverRutaMedia.js';
+
 export function formatearFechaSql(valor) {
   if (!valor) return null;
   if (valor instanceof Date) {
@@ -16,6 +18,10 @@ export function normalizarHoraSql(valor) {
 export function mapearCitaAdmin(fila) {
   if (!fila) return null;
 
+  const comprobanteAbono = fila.comprobante_abono_ruta
+    ? resolverRutaMedia(fila.comprobante_abono_ruta)
+    : null;
+
   return {
     id: fila.id,
     marcaId: fila.marca_id,
@@ -27,6 +33,9 @@ export function mapearCitaAdmin(fila) {
     canceladaPor: fila.cancelada_por ?? null,
     confirmadaPrestacion: Boolean(Number(fila.confirmada_prestacion)),
     notasInternas: fila.notas_internas,
+    comprobanteAbono,
+    abonoMonto: fila.abono_monto != null ? Number(fila.abono_monto) : null,
+    esperandoAbono: Boolean(comprobanteAbono) && fila.estado === 'pendiente',
     cliente: {
       id: fila.cliente_id_ref ?? fila.cliente_id,
       nombre: fila.cliente_nombre,

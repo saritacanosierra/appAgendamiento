@@ -32,7 +32,7 @@ export default function SeccionAvisosReservar({
   return (
     <AcordeonSeccion
       id="confirmacion-citas"
-      titulo="8. Avisos al reservar"
+      titulo="9. Avisos al reservar"
       resumen="WhatsApp automático y/o correo"
       abierta={abierta}
       onAbrir={onAbrir}
