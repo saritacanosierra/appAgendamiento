@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS citas (
   hora_inicio TIME NOT NULL,
   hora_fin TIME NOT NULL,
   estado ENUM('pendiente', 'confirmada', 'cancelada', 'completada') NOT NULL DEFAULT 'pendiente',
-  cancelada_por ENUM('admin', 'cliente') NULL DEFAULT NULL,
+  cancelada_por ENUM('admin', 'cliente', 'inasistencia') NULL DEFAULT NULL,
   notas_internas TEXT NULL,
   precio_base DECIMAL(10, 2) NULL,
   precio_adicional DECIMAL(10, 2) NOT NULL DEFAULT 0,

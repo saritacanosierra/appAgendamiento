@@ -164,6 +164,11 @@ const MIGRACIONES = [
     nombre: 'Anuncio en el inicio de la clienta',
     ejecutar: (c) => ejecutarArchivoSql(c, '027_publicidad_inicio.sql'),
   },
+  {
+    id: '028_citas_inasistencia',
+    nombre: 'Inasistencia cuando la clienta no va',
+    ejecutar: (c) => ejecutarArchivoSql(c, '028_citas_inasistencia.sql'),
+  },
 ];
 
 async function main() {

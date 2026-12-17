@@ -27,6 +27,16 @@ function reposQueNoTocanBd() {
         throw new Error('No debe leer la marca');
       },
     },
+    estilistaRepo: {
+      listarActivos: async () => {
+        throw new Error('No debe listar estilistas');
+      },
+    },
+    reservaServicio: {
+      obtenerDisponibilidad: async () => {
+        throw new Error('No debe consultar horarios');
+      },
+    },
   };
 }
 
@@ -123,6 +133,9 @@ describe('AdminCitaServicio', () => {
       marcaRepo: {
         buscarPorIdCompleto: async () => ({ horarios_json: {} }),
       },
+      estilistaRepo: {
+        listarActivos: async () => [],
+      },
     });
 
     const resultado = await servicio.crearCitaAdmin(7, {
@@ -168,6 +181,24 @@ describe('AdminCitaServicio', () => {
 
     assert.equal(resultado.codigoHttp, 422);
     assert.equal(resultado.error, 'Origen de cancelacion invalido.');
+  });
+
+  it('no cancela una cita que ya se atendio', async () => {
+    const servicio = new AdminCitaServicio({
+      citaRepo: {
+        buscarPorId: async () => ({
+          fecha: '2026-12-16',
+          hora_inicio: '18:15:00',
+          estado: 'completada',
+          servicio_id: 2,
+          notas_internas: null,
+        }),
+      },
+    });
+
+    const resultado = await servicio.cancelarCita(7, 4);
+    assert.equal(resultado.codigoHttp, 409);
+    assert.equal(resultado.error, 'Esta cita ya no se puede cancelar.');
   });
 });
 

@@ -75,6 +75,7 @@ export const ESTADOS_CITA = {
 export const CANCELADA_POR_ETIQUETAS = {
   admin: 'Admin',
   cliente: 'Cliente',
+  inasistencia: 'No asistio',
 };
 
 export const INDICATIVOS_PAIS = [

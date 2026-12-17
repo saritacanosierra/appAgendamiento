@@ -31,7 +31,8 @@ export async function actualizarCita(id, datos) {
   return respuesta.datos;
 }
 
-export async function cancelarCita(id) {
-  const respuesta = await peticionAdmin(`/admin/citas/${id}`, { method: 'DELETE' });
+export async function cancelarCita(id, { inasistencia = false } = {}) {
+  const query = inasistencia ? '?inasistencia=1' : '';
+  const respuesta = await peticionAdmin(`/admin/citas/${id}${query}`, { method: 'DELETE' });
   return respuesta.datos;
 }

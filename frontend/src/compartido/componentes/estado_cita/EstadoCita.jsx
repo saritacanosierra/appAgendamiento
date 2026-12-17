@@ -18,13 +18,20 @@ function etiquetaEstado(estado, canceladaPor) {
   return origen ? `${base} · ${origen}` : base;
 }
 
-export default function EstadoCita({ estado, canceladaPor }) {
+export default function EstadoCita({ estado, canceladaPor, yaPaso = false }) {
   const etiqueta = etiquetaEstado(estado, canceladaPor);
   const clase = CLASES_ESTADO[estado] || '';
 
   return (
-    <span className={`estado-cita ${clase}`} title={etiqueta}>
-      {etiqueta}
+    <span className="estado-cita-fila">
+      <span className={`estado-cita ${clase}`} title={etiqueta}>
+        {etiqueta}
+      </span>
+      {yaPaso && estado !== 'cancelada' && estado !== 'completada' && (
+        <span className="estado-cita estado-cita--ya-paso" title="Ya paso">
+          Ya paso
+        </span>
+      )}
     </span>
   );
 }

@@ -14,7 +14,6 @@ import { verificarMarcaOperativa } from '../utilidades/marcaOperativa.js';
 import { requerido, telefono, validar } from '../utilidades/validador.js';
 import { entero, texto } from '../utilidades/sanitizador.js';
 import { normalizarHora } from '../utilidades/horarios.js';
-import { corteDeMarcaId } from '../utilidades/relojMarca.js';
 
 function mapearCitaResumen(fila) {
   return {
@@ -70,8 +69,7 @@ export class GaleriaSeleccionServicio {
     const marcaOk = await this.verificarMarca(marcaId);
     if (marcaOk.error) return marcaOk;
 
-    const corte = await corteDeMarcaId(marcaId);
-    await this.reservaRepo.marcarPasadasComoCompletadas(marcaId, corte);
+    await this.reservaRepo.reabrirCitasSinPrestacion(marcaId);
 
     const cliente = await this.clienteRepo.buscarPorTelefono(marcaId, telNorm.telefono);
     const filas = cliente

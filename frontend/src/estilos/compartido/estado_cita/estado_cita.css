@@ -1,3 +1,11 @@
+.estado-cita-fila {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
 .estado-cita {
   display: inline-block;
   padding: 0.25rem 0.625rem;
@@ -33,6 +41,12 @@
   border-color: color-mix(in srgb, #1565c0 25%, transparent);
 }
 
+.estado-cita--ya-paso {
+  background: #eceff1;
+  color: #37474f;
+  border-color: color-mix(in srgb, #546e7a 25%, transparent);
+}
+
 /* Asegura contraste aun dentro de tarjetas con color heredado */
 :is(.tarjeta-app, [class*='__tarjeta'], [class*='-vista__item'], [class*='-admin__item']) .estado-cita--pendiente {
   color: #7a4100;
@@ -48,4 +62,8 @@
 
 :is(.tarjeta-app, [class*='__tarjeta'], [class*='-vista__item'], [class*='-admin__item']) .estado-cita--completada {
   color: #0d47a1;
+}
+
+:is(.tarjeta-app, [class*='__tarjeta'], [class*='-vista__item'], [class*='-admin__item']) .estado-cita--ya-paso {
+  color: #37474f;
 }

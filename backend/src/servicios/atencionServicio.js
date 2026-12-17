@@ -81,6 +81,7 @@ export class AtencionServicio {
       return { error: 'Fecha invalida.', codigoHttp: 422 };
     }
 
+    await this.citaRepo.reabrirCitasSinPrestacion(marcaId);
     const filas = await this.citaRepo.listarParaAtencion(marcaId, fechaFinal);
     const citas = await adjuntarDisenosGaleriaACitas(
       filas.map(mapearCitaAtencion).filter(Boolean),

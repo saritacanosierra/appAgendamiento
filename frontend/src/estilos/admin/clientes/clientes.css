@@ -124,6 +124,11 @@
   font-style: italic;
 }
 
+.clientes-vista__inasistencias {
+  font-weight: 700;
+  color: #b71c1c;
+}
+
 .clientes-vista__premio {
   width: 100%;
   min-height: 48px;

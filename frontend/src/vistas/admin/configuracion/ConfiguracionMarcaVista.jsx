@@ -40,14 +40,16 @@ export default function ConfiguracionMarcaVista() {
 
       {estado.error && <MensajeError mensaje={estado.error} />}
 
-      <SeccionCuentaAdmin
-        abierta={estado.seccionAbierta === 'cuenta-admin'}
-        onAbrir={estado.abrirSeccion}
-        onGuardado={estado.recargarSesion}
-        onMensaje={estado.setModalMensaje}
-      />
+      <div className="configuracion-marca__lista">
+        <SeccionCuentaAdmin
+          abierta={estado.seccionAbierta === 'cuenta-admin'}
+          onAbrir={estado.abrirSeccion}
+          onGuardado={estado.recargarSesion}
+          onMensaje={estado.setModalMensaje}
+        />
 
-      <FormularioConfiguracionMarca estado={estado} />
+        <FormularioConfiguracionMarca estado={estado} />
+      </div>
     </div>
   );
 }

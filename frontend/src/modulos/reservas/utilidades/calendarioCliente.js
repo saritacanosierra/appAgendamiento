@@ -24,6 +24,42 @@ export function fechaHoyEnZona(zona, ahora = new Date()) {
   }
 }
 
+export function horaAhoraEnZona(zona, ahora = new Date()) {
+  try {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zona || undefined,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+    const partes = Object.fromEntries(
+      fmt.formatToParts(ahora)
+        .filter((parte) => parte.type !== 'literal')
+        .map((parte) => [parte.type, parte.value])
+    );
+    return `${partes.hour}:${partes.minute}`;
+  } catch {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(ahora.getHours())}:${pad(ahora.getMinutes())}`;
+  }
+}
+
+export function citaHorarioYaPaso(fecha, horaFin, zona, ahora = new Date()) {
+  const hoy = fechaHoyEnZona(zona, ahora);
+  if (!fecha || !horaFin) return false;
+  if (fecha < hoy) return true;
+  if (fecha > hoy) return false;
+  return String(horaFin).slice(0, 5) <= horaAhoraEnZona(zona, ahora);
+}
+
+export function citaYaComenzo(fecha, horaInicio, zona, ahora = new Date()) {
+  const hoy = fechaHoyEnZona(zona, ahora);
+  if (!fecha || !horaInicio) return false;
+  if (fecha < hoy) return true;
+  if (fecha > hoy) return false;
+  return String(horaInicio).slice(0, 5) <= horaAhoraEnZona(zona, ahora);
+}
+
 export function fechaAString(anio, mesIndex0, dia) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${anio}-${pad(mesIndex0 + 1)}-${pad(dia)}`;

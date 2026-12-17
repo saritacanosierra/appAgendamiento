@@ -4,7 +4,7 @@ import { useAuth } from '../../../aplicacion/proveedores/ProveedorAuth';
 import { BotonPrincipal, Cargando, EstadoCita } from '../../../compartido/componentes';
 import IconoApp from '../../../compartido/componentes/icono_app/IconoApp';
 import { RUTAS_ADMIN, RUTAS_PUBLICAS } from '../../../compartido/constantes';
-import { fechaHoyEnZona } from '../../../modulos/reservas/utilidades/calendarioCliente';
+import { fechaHoyEnZona, citaHorarioYaPaso } from '../../../modulos/reservas/utilidades/calendarioCliente';
 import { obtenerAgenda } from '../../../modulos/agenda/servicios/agendaServicio';
 import { obtenerPuestaEnMarcha, obtenerPoliticaPrivacidad } from '../../../modulos/configuracion_marca/servicios/configuracionServicio';
 import BienvenidaMarca from '../../../componentes/admin/bienvenida_marca/BienvenidaMarca';
@@ -183,7 +183,14 @@ export default function PanelVista() {
                     <p className="panel-admin__cita-cliente">{cita.cliente.nombre}</p>
                     <p className="panel-admin__cita-servicio">{cita.servicio.nombre}</p>
                   </div>
-                  <EstadoCita estado={cita.estado} canceladaPor={cita.canceladaPor} />
+                  <EstadoCita
+                    estado={cita.estado}
+                    canceladaPor={cita.canceladaPor}
+                    yaPaso={
+                      ['pendiente', 'confirmada'].includes(cita.estado)
+                      && citaHorarioYaPaso(cita.fecha, cita.horaFin, marca?.zonaHoraria)
+                    }
+                  />
                 </li>
               ))}
             </ul>

@@ -25,6 +25,7 @@ export function mapearCitaAdmin(fila) {
     horaFin: normalizarHoraSql(fila.hora_fin),
     estado: fila.estado,
     canceladaPor: fila.cancelada_por ?? null,
+    confirmadaPrestacion: Boolean(Number(fila.confirmada_prestacion)),
     notasInternas: fila.notas_internas,
     cliente: {
       id: fila.cliente_id_ref ?? fila.cliente_id,
@@ -50,6 +51,7 @@ export function mapearClienteAdmin(fila) {
     telefono: fila.telefono,
     correo: fila.correo,
     notas: fila.notas,
+    inasistencias: Number(fila.inasistencias ?? 0),
     createdAt: fila.created_at,
   };
 }

@@ -4,12 +4,21 @@ import DisenosGaleriaCita from '../disenos_galeria_cita/DisenosGaleriaCita';
 import '../../../estilos/compartido/cita_en_curso/cita_en_curso.css';
 import '../../../estilos/componentes/tarjeta_cita_admin/tarjeta_cita_admin.css';
 
-export default function TarjetaCitaAdmin({ cita, enCurso = false, onConfirmar, onCancelar, onAtender }) {
+export default function TarjetaCitaAdmin({
+  cita,
+  enCurso = false,
+  yaPaso = false,
+  onConfirmar,
+  onCancelar,
+  onAtender,
+}) {
+  const sePuedeGestionar = cita.estado !== 'cancelada' && cita.estado !== 'completada';
+
   return (
     <article
       className={`tarjeta-cita-admin tarjeta-cita-admin--${cita.estado}${
         enCurso ? ' cita-en-curso' : ''
-      }`}
+      }${yaPaso && sePuedeGestionar ? ' tarjeta-cita-admin--ya-paso' : ''}`}
     >
       <div className="tarjeta-cita-admin__hora">
         <strong>{cita.horaInicio}</strong>
@@ -20,7 +29,7 @@ export default function TarjetaCitaAdmin({ cita, enCurso = false, onConfirmar, o
         <p>{cita.servicio.nombre} · {formatearPrecio(cita.servicio.precio)}</p>
         <p className="tarjeta-cita-admin__tel">{cita.cliente.telefono}</p>
         <div className="tarjeta-cita-admin__estado-fila">
-          <EstadoCita estado={cita.estado} canceladaPor={cita.canceladaPor} />
+          <EstadoCita estado={cita.estado} canceladaPor={cita.canceladaPor} yaPaso={yaPaso} />
           {enCurso && <span className="cita-en-curso__etiqueta">En curso</span>}
         </div>
         {cita.notasInternas && (
@@ -28,7 +37,7 @@ export default function TarjetaCitaAdmin({ cita, enCurso = false, onConfirmar, o
         )}
         <DisenosGaleriaCita disenos={cita.disenosGaleria} variante="compacta" />
       </div>
-      {cita.estado !== 'cancelada' && cita.estado !== 'completada' && (
+      {sePuedeGestionar && (
         <div className="tarjeta-cita-admin__acciones">
           {onAtender && (
             <button
@@ -36,17 +45,17 @@ export default function TarjetaCitaAdmin({ cita, enCurso = false, onConfirmar, o
               className="tarjeta-cita-admin__atender"
               onClick={() => onAtender(cita)}
             >
-              Atender ahora
+              Atender cita
             </button>
           )}
-          {cita.estado === 'pendiente' && onConfirmar && (
+          {cita.estado === 'pendiente' && onConfirmar && !yaPaso && (
             <button type="button" onClick={() => onConfirmar(cita)}>
               Confirmar
             </button>
           )}
           {onCancelar && (
             <button type="button" className="tarjeta-cita-admin__cancelar" onClick={() => onCancelar(cita)}>
-              Cancelar
+              {yaPaso ? 'No asistio' : 'Cancelar'}
             </button>
           )}
         </div>

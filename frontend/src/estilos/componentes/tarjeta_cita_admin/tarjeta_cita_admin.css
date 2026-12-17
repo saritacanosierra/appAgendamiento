@@ -13,6 +13,10 @@
   opacity: 0.55;
 }
 
+.tarjeta-cita-admin--ya-paso {
+  border-color: color-mix(in srgb, #546e7a 35%, var(--color-borde));
+}
+
 .tarjeta-cita-admin__hora {
   display: flex;
   flex-direction: column;
@@ -74,7 +78,7 @@
 
 .tarjeta-cita-admin__atender {
   flex: 1 1 100%;
-  min-height: 44px !important;
+  min-height: 48px !important;
   background: linear-gradient(
     135deg,
     var(--color-principal),

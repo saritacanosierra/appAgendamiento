@@ -227,7 +227,12 @@ export function puedeCancelarCitaPublica(fecha, horaInicio, zona = ZONA_HORARIA_
   return minutosHastaInicioCita(fecha, horaInicio, zona) > 0;
 }
 
-/** true si el servicio ya termino (para marcar como completada/atendida). */
+/** true si la hora de inicio ya llego o paso. */
+export function citaServicioYaInicio(fecha, horaInicio, zona = ZONA_HORARIA_DEFECTO, ahora = new Date()) {
+  return minutosHastaInicioCita(fecha, horaInicio, zona, ahora) <= 0;
+}
+
+/** true si el horario del servicio ya termino. */
 export function citaServicioYaFinalizo(fecha, horaFin, zona = ZONA_HORARIA_DEFECTO) {
   return minutosHastaInicioCita(fecha, horaFin, zona) <= 0;
 }

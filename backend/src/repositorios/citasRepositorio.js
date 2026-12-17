@@ -175,19 +175,14 @@ export class ReservaRepositorio {
     return resultado.affectedRows > 0;
   }
 
-  /** Citas no confirmadas cuyo horario ya paso → completada automatica (sin facturacion). */
-  async marcarPasadasComoCompletadas(marcaId = null, corte = null) {
-    const usaReloj = Boolean(corte?.fecha && corte?.hora);
-    const fechaExpr = usaReloj ? '?' : 'CURDATE()';
-    const horaExpr = usaReloj ? '?' : 'CURTIME()';
-    let sql = `UPDATE citas SET estado = 'completada'
-       WHERE estado IN ('pendiente', 'confirmada')
-         AND confirmada_prestacion = 0
-         AND (
-           fecha < ${fechaExpr}
-           OR (fecha = ${fechaExpr} AND hora_fin <= ${horaExpr})
-         )`;
-    const params = usaReloj ? [corte.fecha, corte.fecha, corte.hora] : [];
+  /**
+   * Reabre citas que se cerraron solas al pasar la hora.
+   * Solo cuenta como atendida la que se cierra con Atender cita.
+   */
+  async reabrirCitasSinPrestacion(marcaId = null) {
+    let sql = `UPDATE citas SET estado = 'confirmada'
+       WHERE estado = 'completada' AND confirmada_prestacion = 0`;
+    const params = [];
 
     if (marcaId) {
       sql += ' AND marca_id = ?';
@@ -339,7 +334,12 @@ export class ClienteRepositorio {
   }
 
   async listarPorMarca(marcaId, busqueda = '') {
-    let sql = `SELECT id, marca_id, nombre, telefono, correo, notas, created_at
+    let sql = `SELECT id, marca_id, nombre, telefono, correo, notas, created_at,
+                      (SELECT COUNT(*) FROM citas c
+                        WHERE c.cliente_id = clientes.id
+                          AND c.marca_id = clientes.marca_id
+                          AND c.estado = 'cancelada'
+                          AND c.cancelada_por = 'inasistencia') AS inasistencias
                FROM clientes WHERE marca_id = ? AND activo = 1`;
     const params = [marcaId];
 

@@ -5,42 +5,61 @@ import {
   InputTexto,
   MensajeError,
   SelectorFecha,
+  SelectorHora,
 } from '../../../compartido/componentes';
+import { useAuth } from '../../../aplicacion/proveedores/ProveedorAuth';
 import { listarClientes } from '../../../modulos/clientes/servicios/clientesServicio';
 import { obtenerServiciosAdmin } from '../../../modulos/reservas/servicios/serviciosServicio';
+import { listarEstilistasAdmin } from '../../../modulos/reservas/servicios/estilistasServicio';
+import { obtenerDisponibilidad } from '../../../modulos/reservas/servicios/reservasServicio';
 import { crearCita } from '../../../modulos/agenda/servicios/agendaServicio';
+import { formatearFechaLegible } from '../../../modulos/reservas/utilidades/calendarioCliente';
 import '../../../estilos/componentes/formulario_cita_admin/formulario_cita_admin.css';
 
 export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar, zona }) {
+  const { marca } = useAuth();
+  const marcaId = marca?.id;
   const [servicios, setServicios] = useState([]);
   const [clientes, setClientes] = useState([]);
+  const [estilistas, setEstilistas] = useState([]);
   const [cargandoDatos, setCargandoDatos] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
 
   const [servicioId, setServicioId] = useState('');
+  const [estilistaId, setEstilistaId] = useState('');
   const [modoCliente, setModoCliente] = useState('existente');
   const [clienteId, setClienteId] = useState('');
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
   const [fecha, setFecha] = useState(fechaInicial);
-  const [horaInicio, setHoraInicio] = useState('10:00');
+  const [horaInicio, setHoraInicio] = useState('');
+  const [horarios, setHorarios] = useState([]);
+  const [mensajeHorarios, setMensajeHorarios] = useState('');
+  const [cargandoHorarios, setCargandoHorarios] = useState(false);
   const [notasInternas, setNotasInternas] = useState('');
+
+  const requiereEstilista = estilistas.length > 0;
+  const servicioElegido = servicios.find((s) => String(s.id) === String(servicioId));
 
   useEffect(() => {
     setFecha(fechaInicial);
+    setHoraInicio('');
   }, [fechaInicial]);
 
   useEffect(() => {
     async function cargar() {
       setCargandoDatos(true);
       try {
-        const [sv, cl] = await Promise.all([
-          obtenerServiciosAdmin(),
+        const [sv, cl, equipo] = await Promise.all([
+          obtenerServiciosAdmin('marca'),
           listarClientes(''),
+          listarEstilistasAdmin().catch(() => []),
         ]);
-        setServicios(sv.filter((s) => s.activo));
-        setClientes(cl);
+        const activos = (Array.isArray(sv) ? sv : []).filter((s) => s.activo && s.tipo !== 'adicional');
+        setServicios(activos);
+        setClientes(Array.isArray(cl) ? cl : []);
+        setEstilistas((Array.isArray(equipo) ? equipo : []).filter((item) => item.activo));
       } catch (err) {
         setError(err.message);
       } finally {
@@ -50,8 +69,57 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
     cargar();
   }, []);
 
+  useEffect(() => {
+    if (estilistas.length === 1 && !estilistaId) {
+      setEstilistaId(String(estilistas[0].id));
+    }
+  }, [estilistas, estilistaId]);
+
+  useEffect(() => {
+    if (!marcaId || !servicioId || !fecha || (requiereEstilista && !estilistaId)) {
+      setHorarios([]);
+      setHoraInicio('');
+      setMensajeHorarios('');
+      return undefined;
+    }
+
+    let vigente = true;
+    setCargandoHorarios(true);
+    setMensajeHorarios('');
+    obtenerDisponibilidad(marcaId, servicioId, fecha, estilistaId || null)
+      .then((datos) => {
+        if (!vigente) return;
+        const lista = datos.horarios ?? [];
+        setHorarios(lista);
+        setMensajeHorarios(datos.mensaje ?? '');
+        setHoraInicio((previa) => (previa && lista.includes(previa) ? previa : ''));
+      })
+      .catch((err) => {
+        if (!vigente) return;
+        setHorarios([]);
+        setHoraInicio('');
+        setMensajeHorarios(err.message || 'No se pudieron cargar los horarios.');
+      })
+      .finally(() => {
+        if (vigente) setCargandoHorarios(false);
+      });
+
+    return () => {
+      vigente = false;
+    };
+  }, [marcaId, servicioId, fecha, estilistaId, requiereEstilista]);
+
   async function manejarEnviar(e) {
     e.preventDefault();
+    if (!horaInicio) {
+      setError('Elige un horario libre de la lista.');
+      return;
+    }
+    if (requiereEstilista && !estilistaId) {
+      setError('Elige con quien sera la cita.');
+      return;
+    }
+
     setEnviando(true);
     setError(null);
 
@@ -63,6 +131,8 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
       notas_internas: notasInternas.trim() || null,
     };
 
+    if (estilistaId) payload.estilista_id = Number(estilistaId);
+
     if (modoCliente === 'existente') {
       payload.cliente_id = Number(clienteId);
     } else {
@@ -72,7 +142,7 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
 
     try {
       await crearCita(payload);
-      onCreada?.();
+      onCreada?.(fecha);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -84,9 +154,14 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
     return <p className="formulario-cita-admin__cargando">Cargando datos...</p>;
   }
 
+  const listoParaHorarios = Boolean(servicioId && fecha && (!requiereEstilista || estilistaId));
+
   return (
     <form className="formulario-cita-admin" onSubmit={manejarEnviar}>
       <h2>Nueva cita</h2>
+      <p className="formulario-cita-admin__ayuda">
+        Elige el servicio y el dia. Solo aparecen las horas libres, igual que en la reserva de la clienta.
+      </p>
 
       {error && <MensajeError mensaje={error} />}
 
@@ -105,6 +180,24 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
           ))}
         </select>
       </CampoFormulario>
+
+      {requiereEstilista && (
+        <CampoFormulario etiqueta="Profesional" id="cita-estilista" requerido>
+          <select
+            id="cita-estilista"
+            value={estilistaId}
+            onChange={(e) => setEstilistaId(e.target.value)}
+            required
+          >
+            <option value="">Selecciona una profesional</option>
+            {estilistas.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.nombre}
+              </option>
+            ))}
+          </select>
+        </CampoFormulario>
+      )}
 
       <fieldset className="formulario-cita-admin__cliente">
         <legend>Cliente</legend>
@@ -169,17 +262,38 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
         )}
       </fieldset>
 
-      <div className="formulario-cita-admin__fila">
+      <div className="formulario-cita-admin__calendario">
         <SelectorFecha valor={fecha} onChange={setFecha} etiqueta="Fecha" zona={zona} />
-        <CampoFormulario etiqueta="Hora inicio" id="cita-hora" requerido>
-          <input
-            id="cita-hora"
-            type="time"
-            value={horaInicio}
-            onChange={(e) => setHoraInicio(e.target.value)}
-            required
+      </div>
+
+      <div className="formulario-cita-admin__horarios">
+        {!servicioId && (
+          <p className="formulario-cita-admin__hint">Elige un servicio para ver las horas libres.</p>
+        )}
+        {servicioId && requiereEstilista && !estilistaId && (
+          <p className="formulario-cita-admin__hint">Elige una profesional para ver las horas libres.</p>
+        )}
+        {listoParaHorarios && cargandoHorarios && (
+          <p className="formulario-cita-admin__hint">Buscando horarios...</p>
+        )}
+        {listoParaHorarios && !cargandoHorarios && horarios.length === 0 && (
+          <p className="formulario-cita-admin__hint">
+            {mensajeHorarios
+              || `No hay horarios disponibles para ${formatearFechaLegible(fecha)}. Elige otro dia.`}
+          </p>
+        )}
+        {listoParaHorarios && !cargandoHorarios && horarios.length > 0 && (
+          <SelectorHora
+            valor={horaInicio}
+            onChange={setHoraInicio}
+            opciones={horarios}
+            etiqueta={
+              servicioElegido
+                ? `Horarios libres · ${servicioElegido.nombre}`
+                : 'Horarios disponibles'
+            }
           />
-        </CampoFormulario>
+        )}
       </div>
 
       <CampoFormulario etiqueta="Notas internas" id="cita-notas">
@@ -194,7 +308,10 @@ export default function FormularioCitaAdmin({ fechaInicial, onCreada, onCancelar
         <BotonPrincipal variante="texto" tipo="button" onClick={onCancelar}>
           Cancelar
         </BotonPrincipal>
-        <BotonPrincipal tipo="submit" deshabilitado={enviando || servicios.length === 0}>
+        <BotonPrincipal
+          tipo="submit"
+          deshabilitado={enviando || servicios.length === 0 || !horaInicio}
+        >
           {enviando ? 'Guardando...' : 'Crear cita'}
         </BotonPrincipal>
       </div>

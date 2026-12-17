@@ -52,7 +52,8 @@ export async function eliminarCitaAdmin(req, res) {
   const citaId = entero(req.params.id);
   if (!citaId) return respuestaError(res, 'ID invalido.', 422);
 
-  const resultado = await citaServicio.cancelarCita(req.marcaId, citaId);
+  const inasistencia = ['1', 'true', 'si'].includes(String(req.query.inasistencia ?? '').toLowerCase());
+  const resultado = await citaServicio.cancelarCita(req.marcaId, citaId, { inasistencia });
 
   if (resultado.error) {
     return respuestaError(res, resultado.error, resultado.codigoHttp ?? 400);

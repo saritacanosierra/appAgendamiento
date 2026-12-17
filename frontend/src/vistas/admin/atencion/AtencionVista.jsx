@@ -357,6 +357,7 @@ export default function AtencionVista() {
         <div className="atencion-vista__layout">
           <ColaCitasAtencion
             datos={datos}
+            zona={zona}
             citaSeleccionada={citaSeleccionada}
             cronometro={cronometro}
             mostrarAtendidas={mostrarAtendidas}

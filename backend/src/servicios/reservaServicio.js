@@ -598,7 +598,7 @@ export class ReservaServicio {
     if (!operativa.ok) return { error: operativa.error, codigoHttp: operativa.codigoHttp };
 
     const corte = corteDeFila(marca);
-    await this.reservaRepo.marcarPasadasComoCompletadas(marcaId, corte);
+    await this.reservaRepo.reabrirCitasSinPrestacion(marcaId);
 
     const auth = await this.clientePerfil.autenticarCliente(marcaId, tel);
     if (auth.error) return auth;
@@ -661,7 +661,7 @@ export class ReservaServicio {
 
   async cancelarReservaPublica(marcaId, codigo, telefono) {
     const corte = await corteDeMarcaId(marcaId);
-    await this.reservaRepo.marcarPasadasComoCompletadas(marcaId, corte);
+    await this.reservaRepo.reabrirCitasSinPrestacion(marcaId);
 
     const acceso = await this.verificarAccesoCita(codigo, telefono, marcaId);
     if (acceso.error) return acceso;

@@ -53,12 +53,12 @@ Autenticacion admin: cabecera `Authorization: Bearer <token>`
 | POST | `/api/admin/subidas/equipo` | Si | Foto de una profesional (multipart, campo `archivo`) |
 | POST | `/api/admin/servicios` | Si | Crear servicio |
 | PUT | `/api/admin/servicios/{id}` | Si | Actualizar servicio |
-| GET | `/api/admin/agenda` | Si | Vista agenda (`?fecha=&vista=dia\|semana`) |
+| GET | `/api/admin/agenda` | Si | Vista agenda (`?fecha=&vista=dia\|semana`). Una cita cuyo horario ya paso sigue pendiente o confirmada. Completada solo despues de Atender cita |
 | GET | `/api/admin/citas` | Si | Listar citas (`?fecha=&estado=`) |
-| POST | `/api/admin/citas` | Si | Crear cita manual |
+| POST | `/api/admin/citas` | Si | Crear cita manual. La hora debe estar libre para ese servicio. Si la marca tiene equipo activo, envia `estilista_id` |
 | PUT | `/api/admin/citas/{id}` | Si | Actualizar cita (estado, horario, notas) |
-| DELETE | `/api/admin/citas/{id}` | Si | Cancelar cita |
-| GET | `/api/admin/clientes` | Si | Listar clientes (`?busqueda=`). Cada una trae sus puntos totales y los que faltan para el premio |
+| DELETE | `/api/admin/citas/{id}` | Si | Cancelar cita. Si la hora de inicio ya llego, o si viene `?inasistencia=1`, queda como cancelada por inasistencia y libera el horario |
+| GET | `/api/admin/clientes` | Si | Listar clientes (`?busqueda=`). Cada una trae sus puntos totales, los que faltan para el premio y el conteo de inasistencias |
 | POST | `/api/admin/clientes/{id}/premio` | Si | Marca el premio como entregado. Reinicia el conteo del descuento y conserva el total de puntos |
 | POST | `/api/admin/clientes` | Si | Registrar cliente |
 | POST | `/api/reservas/actualizar-celular` | No | Cambia el celular de la clienta y conserva citas, favoritos y disenos (`telefono_actual`, `telefono_nuevo`, `marca_id`) |
@@ -109,6 +109,7 @@ Content-Type: application/json
 {
   "servicio_id": 1,
   "cliente_id": 3,
+  "estilista_id": 2,
   "fecha": "2026-06-25",
   "hora_inicio": "14:00",
   "estado": "confirmada",
@@ -234,7 +235,7 @@ Guia de configuracion: `documentacion/google_calendar.md`.
 
 | Metodo | Ruta | Auth | Descripcion |
 |--------|------|------|-------------|
-| GET | `/api/admin/reportes` | Si | Resumen del periodo (`?desde=YYYY-MM-DD&hasta=YYYY-MM-DD`) |
+| GET | `/api/admin/reportes` | Si | Resumen del periodo (`?desde=YYYY-MM-DD&hasta=YYYY-MM-DD`). Completada e ingreso realizado cuentan solo citas atendidas (`confirmada_prestacion = 1`) |
 
 Si no se envian fechas, usa el mes calendario actual. Rango maximo: 366 dias.
 

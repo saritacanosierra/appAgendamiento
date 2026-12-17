@@ -19,13 +19,15 @@ import { esFechaValida, esHoraValida } from '../utilidades/fechaHora.js';
 import { requerido, telefono, email, validar } from '../utilidades/validador.js';
 import { texto, entero } from '../utilidades/sanitizador.js';
 import { premioPuntosServicio } from './premioPuntosServicio.js';
-import { normalizarHora, sumarMinutosAHora, nombreDiaDesdeFecha, normalizarHorariosMarca, horarioPermitidoParaCita } from '../utilidades/horarios.js';
+import { ReservaServicio } from './reservaServicio.js';
+import { EstilistaRepositorio } from '../repositorios/estilistaRepositorio.js';
+import { normalizarHora, sumarMinutosAHora, nombreDiaDesdeFecha, normalizarHorariosMarca, horarioPermitidoParaCita, citaServicioYaInicio } from '../utilidades/horarios.js';
 import { parsearJsonCampo } from '../utilidades/mapeador.js';
 import { adquirirCandadoAgendaDia } from '../utilidades/candadoAgenda.js';
 import { corteDeMarcaId } from '../utilidades/relojMarca.js';
 
 const ESTADOS_VALIDOS = ['pendiente', 'confirmada', 'cancelada', 'completada'];
-const CANCELADA_POR_VALIDOS = ['admin', 'cliente'];
+const CANCELADA_POR_VALIDOS = ['admin', 'cliente', 'inasistencia'];
 
 export class AdminCitaServicio {
   constructor(deps = {}) {
@@ -36,11 +38,12 @@ export class AdminCitaServicio {
     this.solicitudRepo = deps.solicitudRepo ?? new SolicitudReagendamientoRepositorio();
     this.seleccionRepo = deps.seleccionRepo ?? new CitaDisenosGaleriaRepositorio();
     this.seleccionTelefonoRepo = deps.seleccionTelefonoRepo ?? new SeleccionesGaleriaTelefonoRepositorio();
+    this.estilistaRepo = deps.estilistaRepo ?? new EstilistaRepositorio();
+    this.reservaServicio = deps.reservaServicio ?? new ReservaServicio();
   }
 
   async listarCitas(marcaId, filtros = {}) {
-    const corte = await corteDeMarcaId(marcaId);
-    await this.citaRepo.marcarPasadasComoCompletadas(marcaId, corte);
+    await this.citaRepo.reabrirCitasSinPrestacion(marcaId);
     const filas = await this.citaRepo.listarPorMarca(marcaId, filtros);
     const citas = filas.map(mapearCitaAdmin);
     return adjuntarDisenosGaleriaACitas(citas, marcaId, this.seleccionRepo);
@@ -144,6 +147,40 @@ export class AdminCitaServicio {
       }
     }
 
+    const activas = await this.estilistaRepo.listarActivos(marcaId);
+    const estilistaIdPedido = entero(datos.estilista_id ?? datos.estilistaId);
+    let estilistaId = null;
+    if (activas.length > 0) {
+      if (!estilistaIdPedido) {
+        return {
+          error: 'Elige una estilista.',
+          errores: { estilista_id: 'Elige una estilista para continuar.' },
+          codigoHttp: 422,
+        };
+      }
+      if (!activas.some((fila) => Number(fila.id) === Number(estilistaIdPedido))) {
+        return {
+          error: 'La estilista no esta disponible en esta marca.',
+          errores: { estilista_id: 'Elige una estilista de la lista.' },
+          codigoHttp: 422,
+        };
+      }
+      estilistaId = estilistaIdPedido;
+    }
+
+    const disponibilidad = await this.reservaServicio.obtenerDisponibilidad(
+      marcaId,
+      servicioId,
+      fecha,
+      estilistaId
+    );
+    if (disponibilidad.error) {
+      return disponibilidad;
+    }
+    if (!disponibilidad.horarios.includes(horaInicio)) {
+      return { error: 'Horario no disponible.', codigoHttp: 409 };
+    }
+
     const conexion = await pool.getConnection();
 
     try {
@@ -152,7 +189,7 @@ export class AdminCitaServicio {
       await adquirirCandadoAgendaDia(conexion, {
         marcaId,
         fecha,
-        estilistaId: null,
+        estilistaId,
       });
 
       const solapa = await this.citaRepo.existeSolapamiento(
@@ -160,7 +197,9 @@ export class AdminCitaServicio {
         marcaId,
         fecha,
         horaInicio,
-        horaFin
+        horaFin,
+        null,
+        estilistaId
       );
 
       if (solapa) {
@@ -172,6 +211,7 @@ export class AdminCitaServicio {
         marcaId,
         clienteId: idCliente,
         servicioId,
+        estilistaId,
         codigoConfirmacion: generarCodigoConfirmacion(),
         fecha,
         horaInicio,
@@ -357,9 +397,22 @@ export class AdminCitaServicio {
     }
   }
 
-  async cancelarCita(marcaId, citaId) {
+  async cancelarCita(marcaId, citaId, { inasistencia = false } = {}) {
+    const citaActual = await this.citaRepo.buscarPorId(marcaId, citaId);
+    if (!citaActual) return { error: 'Cita no encontrada.', codigoHttp: 404 };
+
+    if (!['pendiente', 'confirmada'].includes(citaActual.estado)) {
+      return { error: 'Esta cita ya no se puede cancelar.', codigoHttp: 409 };
+    }
+
+    const fecha = formatearFecha(citaActual.fecha);
+    const horaInicio = normalizarHora(String(citaActual.hora_inicio));
+    const corte = await corteDeMarcaId(marcaId);
+    const yaInicio = citaServicioYaInicio(fecha, horaInicio, corte.zona);
+    const canceladaPor = inasistencia || yaInicio ? 'inasistencia' : 'admin';
+
     await this.solicitudRepo.rechazarPendientesDeCita(null, marcaId, citaId);
-    return this.actualizarCita(marcaId, citaId, { estado: 'cancelada', canceladaPor: 'admin' });
+    return this.actualizarCita(marcaId, citaId, { estado: 'cancelada', canceladaPor });
   }
 }
 

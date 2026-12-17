@@ -1,11 +1,12 @@
 import IconoApp from '../../../compartido/componentes/icono_app/IconoApp';
 import { EstadoCita } from '../../../compartido/componentes';
-import { formatearHoraLegible } from '../../../modulos/reservas/utilidades/calendarioCliente';
+import { formatearHoraLegible, citaHorarioYaPaso } from '../../../modulos/reservas/utilidades/calendarioCliente';
 import { formatearPrecio } from '../../../compartido/utilidades/temaMarca';
 import { citaPermiteEstadoEnCurso } from '../../../modulos/atencion/hooks/useCronometro';
 
 export default function ColaCitasAtencion({
   datos,
+  zona,
   citaSeleccionada,
   cronometro,
   mostrarAtendidas,
@@ -103,7 +104,11 @@ export default function ColaCitasAtencion({
                       <span className="atencion-vista__cita-cliente">{cita.cliente.nombre}</span>
                       <span className="atencion-vista__cita-servicio">{cita.servicio.nombre}</span>
                       <div className="atencion-vista__cita-meta">
-                        <EstadoCita estado={cita.estado} canceladaPor={cita.canceladaPor} />
+                        <EstadoCita
+                          estado={cita.estado}
+                          canceladaPor={cita.canceladaPor}
+                          yaPaso={citaHorarioYaPaso(cita.fecha, cita.horaFin, zona)}
+                        />
                         {enCurso && (
                           <span className="cita-en-curso__etiqueta">En curso</span>
                         )}

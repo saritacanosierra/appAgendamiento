@@ -254,6 +254,13 @@ export default function ClientesVista() {
                   <span>{c.telefono}</span>
                   {c.correo && <span>{c.correo}</span>}
                   {c.notas && <span className="clientes-vista__item-notas">{c.notas}</span>}
+                  {c.inasistencias > 0 && (
+                    <span className="clientes-vista__inasistencias">
+                      {c.inasistencias === 1
+                        ? '1 inasistencia'
+                        : `${c.inasistencias} inasistencias`}
+                    </span>
+                  )}
                   {c.premio && (
                     <span>
                       {c.premio.puntosTotales} puntos en total

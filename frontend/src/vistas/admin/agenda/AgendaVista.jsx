@@ -12,7 +12,11 @@ import {
 import { useAuth } from '../../../aplicacion/proveedores/ProveedorAuth';
 import { useAvisos } from '../../../aplicacion/proveedores/ProveedorAvisos';
 import { RUTAS_ADMIN } from '../../../compartido/constantes';
-import { fechaHoyEnZona } from '../../../modulos/reservas/utilidades/calendarioCliente';
+import {
+  fechaHoyEnZona,
+  citaHorarioYaPaso,
+  citaYaComenzo,
+} from '../../../modulos/reservas/utilidades/calendarioCliente';
 import FormularioCitaAdmin from '../../../componentes/admin/formulario_cita_admin/FormularioCitaAdmin';
 import TarjetaCitaAdmin from '../../../componentes/admin/tarjeta_cita_admin/TarjetaCitaAdmin';
 import { emitirActualizacionNotificaciones } from '../../../componentes/admin/campana_notificaciones/CampanaNotificacionesAdmin';
@@ -152,13 +156,17 @@ export default function AgendaVista() {
     }
   }
 
-  async function ejecutarCancelarCita(cita) {
+  async function ejecutarCancelarCita(cita, inasistencia = false) {
     try {
-      await cancelarCita(cita.id);
+      await cancelarCita(cita.id, { inasistencia });
       limpiarCronometroSiEsCita(cita.id);
       cargar();
       emitirActualizacionNotificaciones();
-      avisos.info(`La cita de ${cita.cliente.nombre} fue cancelada.`);
+      avisos.info(
+        inasistencia
+          ? `Quedo registrada la inasistencia de ${cita.cliente.nombre}. El espacio queda libre.`
+          : `La cita de ${cita.cliente.nombre} fue cancelada.`
+      );
     } catch (err) {
       setModalMensaje({
         titulo: 'Error',
@@ -201,13 +209,16 @@ export default function AgendaVista() {
   }
 
   function pedirCancelarCita(cita) {
+    const inasistencia = citaYaComenzo(cita.fecha, cita.horaInicio, zona);
     setModalConfirmacion({
-      titulo: 'Cancelar cita',
-      mensaje: `¿Cancelar la cita de ${cita.cliente.nombre} el ${cita.fecha} a las ${cita.horaInicio}?`,
-      textoConfirmar: 'Cancelar cita',
+      titulo: inasistencia ? 'Registrar inasistencia' : 'Cancelar cita',
+      mensaje: inasistencia
+        ? `¿${cita.cliente.nombre} no asistio y no aviso a tiempo? Se registra la falta y el horario queda libre.`
+        : `¿Cancelar la cita de ${cita.cliente.nombre} el ${cita.fecha} a las ${cita.horaInicio}?`,
+      textoConfirmar: inasistencia ? 'Registrar inasistencia' : 'Cancelar cita',
       onConfirmar: () => {
         setModalConfirmacion(null);
-        ejecutarCancelarCita(cita);
+        ejecutarCancelarCita(cita, inasistencia);
       },
     });
   }
@@ -272,9 +283,13 @@ export default function AgendaVista() {
         <FormularioCitaAdmin
           fechaInicial={fecha}
           zona={zona}
-          onCreada={() => {
+          onCreada={(fechaCita) => {
             setMostrarFormCita(false);
-            cargar();
+            if (fechaCita && fechaCita !== fecha) {
+              setFecha(fechaCita);
+            } else {
+              cargar();
+            }
             emitirActualizacionNotificaciones();
             avisos.exito('La nueva cita se agrego a la agenda.');
           }}
@@ -333,19 +348,21 @@ export default function AgendaVista() {
         </section>
       )}
 
-      <div className="agenda-vista__navegacion">
-        <div className="agenda-vista__calendario">
-          <SelectorFecha valor={fecha} onChange={setFecha} etiqueta="Fecha" zona={zona} />
+      {!mostrarFormCita && (
+        <div className="agenda-vista__navegacion">
+          <div className="agenda-vista__calendario">
+            <SelectorFecha valor={fecha} onChange={setFecha} etiqueta="Fecha" zona={zona} />
+          </div>
+          <div className="agenda-vista__navegacion-botones">
+            <BotonPrincipal variante="texto" onClick={() => cambiarDia(vista === 'dia' ? -1 : -7)}>
+              ← Anterior
+            </BotonPrincipal>
+            <BotonPrincipal variante="texto" onClick={() => cambiarDia(vista === 'dia' ? 1 : 7)}>
+              Siguiente →
+            </BotonPrincipal>
+          </div>
         </div>
-        <div className="agenda-vista__navegacion-botones">
-          <BotonPrincipal variante="texto" onClick={() => cambiarDia(vista === 'dia' ? -1 : -7)}>
-            ← Anterior
-          </BotonPrincipal>
-          <BotonPrincipal variante="texto" onClick={() => cambiarDia(vista === 'dia' ? 1 : 7)}>
-            Siguiente →
-          </BotonPrincipal>
-        </div>
-      </div>
+      )}
 
       {agenda?.resumen && (
         <div className="agenda-vista__resumen">
@@ -376,6 +393,10 @@ export default function AgendaVista() {
                 <TarjetaCitaAdmin
                   cita={cita}
                   enCurso={cita.id === citaIdEnCurso}
+                  yaPaso={
+                    ['pendiente', 'confirmada'].includes(cita.estado)
+                    && citaHorarioYaPaso(cita.fecha, cita.horaFin, zona)
+                  }
                   onConfirmar={confirmarCita}
                   onCancelar={pedirCancelarCita}
                   onAtender={irAtenderCita}
