@@ -2,6 +2,11 @@ import { publicidadServicio } from '../servicios/publicidadServicio.js';
 import { respuestaExito, respuestaError } from '../utilidades/respuestaJson.js';
 import { entero } from '../utilidades/sanitizador.js';
 
+export async function listarPublicidadInicio(_req, res) {
+  const anuncio = await publicidadServicio.listarInicio();
+  return respuestaExito(res, { anuncio }, 'Publicidad del inicio');
+}
+
 export async function listarPublicidadPublica(req, res) {
   const publicacionId = entero(req.query.publicacion_id);
   const anuncios = await publicidadServicio.listarPorPublicacion(publicacionId);

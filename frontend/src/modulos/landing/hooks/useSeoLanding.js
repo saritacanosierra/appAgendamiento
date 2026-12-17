@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
 import {
+  ALT_COMPARTIR,
   DESCRIPCION_SEO,
   IMAGEN_COMPARTIR,
-  ALT_COMPARTIR,
-  PREGUNTAS,
   TITULO_SEO,
 } from '../datos/contenidoLanding';
 
@@ -51,39 +50,6 @@ export function useSeoLanding() {
       document.head.appendChild(canonico);
     }
     canonico.setAttribute('href', `${window.location.origin}/`);
-
-    const script = document.createElement('script');
-    script.id = 'seo-landing-jsonld';
-    script.type = 'application/ld+json';
-    script.textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'SoftwareApplication',
-          name: 'Agenda',
-          applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Web',
-          description: DESCRIPCION_SEO,
-          offers: {
-            '@type': 'Offer',
-            price: '25000',
-            priceCurrency: 'COP',
-            description: 'Plan mensual después de 8 días gratis',
-          },
-        },
-        {
-          '@type': 'FAQPage',
-          mainEntity: PREGUNTAS.map((item) => ({
-            '@type': 'Question',
-            name: item.pregunta,
-            acceptedAnswer: { '@type': 'Answer', text: item.respuesta },
-          })),
-        },
-      ],
-    }).replace(/</g, '\\u003c');
-    document.getElementById('seo-landing-jsonld')?.remove();
-    document.head.appendChild(script);
-
     document.title = TITULO_SEO;
 
     return () => {
@@ -91,7 +57,6 @@ export function useSeoLanding() {
       restaurar.forEach((volver) => volver());
       if (canonicoCreado) canonico.remove();
       else if (canonicoPrevio) canonico.setAttribute('href', canonicoPrevio);
-      script.remove();
     };
   }, []);
 }

@@ -24,3 +24,10 @@ export async function marcarTodasNotificacionesLeidas() {
   });
   return respuesta.datos;
 }
+
+export async function limpiarNotificaciones() {
+  const respuesta = await peticionAdmin('/admin/notificaciones', {
+    method: 'DELETE',
+  });
+  return respuesta.datos;
+}

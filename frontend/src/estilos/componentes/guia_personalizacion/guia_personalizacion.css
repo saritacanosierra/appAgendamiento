@@ -172,12 +172,50 @@
   line-height: 1.45;
 }
 
+.guia-tienda-paso__tope {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
 .guia-tienda-paso p.guia-tienda-paso__indice {
   color: var(--color-acento-superficie);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.guia-tienda-paso__cerrar,
+.guia-tienda-paso__reabrir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--color-borde-superficie);
+  border-radius: 50%;
+  background: var(--color-superficie);
+  color: var(--color-acento-superficie);
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guia-tienda-paso__barra {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: var(--espacio-sm);
 }
 
 .guia-tienda-paso__siguiente {

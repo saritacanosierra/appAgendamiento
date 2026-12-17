@@ -15,6 +15,34 @@ export class GaleriaRepositorio {
     return filas;
   }
 
+  async listarConTemporada(marcaId) {
+    const [filas] = await pool.execute(
+      `SELECT id, marca_id, estilista_id, titulo, imagen_ruta, categoria, temporada, colores_relacionados,
+              activo, orden_visualizacion, en_tendencia, created_at
+       FROM disenos_galeria
+       WHERE marca_id = ? AND activo = 1
+         AND temporada IS NOT NULL AND TRIM(temporada) <> ''
+       ORDER BY created_at DESC
+       LIMIT 2`,
+      [marcaId]
+    );
+    return filas;
+  }
+
+  async listarMasRecientes(marcaId, limite = 4) {
+    const tope = Math.min(Math.max(Number(limite) || 4, 1), 8);
+    const [filas] = await pool.execute(
+      `SELECT id, marca_id, estilista_id, titulo, imagen_ruta, categoria, temporada, colores_relacionados,
+              activo, orden_visualizacion, en_tendencia, created_at
+       FROM disenos_galeria
+       WHERE marca_id = ? AND activo = 1
+       ORDER BY created_at DESC
+       LIMIT ${tope}`,
+      [marcaId]
+    );
+    return filas;
+  }
+
   async listarActivosConEstilista(marcaId) {
     const [filas] = await pool.execute(
       `SELECT id, estilista_id, titulo, imagen_ruta

@@ -17,6 +17,7 @@ const VACIO = {
   enlaceUrl: '',
   imagen: '',
   activa: true,
+  enInicio: false,
   orden: 0,
   publicacionIds: [],
 };
@@ -61,6 +62,7 @@ export default function PublicidadPlataformaVista() {
       enlaceUrl: anuncio.enlaceUrl ?? '',
       imagen: anuncio.imagen ?? '',
       activa: anuncio.activa,
+      enInicio: Boolean(anuncio.enInicio),
       orden: anuncio.orden ?? 0,
       publicacionIds: anuncio.publicacionIds ?? [],
     });
@@ -90,6 +92,7 @@ export default function PublicidadPlataformaVista() {
         enlace_url: formulario.enlaceUrl,
         imagen,
         activa: formulario.activa,
+        en_inicio: formulario.enInicio,
         orden: Number(formulario.orden) || 0,
         publicacion_ids: formulario.publicacionIds,
       };
@@ -115,7 +118,7 @@ export default function PublicidadPlataformaVista() {
     <div className="publicidad-plataforma">
       <header className="publicidad-plataforma__cabecera">
         <h1>Publicidad del blog</h1>
-        <p>Puedes crear varias campañas. Cada una es una imagen que abre un enlace, o un enlace suelto, y eliges en qué publicaciones del blog aparece.</p>
+        <p>Puedes crear varias campañas. Márcala para el inicio de la clienta, o elige en qué publicaciones del blog aparece.</p>
       </header>
 
       {error && <MensajeError mensaje={error} />}
@@ -222,10 +225,18 @@ export default function PublicidadPlataformaVista() {
         <label className="publicidad-plataforma__check">
           <input
             type="checkbox"
+            checked={formulario.enInicio}
+            onChange={(e) => cambiar('enInicio', e.target.checked)}
+          />
+          Mostrar en el inicio de la clienta
+        </label>
+        <label className="publicidad-plataforma__check">
+          <input
+            type="checkbox"
             checked={formulario.activa}
             onChange={(e) => cambiar('activa', e.target.checked)}
           />
-          Visible en el blog
+          Visible
         </label>
         <BotonPrincipal tipo="submit" anchoCompleto deshabilitado={guardando}>
           {guardando ? 'Guardando...' : editandoId ? 'Guardar cambios' : 'Publicar anuncio'}
@@ -244,7 +255,7 @@ export default function PublicidadPlataformaVista() {
             <li key={anuncio.id} className="publicidad-plataforma__item">
               <div>
                 <strong>{anuncio.titulo}</strong>
-                <p>{anuncio.anunciante} · {anuncio.tipo === 'imagen' ? 'Imagen' : 'Enlace'} · {anuncio.publicacionIds?.length ?? 0} publicaciones</p>
+                <p>{anuncio.anunciante} · {anuncio.tipo === 'imagen' ? 'Imagen' : 'Enlace'} · {anuncio.enInicio ? 'Inicio de la clienta · ' : ''}{anuncio.publicacionIds?.length ?? 0} publicaciones</p>
                 <span>{anuncio.activa ? 'Visible' : 'Oculto'}</span>
               </div>
               <button type="button" onClick={() => editar(anuncio)}>Editar</button>

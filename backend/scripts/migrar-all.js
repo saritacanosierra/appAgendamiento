@@ -159,6 +159,11 @@ const MIGRACIONES = [
     nombre: 'Historial pago vs renovacion manual',
     ejecutar: (c) => ejecutarArchivoSql(c, '026_historial_suscripcion_manual.sql'),
   },
+  {
+    id: '027_publicidad_inicio',
+    nombre: 'Anuncio en el inicio de la clienta',
+    ejecutar: (c) => ejecutarArchivoSql(c, '027_publicidad_inicio.sql'),
+  },
 ];
 
 async function main() {

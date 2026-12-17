@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMarca } from '../../../aplicacion/proveedores/ProveedorMarca';
+import AnuncioInicio from '../../../componentes/publico/inicio/AnuncioInicio';
+import VitrinaInicio from '../../../componentes/publico/inicio/VitrinaInicio';
 import PortafolioEquipo from '../../../componentes/publico/portafolio_equipo/PortafolioEquipo';
 import {
   BotonPrincipal,
@@ -54,6 +56,9 @@ export default function InicioMarcaVista() {
       <BotonPrincipal to="/" variante="secundario" anchoCompleto>
         Conocer más acerca de la app
       </BotonPrincipal>
+
+      <VitrinaInicio marcaId={marca.id} slug={slug} />
+      <AnuncioInicio />
     </div>
   );
 }

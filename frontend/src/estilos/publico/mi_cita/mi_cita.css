@@ -158,6 +158,9 @@
 }
 
 .mi-cita__enlace-reservar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
   color: var(--color-acento);
   font-weight: 600;
 }

@@ -9,6 +9,19 @@ export function claveGuiaTienda(marcaId) {
   return `spa_unas_guia_tienda_${marcaId}`;
 }
 
+function claveGuiaPaso(marcaId, paso) {
+  return `spa_unas_guia_paso_${paso}_${marcaId}`;
+}
+
+function guiaPasoOculta(marcaId, paso) {
+  if (!marcaId || !paso) return false;
+  try {
+    return localStorage.getItem(claveGuiaPaso(marcaId, paso)) === 'oculta';
+  } catch {
+    return false;
+  }
+}
+
 export function guiaTiendaOculta(marcaId) {
   if (!marcaId) return false;
   try {
@@ -141,20 +154,64 @@ export default function GuiaPersonalizacion({
 
 export function AyudaPasoTienda({ paso }) {
   const { marcaActiva } = useAuth();
+  const marcaId = marcaActiva?.id;
   const [visible, setVisible] = useState(true);
   const indice = PASOS.findIndex((item) => item.id === paso);
   const actual = PASOS[indice];
   const siguiente = PASOS[indice + 1];
 
   useEffect(() => {
-    setVisible(!guiaTiendaOculta(marcaActiva?.id));
-  }, [marcaActiva?.id]);
+    setVisible(!guiaPasoOculta(marcaId, paso));
+  }, [marcaId, paso]);
 
-  if (!actual || !visible) return null;
+  function ocultar() {
+    try {
+      if (marcaId) localStorage.setItem(claveGuiaPaso(marcaId, paso), 'oculta');
+    } catch {
+      /* el navegador puede bloquear el almacenamiento */
+    }
+    setVisible(false);
+  }
+
+  function mostrar() {
+    try {
+      if (marcaId) localStorage.removeItem(claveGuiaPaso(marcaId, paso));
+    } catch {
+      /* el navegador puede bloquear el almacenamiento */
+    }
+    setVisible(true);
+  }
+
+  if (!actual) return null;
+
+  if (!visible) {
+    return (
+      <div className="guia-tienda-paso__barra">
+        <button
+          type="button"
+          className="guia-tienda-paso__reabrir"
+          onClick={mostrar}
+          aria-label="Ver la guía"
+        >
+          ?
+        </button>
+      </div>
+    );
+  }
 
   return (
     <aside className="guia-tienda-paso" aria-label={`Paso ${actual.numero} de 6`}>
-      <p className="guia-tienda-paso__indice">Paso {actual.numero} de 6</p>
+      <div className="guia-tienda-paso__tope">
+        <p className="guia-tienda-paso__indice">Paso {actual.numero} de 6</p>
+        <button
+          type="button"
+          className="guia-tienda-paso__cerrar"
+          onClick={ocultar}
+          aria-label="Cerrar la guía"
+        >
+          ×
+        </button>
+      </div>
       <strong>{actual.titulo}</strong>
       <p>{actual.detalle}</p>
       {siguiente && (

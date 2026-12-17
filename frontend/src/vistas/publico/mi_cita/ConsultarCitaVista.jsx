@@ -224,6 +224,13 @@ export default function ConsultarCitaVista() {
       <p className="mi-cita__enlace-reservar">
         ¿Nueva cita? <Link to={RUTAS_PUBLICAS.reservar(marca?.slug)}>Reservar ahora</Link>
       </p>
+      {marca?.slug && (
+        <p className="mi-cita__enlace-reservar">
+          <Link to={`${RUTAS_PUBLICAS.usoDatos}?volver=${encodeURIComponent(RUTAS_PUBLICAS.miCita(marca.slug))}`}>
+            Uso de tus datos
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

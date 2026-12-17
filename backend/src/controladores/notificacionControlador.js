@@ -30,3 +30,8 @@ export async function marcarTodasLeidas(req, res) {
   await notificacionServicio.marcarTodasLeidas(req.marcaId);
   return respuestaExito(res, null, 'Todas las notificaciones marcadas como leidas');
 }
+
+export async function limpiarNotificaciones(req, res) {
+  await notificacionServicio.limpiar(req.marcaId);
+  return respuestaExito(res, null, 'Notificaciones eliminadas');
+}

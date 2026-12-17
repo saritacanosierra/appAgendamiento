@@ -21,6 +21,7 @@ function mapear(fila) {
     imagen: fila.imagen_ruta,
     enlaceUrl: fila.enlace_url,
     activa: Boolean(fila.activa),
+    enInicio: Boolean(fila.en_inicio),
     orden: fila.orden_visualizacion,
     publicacionIds: idsDeFila(fila),
   };
@@ -47,15 +48,23 @@ function leerDatos(entrada, anterior = null) {
   const imagen = texto(entrada.imagen ?? entrada.imagen_ruta ?? entrada.imagenRuta) || anterior?.imagen_ruta || null;
   const enlace = enlaceSeguro(entrada.enlace_url ?? entrada.enlaceUrl);
   const activa = entrada.activa === undefined ? true : Boolean(entrada.activa);
+  const enInicio = entrada.en_inicio === undefined && entrada.enInicio === undefined
+    ? Boolean(anterior?.en_inicio)
+    : Boolean(entrada.en_inicio ?? entrada.enInicio);
   const orden = entero(entrada.orden ?? entrada.orden_visualizacion) || 0;
   const publicacionIds = leerIds(entrada);
 
-  return { anunciante, titulo, tipo, texto: cuerpo || null, imagenRuta: imagen, enlace, activa, orden, publicacionIds };
+  return { anunciante, titulo, tipo, texto: cuerpo || null, imagenRuta: imagen, enlace, activa, enInicio, orden, publicacionIds };
 }
 
 export class PublicidadServicio {
   constructor(repo = new PublicidadRepositorio()) {
     this.repo = repo;
+  }
+
+  async listarInicio() {
+    const fila = await this.repo.listarActivaInicio();
+    return mapear(fila);
   }
 
   async listarPorPublicacion(publicacionId) {
@@ -89,8 +98,8 @@ export class PublicidadServicio {
     if (datos.tipo === 'imagen' && !datos.imagenRuta) {
       return { error: 'La campana de imagen necesita una foto.', codigoHttp: 422 };
     }
-    if (!datos.publicacionIds.length) {
-      return { error: 'Elige al menos una publicacion.', codigoHttp: 422 };
+    if (!datos.enInicio && !datos.publicacionIds.length) {
+      return { error: 'Marca el inicio de la clienta o elige al menos una publicacion.', codigoHttp: 422 };
     }
 
     const errores = validar(
@@ -104,9 +113,11 @@ export class PublicidadServicio {
       return { error: 'Datos invalidos.', errores, codigoHttp: 422 };
     }
 
-    const existentes = await this.repo.filtrarPublicacionesExistentes(datos.publicacionIds);
-    if (existentes.length !== datos.publicacionIds.length) {
-      return { error: 'Hay una publicacion que no existe.', codigoHttp: 422 };
+    if (datos.publicacionIds.length) {
+      const existentes = await this.repo.filtrarPublicacionesExistentes(datos.publicacionIds);
+      if (existentes.length !== datos.publicacionIds.length) {
+        return { error: 'Hay una publicacion que no existe.', codigoHttp: 422 };
+      }
     }
 
     return { datos: { ...datos, enlaceUrl: datos.enlace, imagenRuta: datos.imagenRuta || anterior?.imagen_ruta || null } };

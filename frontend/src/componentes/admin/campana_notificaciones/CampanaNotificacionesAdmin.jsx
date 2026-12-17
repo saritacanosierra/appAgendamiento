@@ -3,6 +3,7 @@ import { BotonPrincipal } from '../../../compartido/componentes';
 import IconoApp from '../../../compartido/componentes/icono_app/IconoApp';
 import { ModalPortal } from '../../../compartido/utilidades/modalPortal';
 import {
+  limpiarNotificaciones,
   marcarNotificacionLeida,
   marcarTodasNotificacionesLeidas,
   obtenerResumenNotificaciones,
@@ -29,6 +30,7 @@ export default function CampanaNotificacionesAdmin() {
   const [abierto, setAbierto] = useState(false);
   const [resumen, setResumen] = useState({ noLeidas: 0, recientes: [] });
   const [cargando, setCargando] = useState(false);
+  const [limpiando, setLimpiando] = useState(false);
 
   const cargar = useCallback(async ({ silencioso = false } = {}) => {
     if (!silencioso) setCargando(true);
@@ -76,6 +78,17 @@ export default function CampanaNotificacionesAdmin() {
     cargar();
   }
 
+  async function limpiar() {
+    if (limpiando) return;
+    setLimpiando(true);
+    try {
+      await limpiarNotificaciones();
+      await cargar({ silencioso: true });
+    } finally {
+      setLimpiando(false);
+    }
+  }
+
   return (
     <>
       <button
@@ -118,11 +131,23 @@ export default function CampanaNotificacionesAdmin() {
               </button>
             </header>
 
-            {resumen.noLeidas > 0 && (
+            {(resumen.noLeidas > 0 || resumen.recientes.length > 0) && (
               <div className="campana-notificaciones__acciones-top">
-                <BotonPrincipal variante="texto" onClick={marcarTodas}>
-                  Marcar todas leidas
-                </BotonPrincipal>
+                {resumen.noLeidas > 0 && (
+                  <BotonPrincipal variante="texto" onClick={marcarTodas}>
+                    Marcar todas leidas
+                  </BotonPrincipal>
+                )}
+                {resumen.recientes.length > 0 && (
+                  <BotonPrincipal
+                    variante="texto"
+                    className="campana-notificaciones__limpiar"
+                    onClick={limpiar}
+                    deshabilitado={limpiando}
+                  >
+                    {limpiando ? 'Limpiando...' : 'Limpiar'}
+                  </BotonPrincipal>
+                )}
               </div>
             )}
 

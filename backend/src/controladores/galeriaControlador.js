@@ -32,6 +32,14 @@ export async function listarPublicos(req, res) {
   return respuestaExito(res, disenos, 'Galeria obtenida');
 }
 
+export async function listarVitrinaInicio(req, res) {
+  const marcaId = await verificarMarcaPublica(req.params.marca_id, res);
+  if (!marcaId) return;
+
+  const vitrina = await galeriaServicio.listarVitrinaInicio(marcaId);
+  return respuestaExito(res, vitrina, 'Vitrina de inicio');
+}
+
 export async function listarAdmin(req, res) {
   const disenos = await galeriaServicio.listarAdmin(req.marcaId);
   return respuestaExito(res, disenos, 'Disenos de la marca');

@@ -123,6 +123,7 @@ Tambien puede enviarse `nombre` + `telefono` en lugar de `cliente_id` para crear
 | Metodo | Ruta | Auth | Descripcion |
 |--------|------|------|-------------|
 | GET | `/api/marcas/{marca_id}/blog` | No | Publicaciones publicadas de la marca y las de la app |
+| GET | `/api/publicidad/inicio` | No | Un anuncio activo marcado para el inicio de la clienta |
 | GET | `/api/publicidad/blog?publicacion_id=` | No | Campanas activas asignadas a esa publicacion |
 | GET | `/api/plataforma/publicidad/publicaciones` | Si, superadmin | Publicaciones de todas las tiendas para elegir donde sale cada campana |
 | DELETE | `/api/plataforma/marcas/{id}` | Si, superadmin | Elimina la empresa, su agenda, sus usuarios y los datos ligados. No se puede deshacer. La copia guardada de esa empresa, si existe, no se borra |
@@ -135,7 +136,7 @@ Tambien puede enviarse `nombre` + `telefono` en lugar de `cliente_id` para crear
 | DELETE | `/api/plataforma/copias/{archivo}` | Si, superadmin | Borra la copia de una empresa que ya no está. Si la empresa sigue en la plataforma, no se borra |
 | POST | `/api/plataforma/copias/{archivo}/restaurar` | Si, superadmin | Restaura la empresa que está dentro del archivo. Si ya no existe y su enlace está libre, la vuelve a crear |
 | GET | `/api/plataforma/publicidad` | Si, superadmin | Campanas, con tipo imagen o enlace y sus publicaciones |
-| POST | `/api/plataforma/publicidad` | Si, superadmin | Crear anuncio |
+| POST | `/api/plataforma/publicidad` | Si, superadmin | Crear anuncio. `en_inicio` lo muestra en el inicio de la clienta |
 | PUT | `/api/plataforma/publicidad/{id}` | Si, superadmin | Actualizar anuncio |
 | POST | `/api/plataforma/subidas/publicidad` | Si, superadmin | Subir imagen del anuncio |
 | GET | `/api/marcas/{marca_id}/blog/slug/{slug}` | No | Detalle. `?origen=app` abre la publicacion de la app si el enlace coincide con una de la marca |
@@ -144,6 +145,7 @@ Tambien puede enviarse `nombre` + `telefono` en lugar de `cliente_id` para crear
 | PUT | `/api/plataforma/blog/{id}` | Si, superadmin | Editar blog de la app |
 | DELETE | `/api/plataforma/blog/{id}` | Si, superadmin | Quitar el blog de la app de todas las marcas |
 | POST | `/api/plataforma/subidas/blog` | Si, superadmin | Imagen del blog de la app |
+| GET | `/api/marcas/{marca_id}/galeria/inicio` | No | Dos fotos para el inicio: de temporada, o las últimas de la marca si no hay temporada |
 | GET | `/api/marcas/{marca_id}/galeria` | No | Disenos activos. `?limite=6` devuelve solo las primeras (maximo 24) |
 | POST | `/api/marcas/{marca_id}/galeria/sesion` | No | Abre la seleccion con el celular, sin exigir cita |
 | GET | `/api/marcas/{marca_id}/galeria/selecciones?telefono=` | No | Fotos guardadas de ese celular en esa marca |
@@ -175,6 +177,7 @@ Archivos estaticos servidos en `/subidas/...` (max 5 MB, JPG/PNG/WEBP/GIF).
 | GET | `/api/admin/notificaciones/resumen` | Si | Contador no leidas + 5 recientes |
 | PUT | `/api/admin/notificaciones/{id}/leida` | Si | Marcar una como leida |
 | PUT | `/api/admin/notificaciones/marcar-todas-leidas` | Si | Marcar todas como leidas |
+| DELETE | `/api/admin/notificaciones` | Si | Elimina las notificaciones de la marca de la sesion |
 | GET | `/api/admin/integraciones/google` | Si | Estado de conexion Google Calendar |
 | POST | `/api/admin/integraciones/google/autorizar` | Si | URL OAuth con PKCE |
 | POST | `/api/admin/integraciones/google/probar` | Si | Crear evento de prueba en Calendar |

@@ -1,5 +1,10 @@
 import { peticionAdmin, peticionPublica } from '../../../compartido/utilidades/apiCliente';
 
+export async function listarVitrinaInicio(marcaId) {
+  const respuesta = await peticionPublica(`/marcas/${marcaId}/galeria/inicio`);
+  return respuesta.datos;
+}
+
 export async function listarGaleriaPublica(marcaId, opciones = {}) {
   const limite = Number(opciones.limite);
   const consulta = Number.isInteger(limite) && limite > 0 ? `?limite=${limite}` : '';

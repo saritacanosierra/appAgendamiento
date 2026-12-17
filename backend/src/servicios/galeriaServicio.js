@@ -56,6 +56,20 @@ export class GaleriaServicio {
     return cacheLecturasPublicas.obtener(`galeria:${marcaId}:${conTope}`, cargar);
   }
 
+  async listarVitrinaInicio(marcaId) {
+    const deTemporada = await this.galeriaRepo.listarConTemporada(marcaId, 2);
+    const recientes = deTemporada.length >= 2
+      ? []
+      : await this.galeriaRepo.listarMasRecientes(marcaId, 4);
+    const ids = new Set(deTemporada.map((fila) => fila.id));
+    const relleno = recientes.filter((fila) => !ids.has(fila.id));
+    const filas = [...deTemporada, ...relleno].slice(0, 2);
+    return {
+      origen: deTemporada.length > 0 ? 'temporada' : 'recientes',
+      disenos: filas.map(mapearDisenoPublico),
+    };
+  }
+
   async listarAdmin(marcaId) {
     const filas = await this.galeriaRepo.listarPorMarca(marcaId);
     return filas.map(mapearDisenoAdmin);

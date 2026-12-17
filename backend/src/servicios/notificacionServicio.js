@@ -123,6 +123,11 @@ export class NotificacionServicio {
     await this.repo.marcarTodasLeidas(marcaId);
     return { ok: true };
   }
+
+  async limpiar(marcaId) {
+    await this.repo.eliminarPorMarca(marcaId);
+    return { ok: true };
+  }
 }
 
 export const notificacionServicio = new NotificacionServicio();

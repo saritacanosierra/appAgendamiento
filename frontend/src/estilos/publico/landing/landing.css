@@ -223,23 +223,34 @@ html:has(.landing) {
   height: auto;
 }
 
-.landing__hero-marco {
+.landing__hero-marco,
+.landing__hero-foto {
   position: relative;
   width: 100%;
+  min-width: 0;
 }
 
 .landing__hero-titulo {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
+  padding: 8%;
+  color: #3a4232;
+  font-size: clamp(2rem, 8vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-align: center;
+  pointer-events: none;
 }
 
 .landing__hero-fondo {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: auto;
@@ -288,6 +299,29 @@ html:has(.landing) {
     min-height: 76px;
     padding: 0 44px;
     font-size: 1.45rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .landing__hero-marco {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .landing__hero-cta,
+  .landing__hero-cta:hover,
+  .landing__hero-cta:active {
+    position: static;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    max-width: calc(100% - 32px);
+    min-height: 48px;
+    margin: 0 16px 4px;
+    padding: 0 18px;
+    font-size: 1rem;
   }
 }
 
@@ -1639,6 +1673,20 @@ html:has(.landing) {
   border-top: none;
 }
 
+.landing__pie-cuenta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 0 32px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
 .landing__pie p,
 .landing__pie a,
 .landing__pie strong,
@@ -1648,6 +1696,26 @@ html:has(.landing) {
 
 .landing__pie p {
   margin: 0 0 8px;
+}
+
+.landing__pie-cuenta p {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.landing__pie a.landing__pie-panel {
+  min-height: 52px;
+  min-width: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  border-radius: var(--radio-pill);
+  background: var(--landing-sandia);
+  color: #3a4232;
+  font-weight: 800;
+  text-decoration: none;
 }
 
 @media (min-width: 900px) {
@@ -1986,6 +2054,22 @@ html:has(.landing) {
 
 .landing__hero .landing__cta:not(.landing__cta--ghost) {
   animation: landing-pulso 2.2s ease-in-out infinite;
+}
+
+@keyframes landing-pulso-movil {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 767px) {
+  .landing__hero .landing__cta.landing__hero-cta:not(.landing__cta--ghost) {
+    animation-name: landing-pulso-movil;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

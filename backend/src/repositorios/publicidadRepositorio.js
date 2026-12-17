@@ -1,12 +1,23 @@
 import { pool } from '../configuracion/baseDatos.js';
 
-const COLUMNAS = `id, anunciante, titulo, tipo, texto, imagen_ruta, enlace_url, activa, orden_visualizacion`;
+const COLUMNAS = `id, anunciante, titulo, tipo, texto, imagen_ruta, enlace_url, activa, en_inicio, orden_visualizacion`;
 
 function idsPlaceholders(ids) {
   return ids.map(() => '?').join(', ');
 }
 
 export class PublicidadRepositorio {
+  async listarActivaInicio() {
+    const [filas] = await pool.execute(
+      `SELECT ${COLUMNAS}
+       FROM publicidad_blog
+       WHERE activa = 1 AND en_inicio = 1
+       ORDER BY orden_visualizacion ASC, id DESC
+       LIMIT 1`
+    );
+    return filas[0] ?? null;
+  }
+
   async listarActivasPorPublicacion(publicacionId) {
     const [filas] = await pool.execute(
       `SELECT p.${COLUMNAS.split(', ').join(', p.')}
@@ -46,8 +57,8 @@ export class PublicidadRepositorio {
   async crear(datos) {
     const [resultado] = await pool.execute(
       `INSERT INTO publicidad_blog
-        (anunciante, titulo, tipo, texto, imagen_ruta, enlace_url, activa, orden_visualizacion)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        (anunciante, titulo, tipo, texto, imagen_ruta, enlace_url, activa, en_inicio, orden_visualizacion)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         datos.anunciante,
         datos.titulo,
@@ -56,6 +67,7 @@ export class PublicidadRepositorio {
         datos.imagenRuta,
         datos.enlaceUrl,
         datos.activa ? 1 : 0,
+        datos.enInicio ? 1 : 0,
         datos.orden,
       ]
     );
@@ -66,7 +78,7 @@ export class PublicidadRepositorio {
     await pool.execute(
       `UPDATE publicidad_blog SET
          anunciante = ?, titulo = ?, tipo = ?, texto = ?, imagen_ruta = ?,
-         enlace_url = ?, activa = ?, orden_visualizacion = ?
+         enlace_url = ?, activa = ?, en_inicio = ?, orden_visualizacion = ?
        WHERE id = ?`,
       [
         datos.anunciante,
@@ -76,6 +88,7 @@ export class PublicidadRepositorio {
         datos.imagenRuta,
         datos.enlaceUrl,
         datos.activa ? 1 : 0,
+        datos.enInicio ? 1 : 0,
         datos.orden,
         id,
       ]

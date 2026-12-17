@@ -3,6 +3,16 @@ import { RUTAS_ADMIN, RUTAS_PUBLICAS } from '../../../compartido/constantes';
 import { registrarEvento } from '../../../modulos/analitica/analitica';
 import { ALT_COMPARTIR, WHATSAPP_SOPORTE } from '../../../modulos/landing/datos/contenidoLanding';
 
+const HERO_WEBP = '/imagenes/Menos chats, más citas.webp';
+const HERO_PNG = '/imagenes/Menos chats, más citas.png';
+
+function respaldoHero(evento) {
+  const img = evento.currentTarget;
+  if (img.dataset.respaldo === '1') return;
+  img.dataset.respaldo = '1';
+  img.src = HERO_PNG;
+}
+
 export function BarraLanding() {
   return (
     <header className="landing__barra">
@@ -25,15 +35,18 @@ export function HeroLanding() {
   return (
     <section className="landing__hero" id="inicio">
       <div className="landing__ancho landing__hero-lienzo">
-        <h1 className="landing__hero-titulo">Menos chats, más citas</h1>
         <div className="landing__hero-marco">
-          <img
-            className="landing__hero-fondo"
-            src="/imagenes/Menos chats, más citas.png"
-            alt={ALT_COMPARTIR}
-            decoding="async"
-            fetchPriority="high"
-          />
+          <div className="landing__hero-foto">
+            <h1 className="landing__hero-titulo">Menos chats, más citas</h1>
+            <img
+              className="landing__hero-fondo"
+              src={HERO_WEBP}
+              alt={ALT_COMPARTIR}
+              decoding="async"
+              fetchPriority="high"
+              onError={respaldoHero}
+            />
+          </div>
           <a className="landing__cta landing__hero-cta" href="#registro" onClick={() => registrarEvento('cta_probar_gratis', { ubicacion: 'hero' })}>
             Probar 8 días gratis
             <span aria-hidden="true"> →</span>
@@ -47,6 +60,10 @@ export function HeroLanding() {
 export function PieLanding() {
   return (
     <footer className="landing__pie">
+      <div className="landing__ancho landing__pie-cuenta">
+        <p>¿Ya tienes cuenta?</p>
+        <Link className="landing__pie-panel" to={RUTAS_ADMIN.login}>Entra al panel</Link>
+      </div>
       <div className="landing__ancho landing__pie-grid">
         <div className="landing__pie-marca">
           <a className="landing__marca landing__marca--pie" href="#inicio">Ritual.</a>
@@ -68,10 +85,6 @@ export function PieLanding() {
           <p className="landing__pie-dato">
             <span>WhatsApp</span>
             <a href={WHATSAPP_SOPORTE} target="_blank" rel="noreferrer">Escribir por WhatsApp</a>
-          </p>
-          <p className="landing__pie-dato">
-            <span>Panel</span>
-            <Link to={RUTAS_ADMIN.login}>Entrar al panel</Link>
           </p>
         </div>
         <div>

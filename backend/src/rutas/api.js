@@ -67,6 +67,7 @@ import {
   crearAdmin as crearGaleriaAdmin,
   actualizarAdmin as actualizarGaleriaAdmin,
   eliminarDisenoAdmin,
+  listarVitrinaInicio,
   listarCatalogoPublicos as listarGaleriaCatalogoPublicos,
   listarCatalogoAdmin as listarGaleriaCatalogoAdmin,
   crearCatalogoAdmin as crearGaleriaCatalogoAdmin,
@@ -105,6 +106,7 @@ import {
   listarNotificaciones,
   marcarLeida,
   marcarTodasLeidas,
+  limpiarNotificaciones,
 } from '../controladores/notificacionControlador.js';
 import {
   obtenerEstadoGoogle,
@@ -161,6 +163,7 @@ import {
   probarCorreoPlataforma,
 } from '../controladores/plataformaControlador.js';
 import {
+  listarPublicidadInicio,
   listarPublicidadPublica,
   listarPublicacionesParaPublicidad,
   listarPublicidadPlataforma,
@@ -186,8 +189,10 @@ router.get('/marcas/:marca_id/estilistas', listarEstilistasPublicos);
 router.get('/marcas/:marca_id/portafolio', listarPortafolioPublico);
 router.get('/marcas/:marca_id/disponibilidad', obtenerDisponibilidad);
 router.get('/marcas/:marca_id/blog', listarBlogPublicos);
+router.get('/publicidad/inicio', listarPublicidadInicio);
 router.get('/publicidad/blog', listarPublicidadPublica);
 router.get('/marcas/:marca_id/blog/slug/:slug', obtenerBlogPublico);
+router.get('/marcas/:marca_id/galeria/inicio', listarVitrinaInicio);
 router.get('/marcas/:marca_id/galeria', listarGaleriaPublicos);
 router.get('/marcas/:marca_id/galeria/catalogo', listarGaleriaCatalogoPublicos);
 router.post('/marcas/:marca_id/galeria/sesion', limitarConsultasReservas, iniciarSesionGaleria);
@@ -268,6 +273,7 @@ router.get('/admin/politica-privacidad', obtenerPoliticaPrivacidad);
 router.post('/admin/politica-privacidad', aceptarPoliticaPrivacidad);
 router.get('/admin/notificaciones/resumen', obtenerResumen);
 router.put('/admin/notificaciones/marcar-todas-leidas', marcarTodasLeidas);
+router.delete('/admin/notificaciones', limpiarNotificaciones);
 router.put('/admin/notificaciones/:id/leida', marcarLeida);
 router.get('/admin/notificaciones', listarNotificaciones);
 router.get('/admin/reportes', obtenerReporte);

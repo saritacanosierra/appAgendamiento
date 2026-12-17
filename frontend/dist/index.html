@@ -26,14 +26,58 @@
     <meta name="apple-mobile-web-app-title" content="Panel Admin" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/pwa/admin-icon.svg" />
+    <meta name="robots" content="index, follow" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <title>Agenda en línea para uñas y estética</title>
-    <script type="module" crossorigin src="/assets/index-CW9JGDPk.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Agenda",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "url": "https://ritualnails.store/",
+            "description": "Tus clientas reservan solas con tu enlace. 8 días gratis, sin tarjeta. Luego $25.000 al mes, sin comisión por cita.",
+            "offers": {
+              "@type": "Offer",
+              "price": "25000",
+              "priceCurrency": "COP",
+              "description": "Plan mensual después de 8 días gratis"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {"@type": "Question", "name": "¿Para quién es?", "acceptedAnswer": {"@type": "Answer", "text": "Para quien agenda uñas o estética por WhatsApp y quiere que la clienta reserve sola, con la marca del estudio."}},
+              {"@type": "Question", "name": "¿Cuánto cuesta y qué incluye?", "acceptedAnswer": {"@type": "Answer", "text": "8 días gratis. Después, $25.000 al mes. También puedes pagar trimestre $90.000, semestre $180.000 o año $360.000. Incluye tu enlace, tu marca, los horarios, el equipo, la galería (hasta 500 fotos) y el aviso de cada cita."}},
+              {"@type": "Question", "name": "¿Mis clientas pagan la app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Ellas pagan tu servicio, contigo. Los $25.000 son del estudio, no de la clienta."}},
+              {"@type": "Question", "name": "¿Ellas tienen que crear cuenta?", "acceptedAnswer": {"@type": "Answer", "text": "No. Abren tu enlace, eligen servicio y hora, y dejan su nombre y WhatsApp. Consultar, cancelar o pedir otro horario se hace con ese mismo número."}},
+              {"@type": "Question", "name": "¿Piden tarjeta para probar?", "acceptedAnswer": {"@type": "Answer", "text": "No. Los 8 días empiezan al crear la cuenta. Si no sigues, no hay cobro."}},
+              {"@type": "Question", "name": "¿Qué pasa cuando se acaban los 8 días?", "acceptedAnswer": {"@type": "Answer", "text": "La agenda pública se pausa hasta que pagues en el panel, con Wompi. Las citas y los datos siguen guardados."}},
+              {"@type": "Question", "name": "¿Qué pasa si un mes no renuevo?", "acceptedAnswer": {"@type": "Answer", "text": "Tus clientas dejan de reservar en el enlace hasta que pagues. La información no se borra. Al pagar, la agenda vuelve a abrir."}},
+              {"@type": "Question", "name": "¿Hay comisión por cita?", "acceptedAnswer": {"@type": "Answer", "text": "No. Lo que cobras por el servicio es tuyo. La app tiene un precio fijo, aunque el día se llene."}},
+              {"@type": "Question", "name": "¿Cuánto tardo en dejarla lista?", "acceptedAnswer": {"@type": "Answer", "text": "El mismo día: cuenta, servicios, horarios y el enlace. Las fotos y el equipo se pueden sumar después."}},
+              {"@type": "Question", "name": "¿Me llega la cita por WhatsApp?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Al reservar te llega el nombre, el servicio y la hora. El WhatsApp de tu estudio, el que ven tus clientas, es distinto del de soporte de la app."}},
+              {"@type": "Question", "name": "¿Puedo poner mi logo, mis colores y mis precios?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. El enlace se ve con tu marca. Tú defines nombre, duración y precio de cada servicio."}},
+              {"@type": "Question", "name": "¿Cuántas fotos incluye?", "acceptedAnswer": {"@type": "Answer", "text": "Hasta 500. Con eso el precio de $25.000 se mantiene. Si más adelante necesitas más espacio, se acuerda por WhatsApp. Las fotos que ya subiste no se borran por llegar al tope."}},
+              {"@type": "Question", "name": "¿Sirve si trabajo sola o con varias personas?", "acceptedAnswer": {"@type": "Answer", "text": "Sirve en los dos casos. Puedes atender tú sola o dejar que ella elija con quién."}},
+              {"@type": "Question", "name": "¿La hora es la de mi país?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Al crear la cuenta eliges el país y, si ese país tiene varias horas, la zona. La agenda, los horarios pasados y los recordatorios usan esa hora."}},
+              {"@type": "Question", "name": "¿Puedo dejar de usarla cuando quiera?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. No hay permanencia. Si no pagas el siguiente periodo, la agenda pública se pausa y tus datos siguen en el panel."}},
+              {"@type": "Question", "name": "¿Quién me ayuda si algo no sale?", "acceptedAnswer": {"@type": "Answer", "text": "Hay un solo WhatsApp de soporte de la app, distinto al de tu estudio. Desde el pie de esta página escribes y te responden por ahí."}}
+            ]
+          }
+        ]
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/index-CCNjXCyn.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-WkwZ5CU-.js">
     <link rel="modulepreload" crossorigin href="/assets/react-CkXRJ162.js">
     <link rel="modulepreload" crossorigin href="/assets/react-dom-Ie3DZyqP.js">
     <link rel="modulepreload" crossorigin href="/assets/react-router-DAcXnDQR.js">
     <link rel="modulepreload" crossorigin href="/assets/temaMarca-DRBl0Vos.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-eOFDeB3-.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-DY0jfTGD.css">
   </head>
   <body>
     <div id="root"></div>

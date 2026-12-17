@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../aplicacion/proveedores/ProveedorAuth';
+import { BotonPrincipal } from '../../../compartido/componentes';
 import {
   aceptarPoliticaPrivacidad,
   obtenerPoliticaPrivacidad,
 } from '../../../modulos/configuracion_marca/servicios/configuracionServicio';
-import '../../../estilos/publico/condiciones/condiciones.css';
+import '../../../estilos/publico/uso_datos/uso_datos.css';
 
 function destinoVolver(valor) {
   if (!valor || !valor.startsWith('/') || valor.startsWith('//')) return null;
@@ -66,30 +67,29 @@ export default function UsoDatosVista() {
   }
 
   return (
-    <article className="condiciones">
-      <div className="condiciones__ancho">
-        <Link className="condiciones__volver" to={volver}>{textoVolver}</Link>
-        <p className="condiciones__etiqueta">Privacidad</p>
+    <article className="uso-datos">
+      <div className="uso-datos__ancho">
+        <Link className="uso-datos__volver" to={volver}>{textoVolver}</Link>
         <h1>Política de privacidad</h1>
-        <p className="condiciones__bajada">
+        <p className="uso-datos__bajada">
           Esta política explica qué datos trata la agenda, quién responde por ellos y el límite de responsabilidad de la aplicación.
         </p>
 
-        <section>
+        <section className="tarjeta-app">
           <h2>1. Alcance</h2>
           <p>
             Aplica a quien reserva en una tienda y al propietario de la marca que usa el panel. Quien reserva no crea cuenta. El propietario entra con su WhatsApp o su correo y su contraseña, y solo ve su marca.
           </p>
         </section>
 
-        <section>
+        <section className="tarjeta-app">
           <h2>2. Quién responde por los datos de las clientas</h2>
           <p>
             El propietario de la marca decide qué datos pide y para qué los usa en su negocio. La aplicación es la herramienta que los guarda. No reemplaza el deber del propietario de informar a sus clientas ni de cumplir las normas de privacidad que le correspondan en su país.
           </p>
         </section>
 
-        <section>
+        <section className="tarjeta-app">
           <h2>3. Datos de quien reserva</h2>
           <ul>
             <li>Nombre y WhatsApp escritos al pedir la cita.</li>
@@ -100,14 +100,14 @@ export default function UsoDatosVista() {
           </p>
         </section>
 
-        <section>
+        <section className="tarjeta-app">
           <h2>4. Datos del propietario de la marca</h2>
           <p>
             Nombre del negocio, WhatsApp, contraseña y lo que cargue en el panel: servicios, horarios, fotos, equipo y citas. La contraseña se guarda cifrada. Esos datos sirven para operar su agenda y no se venden.
           </p>
         </section>
 
-        <section>
+        <section className="tarjeta-app">
           <h2>5. Quién puede verlos</h2>
           <ul>
             <li>Quien reserva ve lo necesario para su cita en esa tienda.</li>
@@ -116,14 +116,14 @@ export default function UsoDatosVista() {
           </ul>
         </section>
 
-        <section>
+        <section className="tarjeta-app">
           <h2>6. Conservación</h2>
           <p>
             Los datos permanecen mientras la marca exista. La copia semanal es una ayuda operativa. No obliga a conservar ni a recuperar todo. Las fotos no van dentro de esa copia: la copia guarda la dirección del archivo, no el archivo.
           </p>
         </section>
 
-        <section>
+        <section className="tarjeta-app">
           <h2>7. Exención de responsabilidad</h2>
           <p>
             Al usar la aplicación, crear la cuenta o pagar el plan, el propietario de la marca acepta que la aplicación y quien la administra quedan liberados de toda responsabilidad por cualquier problema del uso, del cobro, de los avisos o de la información, incluida la pérdida, alteración, filtración, acceso no autorizado, indisponibilidad o imposibilidad de recuperarla.
@@ -144,18 +144,18 @@ export default function UsoDatosVista() {
           </p>
         </section>
 
-        <section>
+        <section className="tarjeta-app">
           <h2>8. Aceptación</h2>
           <p>
             El propietario de la marca debe leer esta política y marcar que está de acuerdo. Esa marca queda guardada en su empresa. Quien reserva conoce este uso al abrir el enlace de la tienda.
           </p>
           {esPropietario && (
             politica?.aceptada ? (
-              <p className="condiciones__aceptada">
+              <p className="uso-datos__aceptada">
                 Marcado de acuerdo el {fechaLegible(politica.aceptadaEn)}.
               </p>
             ) : (
-              <form className="condiciones__acuerdo" onSubmit={marcarAcuerdo}>
+              <form className="uso-datos__acuerdo" onSubmit={marcarAcuerdo}>
                 <label>
                   <input
                     type="checkbox"
@@ -166,10 +166,10 @@ export default function UsoDatosVista() {
                     Soy el propietario de la marca. Leí la política de privacidad y estoy de acuerdo. Acepto que la aplicación queda liberada de toda responsabilidad por la pérdida, el uso o la imposibilidad de recuperar la información.
                   </span>
                 </label>
-                {error && <p className="condiciones__error" role="alert">{error}</p>}
-                <button type="submit" disabled={!deAcuerdo || enviando}>
+                {error && <p className="uso-datos__error" role="alert">{error}</p>}
+                <BotonPrincipal tipo="submit" anchoCompleto deshabilitado={!deAcuerdo || enviando}>
                   {enviando ? 'Guardando...' : 'Marcar de acuerdo'}
-                </button>
+                </BotonPrincipal>
               </form>
             )
           )}

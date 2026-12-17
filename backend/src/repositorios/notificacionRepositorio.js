@@ -56,6 +56,13 @@ export class NotificacionRepositorio {
     );
   }
 
+  async eliminarPorMarca(marcaId) {
+    await pool.execute(
+      `DELETE FROM notificaciones WHERE marca_id = ?`,
+      [marcaId]
+    );
+  }
+
   async buscarPorId(marcaId, id) {
     const [filas] = await pool.execute(
       `SELECT * FROM notificaciones WHERE id = ? AND marca_id = ? LIMIT 1`,

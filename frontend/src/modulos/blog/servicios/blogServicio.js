@@ -1,5 +1,10 @@
 import { peticionAdmin, peticionPublica } from '../../../compartido/utilidades/apiCliente';
 
+export async function listarPublicidadInicio() {
+  const respuesta = await peticionPublica('/publicidad/inicio');
+  return respuesta.datos.anuncio ?? null;
+}
+
 export async function listarPublicidadBlog(publicacionId) {
   if (!publicacionId) return [];
   const respuesta = await peticionPublica(`/publicidad/blog?publicacion_id=${encodeURIComponent(publicacionId)}`);

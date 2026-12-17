@@ -35,9 +35,8 @@ export default function SeccionRegistroLanding({ registro }) {
             <li>Hasta 500 fotos de tus diseños</li>
             <li>Trimestre $90.000, semestre $180.000, año $360.000</li>
           </ul>
-          <p className="landing__entrar">
-            ¿Ya tienes cuenta? <Link to={RUTAS_ADMIN.login}>Entrar al panel</Link>
-          </p>
+          <p className="landing__entrar">¿Ya tienes cuenta?</p>
+          <Link className="landing__cta landing__cta--ancho" to={RUTAS_ADMIN.login}>Entra al panel</Link>
         </div>
 
         {creado ? (
