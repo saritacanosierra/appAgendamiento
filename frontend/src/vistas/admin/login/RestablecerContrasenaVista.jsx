@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { BotonPrincipal, CampoContrasena, CampoFormulario, MensajeError } from '../../../compartido/componentes';
+import { BotonPrincipal, CampoContrasena, CampoFormulario, LogoRitual, MensajeError } from '../../../compartido/componentes';
 import { RUTAS_ADMIN, RUTAS_PLATAFORMA } from '../../../compartido/constantes';
 import { restablecerContrasena } from '../../../modulos/autenticacion/servicios/autenticacionServicio';
 import '../../../estilos/admin/login/login.css';
@@ -44,6 +44,7 @@ export default function RestablecerContrasenaVista() {
   return (
     <div className={`login-vista login-vista--${modo}`}>
       <div className="login-vista__tarjeta">
+        <LogoRitual variante="completo" to="/" className="logo-ritual--login" />
         <span className={`login-vista__badge login-vista__badge--${modo}`}>
           {modo === 'plataforma' ? 'Control total SaaS' : 'Administrador de Marca'}
         </span>

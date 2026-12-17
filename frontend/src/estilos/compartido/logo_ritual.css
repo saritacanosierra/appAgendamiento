@@ -1,0 +1,98 @@
+.logo-ritual {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 48px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.logo-ritual__marca,
+.logo-ritual__palabra {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.logo-ritual__marca {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.logo-ritual__palabra {
+  height: 28px;
+  width: auto;
+  max-width: min(52vw, 180px);
+}
+
+.logo-ritual--marca .logo-ritual__marca {
+  width: 48px;
+  height: 48px;
+}
+
+.logo-ritual--palabra .logo-ritual__palabra {
+  height: 32px;
+  max-width: min(60vw, 200px);
+}
+
+.logo-ritual--completo .logo-ritual__palabra {
+  height: 26px;
+}
+
+.logo-ritual__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.logo-ritual--login {
+  margin: 0 auto var(--espacio-md);
+  justify-content: center;
+}
+
+.logo-ritual--login .logo-ritual__marca {
+  width: 56px;
+  height: 56px;
+}
+
+.logo-ritual--login .logo-ritual__palabra {
+  height: 34px;
+  max-width: 220px;
+}
+
+.logo-ritual--plataforma {
+  margin-bottom: var(--espacio-sm);
+}
+
+.logo-ritual--plataforma .logo-ritual__marca {
+  width: 44px;
+  height: 44px;
+}
+
+.logo-ritual--plataforma .logo-ritual__palabra {
+  height: 30px;
+}
+
+.logo-ritual--pie .logo-ritual__palabra {
+  height: 28px;
+}
+
+.logo-ritual--barra .logo-ritual__palabra {
+  height: 24px;
+  max-width: min(46vw, 160px);
+}
+
+.logo-ritual--barra .logo-ritual__marca {
+  width: 36px;
+  height: 36px;
+}

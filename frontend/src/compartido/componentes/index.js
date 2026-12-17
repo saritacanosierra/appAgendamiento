@@ -11,6 +11,7 @@ export { default as FiltroServicios, filtrarServiciosPorTexto } from './filtro_s
 export { default as InputTexto } from './input_texto/InputTexto';
 export { default as TextareaTexto } from './textarea_texto/TextareaTexto';
 export { default as EncabezadoMarca } from './encabezado_marca/EncabezadoMarca';
+export { default as LogoRitual } from './logo_ritual/LogoRitual';
 export { default as CarruselMarca } from './carrusel_marca/CarruselMarca';
 export { default as MenuMovilPublico } from './menu_movil_publico/MenuMovilPublico';
 export { default as MenuAdmin } from './menu_admin/MenuAdmin';

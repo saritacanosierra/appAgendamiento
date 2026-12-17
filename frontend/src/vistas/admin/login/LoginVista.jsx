@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { BotonPrincipal, CampoContrasena, CampoFormulario, Cargando, MensajeError } from '../../../compartido/componentes';
+import { BotonPrincipal, CampoContrasena, CampoFormulario, Cargando, LogoRitual, MensajeError } from '../../../compartido/componentes';
 import { RUTAS_ADMIN, RUTAS_PLATAFORMA } from '../../../compartido/constantes';
 import { PLATAFORMA_HABILITADA } from '../../../compartido/configuracion/entornoApp';
 import { useAuth } from '../../../aplicacion/proveedores/ProveedorAuth';
@@ -196,6 +196,7 @@ export default function LoginVista({ modo = 'marca' }) {
     <>
     <div className={`login-vista login-vista--${modoActivo}`}>
       <div className={`login-vista__tarjeta login-vista__tarjeta--${modoActivo}`}>
+        <LogoRitual variante="completo" to="/" className="logo-ritual--login" />
         <span className={`login-vista__badge login-vista__badge--${modoActivo}`}>
           {modoActivo === 'plataforma' ? 'Control total SaaS' : 'Administrador  de Marca'}
         </span>

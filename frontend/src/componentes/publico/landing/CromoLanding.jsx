@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { LogoRitual } from '../../../compartido/componentes';
 import { RUTAS_ADMIN, RUTAS_PUBLICAS } from '../../../compartido/constantes';
 import { registrarEvento } from '../../../modulos/analitica/analitica';
 import { ALT_COMPARTIR, WHATSAPP_SOPORTE } from '../../../modulos/landing/datos/contenidoLanding';
@@ -17,7 +18,7 @@ export function BarraLanding() {
   return (
     <header className="landing__barra">
       <div className="landing__ancho landing__barra-interior">
-        <a className="landing__marca" href="#inicio">Ritual.</a>
+        <LogoRitual variante="completo" a="#inicio" className="landing__marca logo-ritual--barra" />
         <nav className="landing__nav" aria-label="Secciones">
           <a href="#inicio" aria-current="true">Tu agenda</a>
           <a href="#problema">Beneficios</a>
@@ -66,7 +67,7 @@ export function PieLanding() {
       </div>
       <div className="landing__ancho landing__pie-grid">
         <div className="landing__pie-marca">
-          <a className="landing__marca landing__marca--pie" href="#inicio">Ritual.</a>
+          <LogoRitual variante="completo" a="#inicio" className="landing__marca landing__marca--pie logo-ritual--pie" />
           <p>Tus clientas reservan con tu enlace. 8 días gratis. Luego $25.000 al mes.</p>
         </div>
         <div>

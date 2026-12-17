@@ -89,6 +89,12 @@ html:has(.landing) {
   text-transform: uppercase;
 }
 
+.landing__marca.logo-ritual {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: inherit;
+}
+
 .landing__logo {
   width: 36px;
   height: 36px;
@@ -102,7 +108,8 @@ html:has(.landing) {
   transition: transform 0.25s ease;
 }
 
-.landing__marca:hover .landing__logo {
+.landing__marca:hover .landing__logo,
+.landing__marca:hover .logo-ritual__marca {
   transform: scale(1.06);
 }
 
@@ -760,6 +767,19 @@ html:has(.landing) {
 .landing__marca--pie {
   color: #f7f3ea;
   margin-bottom: 8px;
+}
+
+.landing__marca--pie.logo-ritual--pie {
+  display: inline-flex;
+  padding: 0.45rem 0.75rem;
+  border-radius: 14px;
+  background: #f7f3ea;
+  margin-bottom: 12px;
+}
+
+.landing__marca--pie.logo-ritual--pie .logo-ritual__palabra,
+.landing__marca--pie.logo-ritual--pie .logo-ritual__marca {
+  filter: none;
 }
 
 .landing__imagen {
