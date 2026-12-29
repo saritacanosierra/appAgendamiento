@@ -33,6 +33,7 @@ Configuracion en Mi marca → **Reservas y abono** (`configuracion_json.abono`):
 - `requiere_abono`, `monto` (default 10000), `entidad`, `numero_cuenta`, `titular`
 - Se expone en `GET /api/marcas/slug/{slug}` como `abono` (sin secretos)
 - En Agenda, las citas con comprobante muestran enlace y el boton **Validar abono** pasa el estado a `confirmada`
+- El comprobante y el monto se guardan en `citas.comprobante_abono_ruta` y `citas.abono_monto` (migracion `029_abono_reserva`). Las citas sin abono no usan esas columnas. Antes de la primera reserva con abono, el API las agrega si faltan; si el usuario de MySQL no puede alterar la tabla, responde 503 hasta ejecutar la migracion
 
 ### Validaciones backend
 

@@ -10,7 +10,49 @@ const SELECT_CITA_BASE = `
   WHERE c.marca_id = ?
 `;
 
+const COLUMNAS_ABONO = {
+  comprobante_abono_ruta: 'VARCHAR(500) NULL',
+  abono_monto: 'DECIMAL(12, 2) NULL',
+};
+
+let columnasAbonoListas = null;
+
+async function agregarColumnasAbonoFaltantes(db) {
+  const [filas] = await db.query('SHOW COLUMNS FROM citas');
+  const existentes = new Set(filas.map((fila) => String(fila.Field).toLowerCase()));
+  const faltantes = Object.entries(COLUMNAS_ABONO)
+    .filter(([nombre]) => !existentes.has(nombre))
+    .map(([nombre, tipo]) => `ADD COLUMN ${nombre} ${tipo}`);
+  if (faltantes.length === 0) return;
+
+  try {
+    await db.query(`ALTER TABLE citas ${faltantes.join(', ')}`);
+  } catch (err) {
+    // Otra instancia pudo agregarlas al mismo tiempo.
+    if (err?.code !== 'ER_DUP_FIELDNAME') throw err;
+  }
+}
+
 export class ReservaRepositorio {
+  constructor(db = pool) {
+    this.db = db;
+  }
+
+  /**
+   * Aplica la migracion 029 si sigue pendiente.
+   * Llamar fuera de una transaccion: ALTER TABLE hace commit implicito.
+   */
+  async asegurarColumnasAbono() {
+    if (this.db !== pool) return agregarColumnasAbonoFaltantes(this.db);
+    if (!columnasAbonoListas) {
+      columnasAbonoListas = agregarColumnasAbonoFaltantes(pool).catch((err) => {
+        columnasAbonoListas = null;
+        throw err;
+      });
+    }
+    return columnasAbonoListas;
+  }
+
   async listarOcupadasPorFecha(marcaId, fecha, estilistaId = null) {
     let sql = `SELECT hora_inicio, hora_fin FROM citas
        WHERE marca_id = ? AND fecha = ? AND estado != 'cancelada'`;
@@ -47,26 +89,33 @@ export class ReservaRepositorio {
   }
 
   async crear(conexion, datos) {
+    const columnas = [
+      'marca_id', 'cliente_id', 'servicio_id', 'estilista_id', 'codigo_confirmacion',
+      'fecha', 'hora_inicio', 'hora_fin', 'estado', 'notas_internas',
+    ];
+    const valores = [
+      datos.marcaId,
+      datos.clienteId,
+      datos.servicioId,
+      datos.estilistaId ?? null,
+      datos.codigoConfirmacion,
+      datos.fecha,
+      datos.horaInicio,
+      datos.horaFin,
+      datos.estado ?? 'pendiente',
+      datos.notasInternas ?? null,
+    ];
+
+    // Sin abono no se tocan esas columnas, por si la migracion 029 sigue pendiente.
+    if (datos.comprobanteAbonoRuta != null || datos.abonoMonto != null) {
+      columnas.push('comprobante_abono_ruta', 'abono_monto');
+      valores.push(datos.comprobanteAbonoRuta ?? null, datos.abonoMonto ?? null);
+    }
+
     const [resultado] = await conexion.execute(
-      `INSERT INTO citas (
-         marca_id, cliente_id, servicio_id, estilista_id, codigo_confirmacion,
-         fecha, hora_inicio, hora_fin, estado, notas_internas,
-         comprobante_abono_ruta, abono_monto
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        datos.marcaId,
-        datos.clienteId,
-        datos.servicioId,
-        datos.estilistaId ?? null,
-        datos.codigoConfirmacion,
-        datos.fecha,
-        datos.horaInicio,
-        datos.horaFin,
-        datos.estado ?? 'pendiente',
-        datos.notasInternas ?? null,
-        datos.comprobanteAbonoRuta ?? null,
-        datos.abonoMonto ?? null,
-      ]
+      `INSERT INTO citas (${columnas.join(', ')})
+       VALUES (${valores.map(() => '?').join(', ')})`,
+      valores
     );
     return resultado.insertId;
   }

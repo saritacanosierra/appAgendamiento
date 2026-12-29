@@ -243,6 +243,18 @@ export class ReservaServicio {
     // Sin abono: confirmada al instante. Con abono: pendiente hasta que la marca valide el pago.
     const estadoCita = requiereAbono ? 'pendiente' : 'confirmada';
 
+    if (requiereAbono) {
+      try {
+        await this.reservaRepo.asegurarColumnasAbono();
+      } catch (err) {
+        console.error('[abono] Faltan las columnas de abono. Ejecuta la migracion 029.', err.message);
+        return {
+          error: 'No pudimos registrar el abono en este momento. Escribe a la tienda para reservar.',
+          codigoHttp: 503,
+        };
+      }
+    }
+
     const conexion = await pool.getConnection();
 
     try {
