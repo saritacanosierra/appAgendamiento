@@ -1,4 +1,5 @@
 import { pool } from '../configuracion/baseDatos.js';
+import { conLiberacionTemprana } from '../utilidades/controlCarga.js';
 import {
   ReservaRepositorio,
   ClienteRepositorio,
@@ -210,7 +211,7 @@ export class AdminCitaServicio {
       return { error: 'Horario no disponible.', codigoHttp: 409 };
     }
 
-    const conexion = await pool.getConnection();
+    const conexion = conLiberacionTemprana(await pool.getConnection());
 
     try {
       await conexion.beginTransaction();
@@ -250,6 +251,7 @@ export class AdminCitaServicio {
       });
 
       await conexion.commit();
+      conexion.release(); // Avisos y lecturas posteriores no retienen la conexion.
 
       const clienteFila = await this.clienteRepo.buscarPorId(marcaId, idCliente);
 
@@ -347,7 +349,7 @@ export class AdminCitaServicio {
       }
     }
 
-    const conexion = await pool.getConnection();
+    const conexion = conLiberacionTemprana(await pool.getConnection());
 
     try {
       await conexion.beginTransaction();
@@ -385,6 +387,7 @@ export class AdminCitaServicio {
       });
 
       await conexion.commit();
+      conexion.release(); // Avisos y lecturas posteriores no retienen la conexion.
 
       if (citaActual.estado !== 'cancelada' && estado === 'cancelada') {
         await premioPuntosServicio.liberarCita(marcaId, citaId);

@@ -44,7 +44,7 @@ export default function InicioMarcaVista() {
       <EncabezadoMarca marca={marca} compacto />
 
       <section className="inicio-marca__agendar tarjeta-app">
-        <BotonPrincipal href={RUTAS_PUBLICAS.citas(slug)} anchoCompleto>
+        <BotonPrincipal to={RUTAS_PUBLICAS.citas(slug)} anchoCompleto>
           Agendar cita
         </BotonPrincipal>
       </section>

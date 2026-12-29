@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -27,6 +28,13 @@ import {
 const ContextoAuth = createContext(null);
 
 const SESION_VACIA = { usuario: null, marca: null, cargando: false };
+const ESPERA_REVISION_FOCO_MS = 60_000;
+
+/** Un servidor ocupado o una caida de red no invalida una sesion ya abierta. */
+function esFalloTemporal(err) {
+  const codigo = err?.codigoHttp;
+  return codigo === 0 || codigo === 429 || codigo >= 500;
+}
 
 export function ProveedorAuth({ children }) {
   const location = useLocation();
@@ -36,7 +44,9 @@ export function ProveedorAuth({ children }) {
   const [sesionMarca, setSesionMarca] = useState({ ...SESION_VACIA, cargando: true });
   const [sesionPlataforma, setSesionPlataforma] = useState({ ...SESION_VACIA, cargando: true });
 
-  const cargarSesionMarca = useCallback(async () => {
+  const revisionRef = useRef({ en: 0, marca: null, plataforma: null });
+
+  const cargarSesionMarca = useCallback(async ({ conservarSiFalla = false } = {}) => {
     const token = obtenerTokenMarca();
     if (!token) {
       setSesionMarca({ ...SESION_VACIA, cargando: false });
@@ -50,13 +60,14 @@ export function ProveedorAuth({ children }) {
         marca: respuesta.datos.marca,
         cargando: false,
       });
-    } catch {
+    } catch (err) {
+      if (conservarSiFalla && esFalloTemporal(err)) return;
       limpiarTokenMarca();
       setSesionMarca({ ...SESION_VACIA, cargando: false });
     }
   }, []);
 
-  const cargarSesionPlataforma = useCallback(async () => {
+  const cargarSesionPlataforma = useCallback(async ({ conservarSiFalla = false } = {}) => {
     const token = obtenerTokenPlataforma();
     if (!token) {
       setSesionPlataforma({ ...SESION_VACIA, cargando: false });
@@ -70,15 +81,31 @@ export function ProveedorAuth({ children }) {
         marca: respuesta.datos.marca,
         cargando: false,
       });
-    } catch {
+    } catch (err) {
+      if (conservarSiFalla && esFalloTemporal(err)) return;
       limpiarTokenPlataforma();
       setSesionPlataforma({ ...SESION_VACIA, cargando: false });
     }
   }, []);
 
-  const cargarSesiones = useCallback(async () => {
-    await Promise.all([cargarSesionMarca(), cargarSesionPlataforma()]);
+  const cargarSesiones = useCallback(async ({ conservarSiFalla = false } = {}) => {
+    const opciones = { conservarSiFalla: conservarSiFalla === true };
+    revisionRef.current.en = Date.now();
+    await Promise.all([cargarSesionMarca(opciones), cargarSesionPlataforma(opciones)]);
+    revisionRef.current.marca = obtenerTokenMarca();
+    revisionRef.current.plataforma = obtenerTokenPlataforma();
   }, [cargarSesionMarca, cargarSesionPlataforma]);
+
+  const revisarAlVolver = useCallback(() => {
+    const { en, marca, plataforma } = revisionRef.current;
+    const mismosTokens = marca === obtenerTokenMarca() && plataforma === obtenerTokenPlataforma();
+    if (!mismosTokens) {
+      cargarSesiones();
+      return;
+    }
+    if (Date.now() - en < ESPERA_REVISION_FOCO_MS) return;
+    cargarSesiones({ conservarSiFalla: true });
+  }, [cargarSesiones]);
 
   useEffect(() => {
     cargarSesiones();
@@ -93,15 +120,15 @@ export function ProveedorAuth({ children }) {
     }
 
     window.addEventListener('storage', sincronizarSesion);
-    window.addEventListener('focus', cargarSesiones);
+    window.addEventListener('focus', revisarAlVolver);
     window.addEventListener(EVENTO_TOKEN_CAMBIADO, sincronizarSesion);
 
     return () => {
       window.removeEventListener('storage', sincronizarSesion);
-      window.removeEventListener('focus', cargarSesiones);
+      window.removeEventListener('focus', revisarAlVolver);
       window.removeEventListener(EVENTO_TOKEN_CAMBIADO, sincronizarSesion);
     };
-  }, [cargarSesiones]);
+  }, [cargarSesiones, revisarAlVolver]);
 
   const sesionActiva = enPlataforma ? sesionPlataforma : sesionMarca;
 

@@ -1,3 +1,4 @@
+import { senalEsperaExterna } from '../utilidades/controlCarga.js';
 const API_VERSION = process.env.WHATSAPP_API_VERSION ?? 'v21.0';
 
 function normalizarTelefonoWhatsApp(telefono, codigoPais = '') {
@@ -60,6 +61,7 @@ export class WhatsappServicio {
 
     const respuesta = await fetch(url, {
       method: 'POST',
+      signal: senalEsperaExterna(),
       headers: {
         Authorization: `Bearer ${credenciales.token}`,
         'Content-Type': 'application/json',
@@ -148,6 +150,7 @@ export class WhatsappServicio {
 
     const respuesta = await fetch(url, {
       method: 'POST',
+      signal: senalEsperaExterna(),
       headers: {
         Authorization: `Bearer ${credenciales.token}`,
         'Content-Type': 'application/json',

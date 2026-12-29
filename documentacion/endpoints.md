@@ -201,8 +201,21 @@ Archivos estaticos servidos en `/subidas/...` (max 5 MB, JPG/PNG/WEBP/GIF).
 
 - `POST /api/auth/login` — max 10 intentos / 15 min por IP
 - `POST /api/reservas` — max 20 reservas / hora por IP
+- Toda la API salvo `/api/estado` — 600 peticiones / min por IP (`RATE_LIMIT_GENERAL`)
+- `GET /api/marcas/:marca_id/disponibilidad` — 180 / min por IP (`RATE_LIMIT_DISPONIBILIDAD`)
+- `POST /api/auth/recuperar-contrasena` — 5 / 15 min por IP (`RATE_LIMIT_RECUPERACION`)
+- `POST /api/auth/restablecer-contrasena` — 10 / 15 min por IP (`RATE_LIMIT_RESTABLECER`)
 
-Respuesta `429` si se supera el limite.
+Respuesta `429` con cabecera `Retry-After` si se supera el limite. El contador es por ruta, sin importar el id o codigo de la URL. En Render se usa la IP de `CF-Connecting-IP`. Un valor `0` desactiva ese limite.
+
+### Proteccion contra sobrecarga
+
+- Maximo 150 peticiones simultaneas por proceso (`MAX_PETICIONES_SIMULTANEAS`). Por encima responde `503`.
+- Si la cola de MySQL se llena o la espera supera 10 s (`DB_ESPERA_COLA_MS`), responde `503`.
+- Las transacciones devuelven la conexion al confirmar. Correo, WhatsApp, push y Google Calendar van despues, con tiempo maximo de espera.
+- Las lecturas del catalogo publico se guardan 15 s en cache, separadas por marca. Un cambio desde `/admin` o `/plataforma` vacia la cache en memoria. Disponibilidad y confirmaciones no se cachean.
+- `/api/estado` reutiliza la verificacion de la base de datos durante 5 s.
+- El permiso CORS se recuerda 2 horas. Las lecturas GET del frontend no envian `X-Request-Id`; lo asigna el servidor.
 
 ### Rotacion de tokens
 

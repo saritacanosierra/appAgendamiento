@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BotonPrincipal } from '../../../compartido/componentes';
 import IconoApp from '../../../compartido/componentes/icono_app/IconoApp';
 import { ModalPortal } from '../../../compartido/utilidades/modalPortal';
@@ -33,12 +33,17 @@ export default function CampanaNotificacionesAdmin({ pushAdmin = null }) {
   const [limpiando, setLimpiando] = useState(false);
   const [activandoPush, setActivandoPush] = useState(false);
 
+  const sondeoRef = useRef({ ultimo: 0, fallos: 0 });
+
   const cargar = useCallback(async ({ silencioso = false } = {}) => {
     if (!silencioso) setCargando(true);
+    sondeoRef.current.ultimo = Date.now();
     try {
       setResumen(await obtenerResumenNotificaciones());
+      sondeoRef.current.fallos = 0;
     } catch {
-      setResumen({ noLeidas: 0, recientes: [] });
+      sondeoRef.current.fallos += 1;
+      if (!silencioso) setResumen({ noLeidas: 0, recientes: [] });
     } finally {
       if (!silencioso) setCargando(false);
     }
@@ -49,9 +54,14 @@ export default function CampanaNotificacionesAdmin({ pushAdmin = null }) {
     function programar() {
       clearInterval(intervalo);
       if (document.hidden) return;
-      cargar({ silencioso: true });
+      const sondeo = sondeoRef.current;
+      if (Date.now() - sondeo.ultimo > 15_000) cargar({ silencioso: true });
       intervalo = setInterval(() => {
-        if (!document.hidden) cargar({ silencioso: true });
+        if (document.hidden) return;
+        // Si el servidor falla, espacia las consultas hasta 5 minutos.
+        const espera = 60_000 * Math.min(5, 2 ** sondeo.fallos);
+        if (sondeo.fallos > 0 && Date.now() - sondeo.ultimo < espera - 1_000) return;
+        cargar({ silencioso: true });
       }, 60_000);
     }
     programar();

@@ -3,6 +3,10 @@ import { verificarConexion } from '../configuracion/baseDatos.js';
 import { almacenamientoS3Habilitado } from '../servicios/almacenamientoArchivosServicio.js';
 import { respuestaExito } from '../utilidades/respuestaJson.js';
 import { formatear, ahora } from '../utilidades/fechaHora.js';
+import { crearCache } from '../utilidades/cacheLecturas.js';
+
+// Muchas consultas de salud seguidas comparten una sola verificacion.
+const cacheEstado = crearCache({ ttlMs: 5_000, max: 1, prefijo: 'cache:estado' });
 
 function diagnosticoBd() {
   return {
@@ -31,12 +35,13 @@ function diagnosticoAlmacenamiento() {
 export async function estado(req, res) {
   const esProduccion = entorno.nodeEnv === 'produccion';
 
-  let baseDatos = { conectada: false, mensaje: 'Sin verificar' };
-  try {
-    baseDatos = await verificarConexion();
-  } catch (err) {
-    baseDatos = { conectada: false, mensaje: `No conectada: ${err.message}` };
-  }
+  const baseDatos = await cacheEstado.obtener('bd', async () => {
+    try {
+      return await verificarConexion();
+    } catch (err) {
+      return { conectada: false, mensaje: `No conectada: ${err.message}` };
+    }
+  });
 
   const operativa = Boolean(baseDatos.conectada);
 

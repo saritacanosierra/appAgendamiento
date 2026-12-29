@@ -123,7 +123,7 @@ journalctl -u appcitas-api -f
 tail -f /var/log/appcitas/salud.log
 ```
 
-Buscar por `requestId` cuando un usuario reporte error (el front envia `X-Request-Id`).
+Buscar por `requestId` cuando un usuario reporte error (el front envia `X-Request-Id` en escrituras; en lecturas lo genera el servidor y lo devuelve en esa misma cabecera).
 
 ---
 

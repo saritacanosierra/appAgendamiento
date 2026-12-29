@@ -182,31 +182,44 @@ import { aislamientoMarcaMiddleware } from '../middlewares/aislamientoMarcaMiddl
 import { subidaImagenMiddleware } from '../middlewares/subidaArchivos.js';
 import { subidaComprobanteMiddleware } from '../middlewares/subidaComprobante.js';
 import { subidaCopiaMarca } from '../middlewares/subidaCopiaMarca.js';
-import { limitarLogin, limitarRegistro, limitarReservas, limitarConsultasReservas } from '../middlewares/limitarTasa.js';
+import {
+  limitarLogin,
+  limitarRegistro,
+  limitarReservas,
+  limitarConsultasReservas,
+  limitarGeneral,
+  limitarDisponibilidad,
+  limitarRecuperacion,
+  limitarRestablecimiento,
+  limitarConcurrencia,
+} from '../middlewares/limitarTasa.js';
+import { cachearRespuestaPublica, invalidarCacheAlEscribir } from '../middlewares/cacheRespuestasPublicas.js';
 import { parchearRouterAsync } from '../middlewares/manejoErrores.js';
 
 const router = parchearRouterAsync(Router());
 
+router.use(limitarConcurrencia());
 router.get('/estado', estado);
+router.use(limitarGeneral);
 
 // Publicos
 router.get('/marcas/slug/:slug', obtenerPorSlug);
-router.get('/marcas/:marca_id/servicios', listarServiciosPublicos);
-router.get('/marcas/:marca_id/estilistas', listarEstilistasPublicos);
-router.get('/marcas/:marca_id/portafolio', listarPortafolioPublico);
-router.get('/marcas/:marca_id/disponibilidad', obtenerDisponibilidad);
-router.get('/marcas/:marca_id/blog', listarBlogPublicos);
-router.get('/publicidad/inicio', listarPublicidadInicio);
-router.get('/publicidad/blog', listarPublicidadPublica);
+router.get('/marcas/:marca_id/servicios', cachearRespuestaPublica(listarServiciosPublicos));
+router.get('/marcas/:marca_id/estilistas', cachearRespuestaPublica(listarEstilistasPublicos));
+router.get('/marcas/:marca_id/portafolio', cachearRespuestaPublica(listarPortafolioPublico));
+router.get('/marcas/:marca_id/disponibilidad', limitarDisponibilidad, obtenerDisponibilidad);
+router.get('/marcas/:marca_id/blog', cachearRespuestaPublica(listarBlogPublicos));
+router.get('/publicidad/inicio', cachearRespuestaPublica(listarPublicidadInicio));
+router.get('/publicidad/blog', cachearRespuestaPublica(listarPublicidadPublica, ['publicacion_id']));
 router.get('/marcas/:marca_id/blog/slug/:slug', obtenerBlogPublico);
-router.get('/marcas/:marca_id/galeria/inicio', listarVitrinaInicio);
-router.get('/marcas/:marca_id/galeria', listarGaleriaPublicos);
-router.get('/marcas/:marca_id/galeria/catalogo', listarGaleriaCatalogoPublicos);
+router.get('/marcas/:marca_id/galeria/inicio', cachearRespuestaPublica(listarVitrinaInicio));
+router.get('/marcas/:marca_id/galeria', cachearRespuestaPublica(listarGaleriaPublicos, ['limite']));
+router.get('/marcas/:marca_id/galeria/catalogo', cachearRespuestaPublica(listarGaleriaCatalogoPublicos, ['tipo']));
 router.post('/marcas/:marca_id/galeria/sesion', limitarConsultasReservas, iniciarSesionGaleria);
 router.get('/marcas/:marca_id/galeria/selecciones', limitarConsultasReservas, listarSeleccionesGaleria);
 router.post('/marcas/:marca_id/galeria/selecciones', limitarConsultasReservas, agregarSeleccionGaleria);
 router.delete('/marcas/:marca_id/galeria/selecciones', limitarConsultasReservas, quitarSeleccionGaleria);
-router.get('/marcas/:marca_id/carrusel-inicio', listarCarruselPublicos);
+router.get('/marcas/:marca_id/carrusel-inicio', cachearRespuestaPublica(listarCarruselPublicos));
 router.post(
   '/marcas/:marca_id/subidas/comprobante',
   limitarReservas,
@@ -230,14 +243,14 @@ router.get('/integraciones/google/callback', callbackGoogle);
 router.post('/registro', limitarRegistro, registrarMarcaPublica);
 router.post('/webhooks/wompi', webhookWompi);
 router.post('/auth/login', limitarLogin, login);
-router.post('/auth/recuperar-contrasena', recuperarContrasena);
-router.post('/auth/restablecer-contrasena', restablecerContrasena);
+router.post('/auth/recuperar-contrasena', limitarRecuperacion, recuperarContrasena);
+router.post('/auth/restablecer-contrasena', limitarRestablecimiento, restablecerContrasena);
 router.post('/auth/logout', autenticacionMiddleware, logout);
 router.post('/auth/rotar', autenticacionMiddleware, rotarToken);
 router.get('/auth/me', autenticacionMiddleware, me);
 
 // Admin protegido (solo admin de marca)
-router.use('/admin', autenticacionMiddleware, soloMarcaAdminMiddleware, aislamientoMarcaMiddleware);
+router.use('/admin', autenticacionMiddleware, soloMarcaAdminMiddleware, aislamientoMarcaMiddleware, invalidarCacheAlEscribir);
 
 router.get('/admin/suscripcion', obtenerPlanMarca);
 router.post('/admin/suscripcion/wompi', crearPagoWompi);
@@ -310,7 +323,7 @@ router.post('/admin/subidas/servicios', subidaImagenMiddleware('servicios'), sub
 router.post('/admin/subidas/equipo', subidaImagenMiddleware('equipo'), subirArchivo);
 
 // Plataforma (superadmin) — deshabilitable en despliegues solo-marca
-router.use('/plataforma', plataformaDisponibleMiddleware, autenticacionMiddleware, superadminMiddleware);
+router.use('/plataforma', plataformaDisponibleMiddleware, autenticacionMiddleware, superadminMiddleware, invalidarCacheAlEscribir);
 router.get('/plataforma/resumen', obtenerResumenPlataforma);
 router.get('/plataforma/reportes', obtenerReportePlataforma);
 router.get('/plataforma/marcas', listarMarcasPlataforma);

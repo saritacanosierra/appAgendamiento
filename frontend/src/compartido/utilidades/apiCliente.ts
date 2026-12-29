@@ -92,7 +92,66 @@ function errorDeRed(err: unknown): ErrorApi | null {
   return null;
 }
 
+const VIGENCIA_CATALOGO_MS = 15_000;
+const MAX_CATALOGO = 50;
+// Solo catalogo publico. Disponibilidad y confirmaciones siempre se piden de nuevo.
+const RUTA_CATALOGO = /^\/(marcas\/slug\/[^/?]+|marcas\/\d+\/(servicios|estilistas|portafolio|blog|carrusel-inicio|galeria|galeria\/inicio|galeria\/catalogo)|publicidad\/(inicio|blog))(\?|$)/;
+
+const lecturasEnCurso = new Map<string, Promise<RespuestaApi>>();
+const catalogoGuardado = new Map<string, { vence: number; respuesta: RespuestaApi }>();
+
+function copiar<T>(valor: T): T {
+  return typeof structuredClone === 'function' ? structuredClone(valor) : JSON.parse(JSON.stringify(valor));
+}
+
+function olvidarLecturas(): void {
+  lecturasEnCurso.clear();
+  catalogoGuardado.clear();
+}
+
 export async function peticionApi<T = unknown>(
+  ruta: string,
+  opciones: OpcionesPeticion = {}
+): Promise<RespuestaApi<T>> {
+  const metodo = (opciones.method ?? 'GET').toUpperCase();
+  if (metodo !== 'GET') {
+    olvidarLecturas();
+    return ejecutarPeticion<T>(ruta, opciones).finally(olvidarLecturas);
+  }
+  if (opciones.headers || opciones.signal) return ejecutarPeticion<T>(ruta, opciones);
+
+  const publica = opciones.autenticado === false;
+  const contexto = opciones.contexto ?? 'marca';
+  // La clave incluye el token: dos sesiones nunca comparten una respuesta.
+  const token = publica ? '' : (contexto === 'plataforma' ? obtenerTokenPlataforma() : obtenerTokenMarca()) ?? '';
+  const clave = `${publica ? 'publica' : contexto}|${token}|${ruta}`;
+  const esCatalogo = publica && RUTA_CATALOGO.test(ruta);
+
+  if (esCatalogo) {
+    const guardada = catalogoGuardado.get(clave);
+    if (guardada && guardada.vence > Date.now()) return copiar(guardada.respuesta) as RespuestaApi<T>;
+  }
+
+  let enCurso = lecturasEnCurso.get(clave);
+  if (!enCurso) {
+    const nueva: Promise<RespuestaApi> = ejecutarPeticion(ruta, opciones)
+      .then((respuesta) => {
+        if (esCatalogo && lecturasEnCurso.get(clave) === nueva) {
+          if (catalogoGuardado.size >= MAX_CATALOGO) catalogoGuardado.clear();
+          catalogoGuardado.set(clave, { vence: Date.now() + VIGENCIA_CATALOGO_MS, respuesta });
+        }
+        return respuesta;
+      })
+      .finally(() => {
+        if (lecturasEnCurso.get(clave) === nueva) lecturasEnCurso.delete(clave);
+      });
+    lecturasEnCurso.set(clave, nueva);
+    enCurso = nueva;
+  }
+  return copiar(await enCurso) as RespuestaApi<T>;
+}
+
+async function ejecutarPeticion<T = unknown>(
   ruta: string,
   opciones: OpcionesPeticion = {}
 ): Promise<RespuestaApi<T>> {
@@ -101,16 +160,22 @@ export async function peticionApi<T = unknown>(
   const requiereAuth = opciones.autenticado !== false;
   const token = contexto === 'plataforma' ? obtenerTokenPlataforma() : obtenerTokenMarca();
 
+  const esLectura = (opciones.method ?? 'GET').toUpperCase() === 'GET' && opciones.body == null;
+  const cabeceras: Record<string, string> = {
+    Accept: 'application/json',
+    ...(requiereAuth && token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(opciones.headers as Record<string, string> | undefined),
+  };
+
   let respuesta: Response;
   try {
     respuesta = await fetch(url, {
       credentials: 'include',
-      headers: cabecerasRequestId({
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        ...(requiereAuth && token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(opciones.headers as Record<string, string> | undefined),
-      }),
+      // En lecturas el servidor asigna el X-Request-Id. Sin cabeceras extra,
+      // el navegador se ahorra la consulta previa de CORS.
+      headers: esLectura
+        ? cabeceras
+        : cabecerasRequestId({ 'Content-Type': 'application/json', ...cabeceras }),
       ...opciones,
     });
   } catch (err) {
@@ -121,7 +186,9 @@ export async function peticionApi<T = unknown>(
 
   const datos = await respuesta.json().catch(() => ({
     exito: false,
-    mensaje: 'Respuesta invalida del servidor.',
+    mensaje: [429, 502, 503, 504].includes(respuesta.status)
+      ? 'El servidor esta ocupado. Intenta de nuevo en un momento.'
+      : 'Respuesta invalida del servidor.',
   })) as RespuestaApi<T>;
 
   if (!respuesta.ok) {

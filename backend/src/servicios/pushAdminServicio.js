@@ -1,3 +1,4 @@
+import { ESPERA_SERVICIO_EXTERNO_MS } from '../utilidades/controlCarga.js';
 import { createRequire } from 'module';
 import { PushSuscripcionRepositorio } from '../repositorios/pushSuscripcionRepositorio.js';
 
@@ -105,6 +106,7 @@ export class PushAdminServicio {
           payload,
           {
             TTL: 60 * 60,
+            timeout: ESPERA_SERVICIO_EXTERNO_MS,
             urgency: 'high',
             topic: etiqueta ? String(etiqueta).slice(0, 32) : undefined,
           }

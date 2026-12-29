@@ -13,16 +13,25 @@ export function manejoErrores(err, req, res, _next) {
   }, err.message ?? 'Error interno');
 
   const codigo = err.codigoHttp ?? 500;
-  if (codigo >= 500) {
+  const saturada = /queue limit/i.test(err.message ?? '')
+    || [
+      'ER_CON_COUNT_ERROR',
+      'ER_TOO_MANY_USER_CONNECTIONS',
+      'ER_USER_LIMIT_REACHED',
+      'ER_LOCK_WAIT_TIMEOUT',
+      'ER_LOCK_DEADLOCK',
+    ].includes(err.code);
+  if (codigo >= 500 && !saturada) {
     capturarExcepcionSentry(err, {
       metodo: req.method,
       ruta: req.originalUrl,
       marcaId: req.marcaId ?? null,
-      requestId: req.headers?.['x-request-id'] ?? null,
+      requestId: req.idPeticion ?? req.headers?.['x-request-id'] ?? null,
     });
   }
 
-  const colaLlena = /queue limit/i.test(err.message ?? '');
+  const colaLlena = saturada;
+  if (colaLlena && !res.headersSent) res.setHeader('Retry-After', '5');
   const mensaje = colaLlena
     ? 'Hay muchas personas usando la agenda. Intenta de nuevo en un momento.'
     : entorno.depuracion

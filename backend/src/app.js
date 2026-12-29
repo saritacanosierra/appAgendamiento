@@ -40,7 +40,9 @@ export function crearApp() {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request-Id'],
-    exposedHeaders: ['X-Nuevo-Token', 'X-Token-Expira', 'X-Request-Id'],
+    exposedHeaders: ['X-Nuevo-Token', 'X-Token-Expira', 'X-Request-Id', 'Retry-After'],
+    // El navegador recuerda el permiso CORS 2 horas (maximo de Chrome).
+    maxAge: 7200,
   }));
 
   app.use(express.json({ limit: '2mb' }));

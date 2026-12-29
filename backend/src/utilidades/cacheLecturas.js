@@ -9,6 +9,7 @@ import { marcarRedisCaido, obtenerClienteRedis } from './clienteRedis.js';
  */
 export function crearCache({ ttlMs = 15_000, max = 400, prefijo = 'cache:pub' } = {}) {
   const mapa = new Map();
+  let generacion = 0;
 
   function recortar() {
     while (mapa.size > max) {
@@ -43,6 +44,12 @@ export function crearCache({ ttlMs = 15_000, max = 400, prefijo = 'cache:pub' } 
   }
 
   return {
+    /** Descarta lo guardado en memoria tras un cambio hecho desde el panel. */
+    vaciar() {
+      generacion += 1;
+      mapa.clear();
+    },
+
     obtener(clave, cargar) {
       const ahora = Date.now();
       const previo = mapa.get(clave);
@@ -56,6 +63,7 @@ export function crearCache({ ttlMs = 15_000, max = 400, prefijo = 'cache:pub' } 
       if (previo?.pendiente) return previo.pendiente;
 
       const claveRedis = `${prefijo}:${clave}`;
+      const generacionInicial = generacion;
 
       const pendiente = Promise.resolve()
         .then(() => desdeRedis(claveRedis))
@@ -64,6 +72,7 @@ export function crearCache({ ttlMs = 15_000, max = 400, prefijo = 'cache:pub' } 
           return Promise.resolve().then(cargar);
         })
         .then(async (valor) => {
+          if (generacionInicial !== generacion) return valor;
           mapa.delete(clave);
           mapa.set(clave, { valor, vence: Date.now() + ttlMs });
           recortar();

@@ -4,6 +4,35 @@ import { baseDatos } from './entorno.js';
 /** Pool de conexiones MySQL con prepared statements. */
 export const pool = mysql.createPool(baseDatos);
 
+const ESPERA_COLA_MS = Number(process.env.DB_ESPERA_COLA_MS ?? 10_000);
+
+/** Si el pool esta lleno, nadie espera una conexion indefinidamente. */
+export function limitarEsperaEnCola(poolBase, esperaMs = ESPERA_COLA_MS) {
+  const original = poolBase.getConnection.bind(poolBase);
+  poolBase.getConnection = (cb) => {
+    const lleno = poolBase._freeConnections.length === 0
+      && poolBase._allConnections.length >= poolBase.config.connectionLimit;
+    if (!lleno) return original(cb);
+
+    let vencida = false;
+    const temporizador = setTimeout(() => {
+      vencida = true;
+      cb(new Error('Queue limit: espera agotada por una conexion.'));
+    }, esperaMs);
+
+    return original((err, conexion) => {
+      clearTimeout(temporizador);
+      if (vencida) {
+        conexion?.release();
+        return;
+      }
+      cb(err, conexion);
+    });
+  };
+}
+
+limitarEsperaEnCola(pool.pool);
+
 async function intentarPing() {
   const conexion = await pool.getConnection();
   try {

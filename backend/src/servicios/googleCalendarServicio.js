@@ -1,3 +1,4 @@
+import { senalEsperaExterna } from '../utilidades/controlCarga.js';
 import crypto from 'crypto';
 import { ConfiguracionRepositorio } from '../repositorios/configuracionRepositorio.js';
 import { relojEnZona } from '../utilidades/horarios.js';
@@ -120,6 +121,7 @@ export class GoogleCalendarServicio {
 
     const respuesta = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
+      signal: senalEsperaExterna(),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
     });
@@ -177,6 +179,7 @@ export class GoogleCalendarServicio {
 
     const respuesta = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
+      signal: senalEsperaExterna(),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
     });
@@ -232,6 +235,7 @@ export class GoogleCalendarServicio {
 
     const respuesta = await fetch(url, {
       method: 'POST',
+      signal: senalEsperaExterna(),
       headers: {
         Authorization: `Bearer ${credenciales.accessToken}`,
         'Content-Type': 'application/json',

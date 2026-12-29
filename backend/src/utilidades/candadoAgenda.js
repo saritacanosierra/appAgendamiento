@@ -1,6 +1,7 @@
 /**
  * Serializa reservas del mismo día/estilista dentro de una transacción.
- * INSERT IGNORE + SELECT … FOR UPDATE evita la carrera cuando aún no hay citas.
+ * ON DUPLICATE KEY UPDATE toma un bloqueo exclusivo desde el inicio: evita la carrera
+ * cuando aún no hay citas y el bloqueo mutuo que causaba INSERT IGNORE con varias reservas a la vez.
  */
 export function claveEstilistaCandado(estilistaId) {
   const n = Number(estilistaId);
@@ -25,8 +26,9 @@ export async function adquirirCandadoAgendaDia(conexion, { marcaId, fecha, estil
 
   try {
     await conexion.execute(
-      `INSERT IGNORE INTO agenda_candados (marca_id, fecha, estilista_clave)
-       VALUES (?, ?, ?)`,
+      `INSERT INTO agenda_candados (marca_id, fecha, estilista_clave)
+       VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE id = id`,
       [marca, fecha, estilistaClave]
     );
 

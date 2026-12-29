@@ -1,4 +1,5 @@
 import { pool } from '../configuracion/baseDatos.js';
+import { conLiberacionTemprana } from '../utilidades/controlCarga.js';
 import {
   ReservaRepositorio,
   SolicitudReagendamientoRepositorio,
@@ -66,7 +67,7 @@ export class SolicitudReagendamientoServicio {
     const horaInicio = formatearHora(solicitud.hora_inicio_solicitada);
     const horaFin = formatearHora(solicitud.hora_fin_solicitada);
 
-    const conexion = await pool.getConnection();
+    const conexion = conLiberacionTemprana(await pool.getConnection());
 
     try {
       await conexion.beginTransaction();
@@ -103,6 +104,7 @@ export class SolicitudReagendamientoServicio {
       await this.solicitudRepo.rechazarPendientesDeCita(conexion, marcaId, solicitud.cita_id, solicitudId);
 
       await conexion.commit();
+      conexion.release(); // Avisos y lecturas posteriores no retienen la conexion.
 
       try {
         const { notificacionServicio } = await import('./notificacionServicio.js');

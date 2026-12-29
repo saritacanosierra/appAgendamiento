@@ -1,4 +1,5 @@
 import { pool } from '../configuracion/baseDatos.js';
+import { conLiberacionTemprana, mapearConLimite } from '../utilidades/controlCarga.js';
 import {
   MarcaRepositorio,
   ServicioRepositorio,
@@ -255,7 +256,7 @@ export class ReservaServicio {
       }
     }
 
-    const conexion = await pool.getConnection();
+    const conexion = conLiberacionTemprana(await pool.getConnection());
 
     try {
       await conexion.beginTransaction();
@@ -281,7 +282,7 @@ export class ReservaServicio {
         return { error: 'Ese horario acaba de ser reservado. Elige otro.', codigoHttp: 409 };
       }
 
-      let cliente = await this.clienteRepo.buscarPorTelefono(marcaId, telefonoCliente);
+      const cliente = await this.clienteRepo.buscarPorTelefono(marcaId, telefonoCliente, conexion);
       let clienteId;
 
       if (cliente) {
@@ -311,6 +312,7 @@ export class ReservaServicio {
       });
 
       await conexion.commit();
+      conexion.release(); // Avisos y lecturas posteriores no retienen la conexion.
 
       try {
         await this.seleccionTelefonoRepo.copiarACita(marcaId, telefonoCliente, citaId);
@@ -713,7 +715,7 @@ export class ReservaServicio {
       (fila) => Number(fila.cliente_id) === Number(cliente.id)
     );
 
-    const citas = await Promise.all(filas.map((f) => this.mapearCitaPublicaGestion(f, corte.zona)));
+    const citas = await mapearConLimite(filas, (f) => this.mapearCitaPublicaGestion(f, corte.zona));
     await sincronizarFavoritosDesdeDisenosCita(
       marcaId,
       cliente.id,
@@ -846,7 +848,7 @@ export class ReservaServicio {
       await this.solicitudRepo.actualizarEstado(null, fila.marca_id, pendiente.id, 'rechazada');
     }
 
-    const conexion = await pool.getConnection();
+    const conexion = conLiberacionTemprana(await pool.getConnection());
 
     try {
       await conexion.beginTransaction();
@@ -855,6 +857,7 @@ export class ReservaServicio {
         canceladaPor: 'cliente',
       });
       await conexion.commit();
+      conexion.release(); // Avisos y lecturas posteriores no retienen la conexion.
     } catch (err) {
       await conexion.rollback();
       throw err;
@@ -933,7 +936,7 @@ export class ReservaServicio {
     }
 
     const horaFin = sumarMinutosAHora(horaInicio, fila.duracion_minutos);
-    const conexion = await pool.getConnection();
+    const conexion = conLiberacionTemprana(await pool.getConnection());
 
     try {
       await conexion.beginTransaction();
@@ -970,6 +973,7 @@ export class ReservaServicio {
       });
 
       await conexion.commit();
+      conexion.release(); // Avisos y lecturas posteriores no retienen la conexion.
 
       try {
         const { notificacionServicio } = await import('./notificacionServicio.js');

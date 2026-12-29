@@ -1,4 +1,5 @@
 import { pool } from '../configuracion/baseDatos.js';
+import { conLiberacionTemprana, mapearConLimite } from '../utilidades/controlCarga.js';
 import { ReservaRepositorio, ServicioRepositorio } from '../repositorios/index.js';
 import { CitaDisenosGaleriaRepositorio } from '../repositorios/citaDisenosGaleriaRepositorio.js';
 import { adjuntarDisenosGaleriaACitas } from '../utilidades/adjuntarDisenosGaleria.js';
@@ -106,7 +107,7 @@ export class AtencionServicio {
       this.seleccionRepo
     );
 
-    const premios = await Promise.all(citas.map((cita) => premioPuntosServicio.porCita(marcaId, cita.id)));
+    const premios = await mapearConLimite(citas, (cita) => premioPuntosServicio.porCita(marcaId, cita.id));
     citas.forEach((cita, indice) => {
       const premio = premios[indice];
       if (premio) cita.descuentoPremio = { porcentaje: Number(premio.porcentaje) };
@@ -158,7 +159,7 @@ export class AtencionServicio {
     const precioFinal = premio ? precioConDescuento(bruto, premio.porcentaje) : bruto;
     const notasInternas = texto(datos.notas_internas ?? datos.notasInternas) || null;
 
-    const conexion = await pool.getConnection();
+    const conexion = conLiberacionTemprana(await pool.getConnection());
     try {
       await conexion.beginTransaction();
 
@@ -177,6 +178,7 @@ export class AtencionServicio {
       }
 
       await conexion.commit();
+      conexion.release(); // Avisos y lecturas posteriores no retienen la conexion.
 
       const fila = await this.citaRepo.buscarPorId(marcaId, citaId);
       const [citaConDisenos] = await adjuntarDisenosGaleriaACitas(

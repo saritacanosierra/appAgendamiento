@@ -359,8 +359,9 @@ export class ReservaRepositorio {
 }
 
 export class ClienteRepositorio {
-  async buscarPorTelefono(marcaId, telefono) {
-    const [filas] = await pool.execute(
+  async buscarPorTelefono(marcaId, telefono, conexion = null) {
+    const db = conexion ?? pool;
+    const [filas] = await db.execute(
       `SELECT * FROM clientes WHERE marca_id = ? AND telefono = ? AND activo = 1 LIMIT 1`,
       [marcaId, telefono]
     );

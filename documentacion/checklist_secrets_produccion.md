@@ -20,7 +20,11 @@ Usar antes de desplegar o al dar de alta una marca en produccion.
 | `S3_*` | Bucket, credenciales y URL publica si usa object storage |
 | `LOG_NIVEL` | `info` en produccion; evitar `debug`/`trace` en prod |
 | `REDIS_URL` | **Obligatorio** si hay mas de un proceso Node o alto flujo (`redis://…`) |
-| `DB_POOL` | Opcional; por defecto 20 conexiones |
+| `DB_POOL` | Opcional; por defecto 20 conexiones. No superar el maximo del plan MySQL |
+| `DB_COLA` / `DB_ESPERA_COLA_MS` | Opcional; 50 en espera y 10000 ms maximo |
+| `MAX_PETICIONES_SIMULTANEAS` | Opcional; 150 por proceso |
+| `RATE_LIMIT_GENERAL` / `RATE_LIMIT_DISPONIBILIDAD` | Opcional; 600 y 180 por minuto e IP |
+| `ESPERA_SERVICIO_EXTERNO_MS` | Opcional; 10000 ms para Google, WhatsApp y push |
 
 ## Frontend (`frontend/.env`)
 

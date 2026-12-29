@@ -1,6 +1,11 @@
 import fs from 'fs/promises';
 import path from 'path';
 import sharp from 'sharp';
+import { crearTurnos } from './controlCarga.js';
+
+// Convertir muchas fotos a la vez agota la memoria de un servidor pequeno.
+sharp.cache({ memory: 32 });
+const enTurno = crearTurnos(2);
 
 const ANCHO_MAXIMO = Number(process.env.IMAGEN_ANCHO_MAXIMO ?? 1920);
 const CALIDAD_WEBP = Number(process.env.IMAGEN_CALIDAD_WEBP ?? 80);
@@ -23,7 +28,7 @@ export async function optimizarImagenSubida(rutaAbsoluta, mimetype) {
   const destino = path.join(directorio, `${nombreBase}.webp`);
 
   try {
-    await sharp(rutaAbsoluta)
+    await enTurno(() => sharp(rutaAbsoluta)
       .rotate()
       .resize({
         width: ANCHO_MAXIMO,
@@ -32,7 +37,7 @@ export async function optimizarImagenSubida(rutaAbsoluta, mimetype) {
         withoutEnlargement: true,
       })
       .webp({ quality: CALIDAD_WEBP })
-      .toFile(destino);
+      .toFile(destino));
 
     await fs.unlink(rutaAbsoluta);
 
